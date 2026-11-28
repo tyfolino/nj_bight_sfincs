@@ -83,5 +83,112 @@ class TestCreekFlag(unittest.TestCase):
         self.assertIn("peak_err_usgs_tidal_sluice_creek_m", row)  # never deleted
 
 
+def _irene_times(start, end, step_min):
+    return np.arange(
+        np.datetime64(start),
+        np.datetime64(end) + np.timedelta64(1, "m"),
+        np.timedelta64(step_min, "m"),
+    ).astype("datetime64[ns]")
+
+
+class TestStormPeakWindow(unittest.TestCase):
+    """Irene audit S2 (obs peak after tstop) and S3 (raw model peak NaN), 2026-11-28."""
+
+    FLOOR = np.datetime64("2011-08-27T00:00")
+    TSTOP = "2011-08-30T00:00"
+
+    def _run(self, peak_floor):
+        # model: 2011-08-25 21:00 -> tstop, 10-min, crest 1.5 m on 08-28 12:00
+        mt = _irene_times("2011-08-25T21:00", self.TSTOP, 10)
+        mv = np.where(mt == np.datetime64("2011-08-28T12:00"), 1.5, 0.5)
+        # obs: runs a day past tstop; in-window crest 1.2 m on 08-28 12:00, a bigger
+        # tide 1.9 m on 08-30 06:00 (after the model stops)
+        ot = _irene_times("2011-08-25T21:00", "2011-08-31T00:00", 6)
+        ov = np.full(ot.size, 0.4)
+        ov[ot == np.datetime64("2011-08-28T12:00")] = 1.2
+        ov[ot == np.datetime64("2011-08-30T06:00")] = 1.9
+
+        class Dom:
+            obs_gauges = (_g("tide"), _g("stn", "stormtide_m"))
+
+        with (
+            mock.patch.object(metrics._domain, "active", return_value=Dom),
+            mock.patch.object(metrics, "_obs_series", return_value=(ot, ov)),
+            mock.patch.object(metrics, "his_series", return_value=(mt, mv)),
+            mock.patch.object(metrics, "his_bed", return_value=0.0),
+        ):
+            return metrics.gauge_peak_metrics(None, None, peak_floor=peak_floor)
+
+    def test_until_drops_samples_after_the_end(self):
+        t = _irene_times("2011-08-28T00:00", "2011-08-28T03:00", 60)
+        v = np.array([1.0, 2.0, 3.0, 4.0])
+        self.assertEqual(metrics.peak_after_floor(t, v, self.FLOOR)[0], 4.0)
+        p, pt = metrics.peak_after_floor(t, v, self.FLOOR, t[2])
+        self.assertEqual(p, 3.0)
+        self.assertEqual(pt, t[2])
+
+    def test_storm_obs_peak_is_capped_at_the_model_window(self):
+        r = self._run(self.FLOOR)
+        self.assertAlmostEqual(r["peak_obs_tide_m"], 1.2)
+        self.assertEqual(r["peak_obs_time_tide"], "2011-08-28T12:00")
+        self.assertAlmostEqual(r["peak_err_tide_m"], 0.3)
+        self.assertAlmostEqual(r["peak_lag_tide_min"], 0.0)
+        # the record's own maximum is kept and flagged, never scored
+        self.assertAlmostEqual(r["peak_obs_record_tide_m"], 1.9)
+        self.assertEqual(r["peak_obs_record_time_tide"], "2011-08-30T06:00")
+        self.assertTrue(r["peak_obs_after_window_tide"])
+        self.assertEqual(r["gauge_peak_obs_after_window"], "tide;stn")
+        self.assertEqual(r["gauge_peak_obs_after_window_n"], 2)
+
+    def test_storm_raw_model_peak_uses_the_storm_floor(self):
+        r = self._run(self.FLOOR)
+        self.assertAlmostEqual(r["peak_mod_raw_stn_m"], 1.5)  # was NaN (Sandy's floor)
+        self.assertLess(r["peak_mod_full_stn_m"], 1.5)  # the 30-min mean cuts the spike
+
+    def test_sandy_rows_are_unchanged(self):
+        # no storm floor: Sandy's default floor, no cap, no new keys
+        mt = _times()
+        mv = np.linspace(0, 1, mt.size)
+
+        class Dom:
+            obs_gauges = (_g("tide"),)
+
+        ot = _times(80)
+        ov = np.linspace(0, 2, ot.size)  # record runs past the model, still rising
+        with (
+            mock.patch.object(metrics._domain, "active", return_value=Dom),
+            mock.patch.object(metrics, "_obs_series", return_value=(ot, ov)),
+            mock.patch.object(metrics, "his_series", return_value=(mt, mv)),
+            mock.patch.object(metrics, "his_bed", return_value=0.0),
+        ):
+            r = metrics.gauge_peak_metrics(None, None)
+        self.assertAlmostEqual(r["peak_obs_tide_m"], 2.0)
+        self.assertNotIn("peak_obs_after_window_tide", r)
+        self.assertNotIn("gauge_peak_gapfree_n", r)
+
+    def test_gapfree_summary_sits_beside_the_full_one(self):
+        class Dom:
+            obs_gauges = (_g("a"), _g("b"), _g("c"), _g("usgs_tidal_sluice_creek"))
+
+        row = {
+            "peak_err_a_m": 0.1,
+            "peak_obs_gap_a_h": 0.1,
+            "peak_err_b_m": -0.3,
+            "peak_obs_gap_b_h": 0.5,
+            "peak_err_c_m": 0.9,
+            "peak_obs_gap_c_h": 6.0,  # missed the crest
+            "peak_err_usgs_tidal_sluice_creek_m": -0.9,
+            "peak_obs_gap_usgs_tidal_sluice_creek_h": 0.1,
+            "peak_obs_after_window_c": True,
+        }
+        s = metrics.gauge_peak_summary(row, Dom)
+        self.assertEqual(s["gauge_peak_n"], 3)
+        self.assertAlmostEqual(s["gauge_peak_err_mean_m"], 0.7 / 3)
+        self.assertEqual(s["gauge_peak_gapfree_n"], 2)
+        self.assertAlmostEqual(s["gauge_peak_gapfree_err_mean_m"], -0.1)
+        self.assertAlmostEqual(s["gauge_peak_gapfree_err_rmse_m"], np.sqrt(0.05))
+        self.assertEqual(s["gauge_peak_obs_after_window"], "c")
+
+
 if __name__ == "__main__":
     unittest.main()

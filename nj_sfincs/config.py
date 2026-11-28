@@ -312,6 +312,10 @@ class CalmForcing:
     level_m: float | None = None
     dtmapout: float = 3600.0
     dtmaxout: float = 21600.0
+    #: A CSV of CONSTANT river flows, one row per source of the staged template (``station, x, y, q_used``; 2026-11-27,
+    #: ``nj_sfincs/calm.py: write_baseflow``). ``None`` = rivers off (every calm arm so far). Only a TIDE arm (a path
+    #: boundary) may carry it: a still arm's start is the map.
+    baseflow: str | None = None
 
 
 @dataclass(frozen=True)

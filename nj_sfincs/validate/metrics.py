@@ -181,11 +181,17 @@ def gauge_peak_metrics(
         mt, mv = mser[0], np.asarray(mser[1], float).ravel()
 
         n = g.name
+        # A storm run scores peaks inside the MODEL window only: [peak_floor, last model
+        # time]. An observed record that runs past tstop must not hand the scorer a
+        # "peak" the model never had the chance to make (Irene audit S2, 2026-11-28).
+        # Sandy rows (peak_floor None) keep their uncapped behaviour, so they reproduce.
+        t_end = mt[-1] if (peak_floor is not None and len(mt)) else None
         out[f"peak_zb_{n}_m"] = his_bed(mod, g.name)
         if g.is_stormtide_sensor:
             # the observation is a 30-min centred mean: give the model the same mean, and
-            # keep the raw model peak beside it (flag, never delete a computed number)
-            out[f"peak_mod_raw_{n}_m"] = peak_after_floor(mt, mv)[0]
+            # keep the raw model peak beside it (flag, never delete a computed number).
+            # The floor is the storm's: Sandy's default left every Irene sample out (S3).
+            out[f"peak_mod_raw_{n}_m"] = peak_after_floor(mt, mv, peak_floor, t_end)[0]
             mt, mv = _match_obs_averaging(g, mt, mv)
         if g.creek_unresolved:
             out[f"gauge_flag_{n}"] = CREEK_NOT_RESOLVED_LABEL
@@ -194,10 +200,21 @@ def gauge_peak_metrics(
         # lossy step that makes a CSV non-reproducible — the port gate caught exactly that
         # (a `round(..., 6)` here differed from the archive at 1e-7 and read as a port
         # bug). Round for display, in the report, not in the emitter.
-        o_peak, o_time = peak_after_floor(ot, ov, peak_floor)
-        m_full, m_full_t = peak_after_floor(mt, mv, peak_floor)
+        o_peak, o_time = peak_after_floor(ot, ov, peak_floor, t_end)
+        m_full, m_full_t = peak_after_floor(mt, mv, peak_floor, t_end)
         if peak_floor is not None and m_full_t is not None:
             out[f"peak_obs_gap_{n}_h"] = _gap_near_h(ot, ov, m_full_t, 3.0)
+        if t_end is not None:
+            # the record's own maximum after the floor, uncapped, and whether it lies
+            # after the model window (then the scored obs peak is the in-window maximum)
+            o_all, o_all_t = peak_after_floor(ot, ov, peak_floor)
+            out[f"peak_obs_record_{n}_m"] = o_all
+            out[f"peak_obs_record_time_{n}"] = (
+                str(o_all_t)[:16] if o_all_t is not None else ""
+            )
+            out[f"peak_obs_after_window_{n}"] = bool(
+                o_all_t is not None and o_all_t > np.datetime64(t_end)
+            )
         out[f"peak_obs_{n}_m"] = o_peak
         out[f"peak_obs_time_{n}"] = str(o_time)[:16] if o_time is not None else ""
         out[f"peak_mod_full_{n}_m"] = m_full
@@ -248,9 +265,20 @@ def gauge_peak_summary(row: dict, dom) -> dict:
     """Summary of the per-gauge peak errors in ``row`` (``peak_err_<n>_m``, whole-record
     gauges only), EXCLUDING ``CREEK_NOT_RESOLVED_GAUGES`` (user 2026-11-24). Those gauges keep
     their own ``peak_err_*`` row and plot; ``gauge_peak_n_excluded`` says how many were
-    left out of the statistics."""
-    errs, excluded = [], 0
+    left out of the statistics.
+
+    A storm row (one with ``peak_obs_gap_*_h`` keys) adds a second set, ``gauge_peak_gapfree_*``:
+    the same statistics over the gauges whose observed record has no hole longer than
+    ``GAPFREE_MAX_H`` within ±3 h of the model crest (a gauge that missed the crest reads low, so
+    its error reads high). The full set stays; this one is beside it (Irene audit S2). It also
+    lists the gauges whose record's maximum lies after the model window
+    (``gauge_peak_obs_after_window``): their scored obs peak is the in-window maximum."""
+    errs, gapfree, excluded = [], [], 0
+    after = []
+    storm_row = any(k.startswith("peak_obs_gap_") for k in row)
     for g in dom.obs_gauges:
+        if row.get(f"peak_obs_after_window_{g.name}"):
+            after.append(g.name)
         e = row.get(f"peak_err_{g.name}_m")
         if e is None or not np.isfinite(e):
             continue
@@ -258,15 +286,35 @@ def gauge_peak_summary(row: dict, dom) -> dict:
             excluded += 1
         else:
             errs.append(float(e))
+            gap = row.get(f"peak_obs_gap_{g.name}_h")
+            if gap is not None and np.isfinite(gap) and gap <= GAPFREE_MAX_H:
+                gapfree.append(float(e))
+    out = {
+        "gauge_peak_n": len(errs),
+        "gauge_peak_n_excluded": excluded,
+        **_err_stats("gauge_peak_err", errs),
+    }
+    if storm_row:
+        out["gauge_peak_gapfree_n"] = len(gapfree)
+        out["gauge_peak_gapfree_max_gap_h"] = GAPFREE_MAX_H
+        out.update(_err_stats("gauge_peak_gapfree_err", gapfree))
+        out["gauge_peak_obs_after_window_n"] = len(after)
+        out["gauge_peak_obs_after_window"] = ";".join(after)
+    return out
+
+
+#: h; the irene_summary.txt cut: a hole ≤ 30 min at the crest counts as "continuous"
+GAPFREE_MAX_H = 0.5
+
+
+def _err_stats(prefix: str, errs) -> dict:
     a = np.asarray(errs, float)
     nan = float("nan")
     return {
-        "gauge_peak_n": int(a.size),
-        "gauge_peak_n_excluded": excluded,
-        "gauge_peak_err_mean_m": float(a.mean()) if a.size else nan,
-        "gauge_peak_err_median_m": float(np.median(a)) if a.size else nan,
-        "gauge_peak_err_mae_m": float(np.abs(a).mean()) if a.size else nan,
-        "gauge_peak_err_rmse_m": float(np.sqrt((a**2).mean())) if a.size else nan,
+        f"{prefix}_mean_m": float(a.mean()) if a.size else nan,
+        f"{prefix}_median_m": float(np.median(a)) if a.size else nan,
+        f"{prefix}_mae_m": float(np.abs(a).mean()) if a.size else nan,
+        f"{prefix}_rmse_m": float(np.sqrt((a**2).mean())) if a.size else nan,
     }
 
 

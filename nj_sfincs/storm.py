@@ -677,7 +677,7 @@ _IRENE_EXTRA = (
 IRENE_2011 = StormForcing(
     name="irene2011",
     tstart="20110825 210000",
-    tstop="20110829 120000",
+    tstop="20110830 000000",  # 11-27 (user): the NACCS TH 002 record end; was 08-29 12:00 (Trenton crest 08-29 19:30 now inside)
     waterlevel_geodataset="naccs_irene_nj2",
     # the 2.0 premier's boundary (244 points); the template itself carries the 3-gauge noaa_sandy_nj
     support_reference="naccs_sandy_nj2",
@@ -702,9 +702,73 @@ IRENE_2011 = StormForcing(
         extent=False,
     ),
     note="Hurricane Irene, Aug 2011: NACCS Val TH 002 (240 of the 244 nj2 support points, sha 98312c46abe92dce), "
-    "NACCS-ERA5 blend wind + ERA5 pressure, CORA v1.1.1 waves, AORC v1.1 rain, USGS daily rivers (58 of 61). "
+    "NACCS-ERA5 blend wind + ERA5 pressure, CORA v1.1.1 waves, AORC v1.1 rain, USGS 15-min IV rivers (58 of 61; 3 daily "
+    "fallbacks). "
     "logs/irene_prep_2026-11-24/README.md",
 )
 
+# ── the 23 Dec 2022 nor'easter, 2026 bed (user 11-24: CORA boundary, HRRR f00 wind + pressure, an ERA5-wind twin) ──
+# Inputs and their checks: logs/dec2022_prep_2026-11-24/README.md ("Forcing for the run, 11-27").
+
+_DEC22 = DATA / "dec2022"
+_DEC22_NOAA = "dec2022/validation/noaa_dec2022_validation_6min.nc"
+_DEC22_USGS = "dec2022/validation/usgs_dec2022_tidal_nj2.nc"
+
+DEC2022 = StormForcing(
+    name="dec2022",
+    # cold start 53 h before the first boundary peak (12-23 11:00 UTC; median 12:00, last 16:00; the 49 h rule), stop
+    # 48 h after the coastal peak: the Delaware at Trenton crests 12-25 08:45 (the latest river crest), inside
+    tstart="20221221 060000",
+    tstop="20221225 120000",
+    # CORA-GEC v1.1.1 zeta + per-point VDatum LMSL->NAVD88 at all 244 of the premier's support points, NO anchor
+    waterlevel_geodataset="cora_dec2022_nj2",
+    support_reference="naccs_sandy_nj2",
+    # HRRR f00 (analysis), u/v rotated grid -> earth, + MSLMA; 500 m EPSG:32618, engine corner convention
+    meteo_from=_DEC22 / "meteo" / "hrrr_f00",
+    discharge_geodataset="usgs_dec2022_discharge_nj2",
+    precip_dataset="aorc_dec2022_nj2",
+    wave_point_dataset=_DEC22 / "waves" / "cora_waves_dec2022_v4.nc",
+    validation=StormValidation(
+        # 30 h after the cold start, 23 h before the first boundary peak
+        peak_floor="2022-12-22 12:00",
+        obs_files=(
+            ("gtsm/noaa_sandy_validation_6min.nc", _DEC22_NOAA),
+            ("nj2_design/obs_nj2_bergen_point_6min.nc", _DEC22_NOAA),
+            ("gtsm/usgs_sandy_tidal_nj.nc", _DEC22_USGS),
+            ("gtsm/usgs_sandy_tidal_v3.nc", _DEC22_USGS),
+            ("gtsm/usgs_sandy_tidal_v4.nc", _DEC22_USGS),
+        ),
+        extra_gauges=(
+            ObsGauge(
+                "noaa_bridesburg",
+                -75.079315,
+                39.979683,
+                "surge",
+                _DEC22_NOAA,
+                "waterlevel",
+                8546252,
+                note="CO-OPS 8546252 (Dec 2022 only: not in the domain's gauge set; 24 m from an active face). MLLW "
+                "only: NAVD88 = MLLW - 0.969 m, an ESTIMATE by the neighbour rule (Philadelphia + Pompeston Ck).",
+            ),
+        ),
+        hwm_geojson=None,  # no HWMs exist for this storm
+        extent=False,
+    ),
+    note="23 Dec 2022 nor'easter on the 2026 bed: CORA-GEC v1.1.1 water level at all 244 nj2 support points "
+    "(zeta + VDatum, no gauge anchor), HRRR f00 wind (rotated to earth) + MSLMA, CORA v1.1.1 waves, AORC v1.1 rain, "
+    "USGS 15-min IV rivers. No HWMs, no extent: CO-OPS + USGS tidal gauges only. logs/dec2022_prep_2026-11-24/README.md",
+)
+
+#: The ERA5-wind twin (user 11-24): DEC2022 with ERA5 10 m wind (bilinear, same lattice) and the SAME HRRR f00 pressure
+#: file (byte copy), so the pair isolates the wind product. Its own name: a run dir's storm.json says which it was.
+DEC2022_ERA5WIND = replace(
+    DEC2022,
+    name="dec2022_era5wind",
+    meteo_from=_DEC22 / "meteo" / "era5_wind_p_hrrr",
+    note=DEC2022.note.replace("HRRR f00 wind (rotated to earth) + MSLMA", "ERA5 wind + HRRR f00 MSLMA (the ERA5-wind twin)"),
+)
+
 #: name -> storm. A run dir's ``storm.json`` names one of these.
-STORMS: dict[str, StormForcing] = {s.name: s for s in (IRENE_2011,)}
+STORMS: dict[str, StormForcing] = {
+    s.name: s for s in (IRENE_2011, DEC2022, DEC2022_ERA5WIND)
+}

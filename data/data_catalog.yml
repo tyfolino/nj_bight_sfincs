@@ -2696,6 +2696,59 @@ usgs_irene_discharge_nj2:
     crs: 4326
     unit: m3/s
     source: >-
-      USGS daily mean 00060/00003, 2011-08-23 -> 08-31, at the 2.0 premier's inflow points
-      (usgs_sandy_discharge_v4_refreeze's lon/lat after every relocation) x area_scale; 58 of 61 (01483170,
-      01483165, 01409095 have no record: dropped, the Sandy rule). logs/irene_prep_2026-11-24/rivers/
+      USGS 15-min instantaneous 00060 (built 2026-11-27; was daily mean 00060/00003), UTC, 15 min,
+      2011-08-23 -> 09-02, at the 2.0 premier's inflow points (usgs_sandy_discharge_v4_refreeze's lon/lat
+      after every relocation) x area_scale; 58 of 61 (01483170, 01483165, 01409095 have no record: dropped,
+      the Sandy rule); 55 IV (gaps > 2 h filled to the daily volumes + USGS peak records), 3 daily-mean
+      fallbacks at 16:00 UTC (01411300, 01410500, 01408900).
+      logs/irene_prep_2026-11-24/rivers/download_usgs_irene_discharge_iv.py
+
+# ── THE 23 DEC 2022 NOR'EASTER on Model 2.0.0, 2026 bed (nj_sfincs/storm.py DEC2022; added 2026-11-27, DRAFT) ──────────
+# Built by logs/dec2022_prep_2026-11-24/ (md5 of every product: products.md5); data/dec2022 -> scratch.
+# Wind + pressure are meteo_from DIRS (data/dec2022/meteo/hrrr_f00, the ERA5-wind twin data/dec2022/meteo/era5_wind_p_hrrr),
+# the waves a point file (data/dec2022/waves/cora_waves_dec2022_v4.nc): none is a catalog entry, as for Sandy and Irene.
+cora_dec2022_nj2:
+  data_type: GeoDataset
+  uri: dec2022/boundary/cora_dec2022_nj2.nc
+  driver:
+    name: geodataset_xarray
+    options: {}
+  metadata:
+    category: ocean
+    crs: 4326
+    unit: m+NAVD88
+    source: >-
+      NOAA CORA-GEC v1.1.1 hourly zeta (MSL) at the nearest wet CORA node (depth > 0.3 m, 0.02-0.49 km) to each of the
+      244 nj2 support points (naccs_sandy_nj2's points and order, support sha 9b154eb454808555) + the per-point VDatum
+      LMSL->NAVD88 offset (data/nj2_design/naccs/vdatum_lmsl_navd88_nj2.csv); NO gauge anchor. 2022-12-19 00:00 ->
+      12-25 23:00 UTC, hourly as published. logs/dec2022_prep_2026-11-24/boundary/
+
+aorc_dec2022_nj2:
+  data_type: RasterDataset
+  uri: dec2022/precip/aorc_dec2022_nj2.nc
+  driver:
+    name: raster_xarray
+    options: {}
+  metadata:
+    category: meteo
+    crs: 4326
+    unit: mm
+    source: >-
+      NOAA AORC v1.1 APCP_surface 2022.zarr, 2022-12-20 00:00 -> 12-27 00:00 hourly accumulations, on
+      aorc_sandy_v4's lattice (284 x 273). logs/dec2022_prep_2026-11-24/rain/
+
+usgs_dec2022_discharge_nj2:
+  data_type: GeoDataset
+  uri: dec2022/discharge/usgs_dec2022_discharge_nj2.nc
+  driver:
+    name: geodataset_xarray
+    options: {}
+  metadata:
+    category: hydro
+    crs: 4326
+    unit: m3/s
+    source: >-
+      USGS 15-min instantaneous 00060, UTC, 15 min, 2022-12-20 -> 12-27, at the 2.0 premier's inflow points
+      (usgs_sandy_discharge_v4_refreeze's lon/lat after every relocation) x area_scale; 54 of 61 (01411300, 01410500,
+      01483170, 01483165, 01409210, 01409095, 01408151 have no record: dropped, the Sandy rule); 8 IV gaps > 2 h filled
+      to the USGS daily volumes (the Irene IV build's method). logs/dec2022_prep_2026-11-24/rivers/

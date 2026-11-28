@@ -52,6 +52,7 @@ _DROP_FILES = (
     "sfincs_ini_regional.json",
 )
 BND_FILE = "sfincs_netbndbzsbzifile.nc"
+SRC_FILE = "sfincs_netsrcdisfile.nc"
 
 
 def read_weirs(path: Path | str) -> list[np.ndarray]:
@@ -316,6 +317,59 @@ def install_tide_boundary(
     return info
 
 
+def write_baseflow(model_dir: Path | str, cfg: CalmForcing) -> dict:
+    """Replace the staged template's source series by CONSTANT flows (``CalmForcing.baseflow``).
+
+    The CSV has one row per source of the template, in station order, with ``x``, ``y`` (model CRS) and ``q_used``
+    (m3/s). Refused when the row count or a point differs from the staged file's (a re-ordered or re-snapped
+    template would put the Delaware's flow into a creek), or a flow is negative / not finite. The sources, their
+    ``area_scale`` and the CRS are the template's own, so the mask and the fingerprint are untouched; only the
+    series changes: two records, ``tstart`` and ``tstop``, the same value (SFINCS interpolates linearly between them).
+    """
+    import hashlib
+
+    import pandas as pd
+    import xarray as xr
+
+    d = Path(model_dir)
+    csv = Path(cfg.baseflow)
+    tab = pd.read_csv(csv)
+    f = d / SRC_FILE
+    with xr.open_dataset(f) as a:
+        base = a.load()
+    n = base.sizes["stations"]
+    if len(tab) != n:
+        raise SystemExit(f"{csv}: {len(tab)} rows, the staged {SRC_FILE} has {n} sources")
+    for ax in ("x", "y"):
+        if np.abs(tab[ax].to_numpy(float) - base[ax].values).max() > 1.0:
+            raise SystemExit(f"{csv}: {ax} differs from the staged sources by > 1 m (other template?)")
+    q = tab["q_used"].to_numpy(float)
+    if not np.isfinite(q).all() or (q < 0).any():
+        raise SystemExit(f"{csv}: non-finite or negative q_used")
+    t0, t1 = (pd.Timestamp(pd.to_datetime(t, format="%Y%m%d %H%M%S")) for t in (cfg.tstart, cfg.tstop))
+    out = xr.Dataset(
+        {"discharge": (("time", "stations"), np.vstack([q, q]))},
+        coords={
+            "time": [t0.to_datetime64(), t1.to_datetime64()],
+            "stations": base["stations"].values,
+            "x": ("stations", base["x"].values),
+            "y": ("stations", base["y"].values),
+            "area_scale": ("stations", base["area_scale"].values),
+        },
+        attrs=dict(base.attrs),
+    )
+    for v in ("x", "y", "area_scale", "discharge"):
+        if v in base.variables:
+            out[v].attrs = dict(base[v].attrs)
+    if "spatial_ref" in base.variables:
+        out["spatial_ref"] = base["spatial_ref"]
+    out.attrs["baseflow"] = f"{csv.name} sha256 {hashlib.sha256(csv.read_bytes()).hexdigest()[:16]}"
+    tmp = f.with_name("." + f.name + ".bf")
+    out.to_netcdf(tmp, encoding={"time": {"units": f"minutes since {t0:%Y-%m-%d %H:%M:%S}", "dtype": "float64"}})
+    tmp.replace(f)  # a fresh inode: a hard-linked staged file is never written through
+    return {"csv": str(csv), "sources": int(n), "sum_m3s": round(float(q.sum()), 2), "max_m3s": round(float(q.max()), 2)}
+
+
 def _set_inp(inp: Path, kv: dict, drop=()) -> None:
     lines = [
         ln
@@ -360,6 +414,8 @@ def apply(model_dir: Path | str, cfg: CalmForcing) -> dict:
     if (d / REGIONAL_INI).exists():
         regional = np.fromfile(d / REGIONAL_INI, dtype="<f4")
     still = cfg.boundary == "mhhw"
+    if still and cfg.baseflow is not None:
+        raise SystemExit(f"{d}: a still arm cannot carry baseflow (its start is the map)")
     if still:
         with xr.open_dataset(d / "sfincs.nc") as g:
             act = g["mask"].values > 0
@@ -377,13 +433,20 @@ def apply(model_dir: Path | str, cfg: CalmForcing) -> dict:
             raise SystemExit("a tide arm needs level_m")
         bnd = install_tide_boundary(d, cfg.boundary, cfg)
         zsini = float(cfg.level_m)
+        if cfg.baseflow is not None:
+            meta_bf = write_baseflow(d, cfg)
         meta = write_start(d, zsini, cfg.offset_m, regional)
     meta["boundary"] = bnd
+    if cfg.baseflow is not None:
+        meta["baseflow"] = meta_bf
     meta["boundary_source"] = cfg.boundary
     (d / sea_level.INI_META).write_text(json.dumps(meta, indent=1) + "\n")
+    keep = (SRC_FILE,) if cfg.baseflow is not None else ()
     for name in _DROP_FILES:
-        (d / name).unlink(missing_ok=True)
-    _set_inp(inp, inp_keys(cfg, zsini, still), drop=_DROP_KEYS)
+        if name not in keep:
+            (d / name).unlink(missing_ok=True)
+    drop = tuple(k for k in _DROP_KEYS if not (keep and k == "netsrcdisfile"))
+    _set_inp(inp, inp_keys(cfg, zsini, still), drop=drop)
     print(
         f"[calm] {d.name}: {meta['wet_cells']:,} faces start wet, "
         f"{meta['disconnected_dry_cells']:,} below their level start dry, "

@@ -241,6 +241,13 @@ class TestNJ2Bed2012(unittest.TestCase):
                 self.assertFalse(e.waves.use_waves)
 
 
+_FINAL_BED_SANDY = {
+    "p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright",
+    "bed-final2026cooper+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright",
+    "bed-final2026cooper+p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright",
+}
+
+
 def _changed(x, y, skip=()):
     return {
         f.name
@@ -352,15 +359,16 @@ class TestNJ2W(unittest.TestCase):
             parts[1:], sorted(parts[1:])
         )  # §6: deltas in alphabetical order
         # the 11-22 SLR map arms (calm) are tested in test_slr_arms_2026_bed, the 11-23 spin-up arms (cold_start) in
-        # TestSpinupLead, the 11-24 North Wildwood bulkhead arms in test_nwbulkhead_weir_arms_2026_bed
+        # TestSpinupLead, the 11-24 North Wildwood bulkhead arms in test_nwbulkhead_weir_arms_2026_bed, the Dec 2022
+        # storm arms (Experiment.storm) in test_storm.TestDec2022Arms
         self.assertEqual(
             {
                 k
                 for k, e in EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"].items()
-                if e.calm is None and e.cold_start is None
+                if e.calm is None and e.cold_start is None and e.storm is None
             },
-            {name, name + "+weir-nwbulkhead", name + "+weir-nwbulkhead+weir-seabright"},
-        )
+            {name, name + "+weir-nwbulkhead", name + "+weir-nwbulkhead+weir-seabright"} | _FINAL_BED_SANDY,
+        )  # the 11-28 final-bed Sandy arms: test_final_bed_sandy_arms
         b26 =EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][name]
         self.assertEqual(_changed(b26, prem, ("name", "description")), {"subgrid_from"})
         self.assertEqual(b26.subgrid_from, "_subgrid_nj2_2026")
@@ -473,6 +481,46 @@ class TestNJ2W(unittest.TestCase):
         # the 2012 bed never gets it: the bulkhead postdates Sandy
         self.assertFalse([k for k in EXPERIMENTS_BY_DOMAIN["nj2w_bed2012"] if "nwbulkhead" in k])
 
+    def test_final_validation_arm(self):
+        """11-28: the 32-day final 2026-bed tide validation arm = tide-0ft-msl2026+weir-normalweather with the
+        final_cooper bed, the NOAA-cuts boundary (same window), the Oct-Nov base flow and hourly zs, nothing else."""
+        from nj_sfincs.experiments import BASEFLOW_CSV, EXPERIMENTS_BY_DOMAIN
+
+        arms = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"]
+        k = "bed-final2026cooper+river-baseflow+tide-0ft-msl2026-noaacuts+weir-normalweather"
+        e, a = arms[k], arms["tide-0ft-msl2026+weir-normalweather"]
+        self.assertEqual(k.split("+"), sorted(k.split("+")))  # §6
+        self.assertEqual(_changed(e, a, ("name", "description")), {"subgrid_from", "calm"})
+        self.assertEqual(e.subgrid_from, "_subgrid_nj2_2026_final_cooper")
+        changed = {f for f in e.calm.__dataclass_fields__ if getattr(e.calm, f) != getattr(a.calm, f)}
+        self.assertEqual(changed, {"boundary", "dtmapout", "baseflow"})
+        self.assertTrue(e.calm.boundary.endswith("nj2_noaacuts/sfincs_netbndbzsbzifile_tide_noaacuts_nj2_p000_msl2026.nc"))
+        self.assertEqual((e.calm.tstart, e.calm.tstop), ("20121012 000000", "20121113 000000"))
+        self.assertEqual((e.calm.dtmapout, e.calm.dtmaxout), (3600.0, 10800.0))
+        self.assertEqual(e.calm.baseflow, str(BASEFLOW_CSV))
+        self.assertEqual(
+            e.weir_from.name, "sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir"
+        )
+
+    def test_final_bed_sandy_arms(self):
+        """11-28: Sandy on the final 2026 bed (BED_QUALITY step 4, logs/final_bed_sandy_2026-11-28/): the 2.0.1
+        premier with waves off (ONLY waves changed), and both on _subgrid_nj2_2026_final_cooper (ONLY subgrid_from)."""
+        from nj_sfincs.experiments import EXPERIMENTS_BY_DOMAIN
+
+        arms = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"]
+        p = arms["p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright"]
+        n = arms["p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright"]
+        self.assertEqual(_changed(n, p, ("name", "description")), {"waves"})
+        self.assertFalse(n.waves.use_waves)
+        self.assertTrue(n.rain)
+        for b in (p, n):
+            e = arms["bed-final2026cooper+" + b.name]
+            with self.subTest(base=b.name):
+                self.assertEqual(e.name.split("+"), sorted(e.name.split("+")))  # §6
+                self.assertEqual(_changed(e, b, ("name", "description")), {"subgrid_from"})
+                self.assertEqual(e.subgrid_from, "_subgrid_nj2_2026_final_cooper")
+        self.assertEqual(_FINAL_BED_SANDY, {n.name, "bed-final2026cooper+" + n.name, "bed-final2026cooper+" + p.name})
+
     def test_slr_arms_2026_bed(self):
         """11-22: 1.1.0's eight normal-weather SLR arms re-issued on nj2w_bed2026 (logs/slr_2_0_2026-11-22/). Each
         is the 2026-bed premier made calm with the normal-weather weir; the tide arms differ from the +0 ft arm ONLY
@@ -490,6 +538,7 @@ class TestNJ2W(unittest.TestCase):
             k: e
             for k, e in arms.items()
             if e.calm is not None and "-spring6d" not in k and e.boundary_point_offsets is None
+            and not k.startswith("bed-final")  # the 11-28 validation arm: test_final_validation_arm
         }
         # the same set as 1.1.0's normal-weather arms, `bed-modernb+` dropped (this domain IS the 2026 bed)
         want = {
@@ -509,7 +558,10 @@ class TestNJ2W(unittest.TestCase):
             )
             self.assertFalse(e.waves.use_waves or e.rain or e.infiltration)
             self.assertIsNone(e.meteo_from)
-            self.assertEqual(e.weir_from.name, "sfincs_modern_normalweather_dikes_levees_cohansey_nj2.weir")
+            # 11-28: the normal-weather file gained the NW bulkhead + Sea Bright lines (the _NJ2_NW_WEIR swap)
+            self.assertEqual(
+                e.weir_from.name, "sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir"
+            )
             self.assertTrue(e.weir_from.is_file())
             self.assertEqual((e.drn_from, e.subgrid_from), (prem.drn_from, "_subgrid_nj2_2026"))
             self.assertEqual((e.waterlevel_geodataset, e.n_waterlevel_support), ("naccs_sandy_nj2", 244))
@@ -553,7 +605,10 @@ class TestNJ2W(unittest.TestCase):
         a = arms["tide-0ft-msl2026-spring6d+weir-normalweather"]
         b = arms["tide-0ft-msl2026-noaacuts-spring6d+weir-normalweather"]
         # the A/B pair only: the 11-23 Hackensack bed variants (bed-hack1915*) reuse A's window on purpose
-        self.assertEqual({k for k in arms if "-spring6d" in k and not k.startswith("bed-")}, {a.name, b.name})
+        self.assertEqual(
+            {k for k in arms if "-spring6d" in k and not k.startswith("bed-") and "river-baseflow" not in k},
+            {a.name, b.name},
+        )
         for e in (a, b):
             self.assertEqual(e.name.split("+"), sorted(e.name.split("+")))  # §6
             self.assertEqual(_changed(e, slr, ("name", "description")), {"calm"})
@@ -584,6 +639,33 @@ class TestNJ2W(unittest.TestCase):
                 self.assertTrue(np.array_equal(fa[v].values, fb[v].values), v)
             same = (fa.zs.values == fb.zs.values).all(axis=0)
         self.assertEqual(int(same.sum()), 215)  # only the 29 cut points (16 hell_gate + 13 hudson) differ
+
+    def test_hackensack_bed_arms(self):
+        """11-23 / 11-27: the 2026-bed channel tests (logs/hackensack_fable_2026-11-23/tide/,
+        logs/final_bed2026_2026-11-27/): each bed-hack* / bed-final2026* arm is the NOAA-cuts A arm with ONLY subgrid_from
+        changed, to its own subgrid."""
+        from nj_sfincs.experiments import EXPERIMENTS_BY_DOMAIN
+
+        arms = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"]
+        a = arms["tide-0ft-msl2026-spring6d+weir-normalweather"]
+        want = {
+            "hack1915": "_subgrid_nj2_2026_hack1915",
+            "hack1915cap": "_subgrid_nj2_2026_hack1915cap",
+            "final2026c": "_subgrid_nj2_2026_final_c",
+            "final2026s": "_subgrid_nj2_2026_final_s",
+        }
+        self.assertEqual(
+            # the river-baseflow twins (tests/test_baseflow.py) and the 11-28 validation arm (test_final_validation_arm)
+            {k for k in arms if k.startswith(("bed-hack", "bed-final")) and "river-baseflow" not in k and k not in _FINAL_BED_SANDY},
+            {f"bed-{t}+tide-0ft-msl2026-spring6d+weir-normalweather" for t in want},
+        )
+        for t, sub in want.items():
+            e = arms[f"bed-{t}+tide-0ft-msl2026-spring6d+weir-normalweather"]
+            with self.subTest(tag=t):
+                self.assertEqual(e.name.split("+"), sorted(e.name.split("+")))  # §6
+                self.assertEqual(_changed(e, a, ("name", "description")), {"subgrid_from"})
+                self.assertEqual(e.subgrid_from, sub)
+                self.assertEqual(21600.0 % e.calm.dtmaxout, 0.0)  # dtmaxout must divide dtrstout (CLAUDE.md §4)
 
 
 class TestSpinupLead(unittest.TestCase):

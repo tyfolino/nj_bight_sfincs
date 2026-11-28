@@ -119,9 +119,9 @@ class TestIreneArms(_Env):
     def test_window(self):
         t0, t1 = storm.window(ST)
         self.assertEqual(
-            (t0, t1), (datetime(2011, 8, 25, 21), datetime(2011, 8, 29, 12))
+            (t0, t1), (datetime(2011, 8, 25, 21), datetime(2011, 8, 30, 0))
         )
-        self.assertEqual((t1 - t0).total_seconds() / 3600, 87)
+        self.assertEqual((t1 - t0).total_seconds() / 3600, 99)
         self.assertLessEqual(t1, datetime(2011, 8, 30))  # the NACCS record ends there
         b = storm.storm_base(BaseConfig(), ST)
         self.assertEqual((b.tref, b.tstart, b.tstop), (t0, t0, t1))
@@ -202,7 +202,7 @@ class TestVerifyStaged(_Env):
         self.tpl.mkdir()
         units = "minutes since 2011-08-25 21:00:00"
         for f in storm.NC_FORCING:
-            _write_nc(self.d / f, "2011-08-25 21:00", "2011-08-29 12:00", units)
+            _write_nc(self.d / f, "2011-08-25 21:00", "2011-08-30 00:00", units)
             _write_nc(
                 self.tpl / f,
                 "2012-10-28",
@@ -211,7 +211,7 @@ class TestVerifyStaged(_Env):
             )
         # rivers padded a day each side, meteo from its own earlier origin
         _write_nc(
-            self.d / "sfincs_netsrcdisfile.nc", "2011-08-25", "2011-08-30", units, "1D"
+            self.d / "sfincs_netsrcdisfile.nc", "2011-08-25", "2011-08-31", units, "1D"
         )
         _write_nc(
             self.d / "sfincs_netamuv.nc",
@@ -221,11 +221,11 @@ class TestVerifyStaged(_Env):
             "30min",
         )
         for f in storm.WAVE_FORCING:
-            _write_ascii(self.d / f, 87 * 3600.0)
+            _write_ascii(self.d / f, 99 * 3600.0)
         (self.d / "sfincs.inp").write_text(
             "tref                 = 20110825 210000\n"
             "tstart               = 20110825 210000\n"
-            "tstop                = 20110829 120000\n"
+            "tstop                = 20110830 000000\n"
             "dtmaxout             = 21600.0\n"
             "dtrstout             = 21600.0\n"
             "snapwave             = 1\n"
@@ -238,7 +238,7 @@ class TestVerifyStaged(_Env):
                     "storm": ST.name,
                     "tstart": ST.tstart,
                     "tstop": ST.tstop,
-                    "run_hours": 87.0,
+                    "run_hours": 99.0,
                     "n_waterlevel_support": 240,
                     "n_inflows": 58,
                     "sources": {
@@ -314,7 +314,7 @@ class TestVerifyStaged(_Env):
     def test_rain_reindexed_to_nan_is_refused(self):
         # hydromt's meteo set() MERGES into the read-back Sandy field: the storm's rain reindexed onto
         # Sandy's clock is all NaN (caught by the 11-24 test staging; storm.apply_in_memory clears first)
-        t = pd.date_range("2011-08-25 21:00", "2011-08-29 12:00", freq="1h")
+        t = pd.date_range("2011-08-25 21:00", "2011-08-30 00:00", freq="1h")
         xr.Dataset(
             {"precip": (("time",), np.full(len(t), np.nan))}, coords={"time": t}
         ).to_netcdf(
@@ -519,6 +519,167 @@ class TestIreneInputs(_Env):
                     missing.append(g.name)
         # New Castle 01482170 is in the file (all NaN); Rockaway Inlet is not a domain gauge
         self.assertEqual(missing, [])
+
+
+# ── the 23 Dec 2022 nor'easter on the 2026 bed, MODEL 2.0.1 (user 11-28; logs/dec2022_prep_2026-11-24/README.md) ──────
+DOM26 = "nj2w_bed2026"
+DEC = "p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright"
+#: the 2.0.1 2026-bed premier (NW bulkhead + Sea Bright), the base the Dec 2022 arms differ from
+PREMIER_201 = "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright"
+DEC_E5 = DEC + "+wind-era5"
+SD, SD5 = storm.DEC2022, storm.DEC2022_ERA5WIND
+
+
+class _Env26(_Env):
+    def setUp(self) -> None:
+        self._saved = os.environ.get("NJ_DOMAIN")
+        os.environ["NJ_DOMAIN"] = DOM26
+
+
+class TestDec2022Arms(_Env26):
+    def test_registered_on_the_2026_bed_only(self):
+        x = EXPERIMENTS_BY_DOMAIN[DOM26]
+        self.assertIs(x[DEC].storm, SD)
+        self.assertIs(x[DEC_E5].storm, SD5)
+        for d, arms in EXPERIMENTS_BY_DOMAIN.items():
+            if d != DOM26:
+                self.assertFalse([a for a in arms if "storm-dec2022" in a], d)
+
+    def test_differs_from_the_201_premier_only_in_the_storm(self):
+        x = EXPERIMENTS_BY_DOMAIN[DOM26]
+        b = x[PREMIER_201]
+        for arm in (DEC, DEC_E5):
+            e = x[arm]
+            diff = {
+                f.name
+                for f in fields(Experiment)
+                if f.name not in ("name", "description")
+                and getattr(e, f.name) != getattr(b, f.name)
+            }
+            self.assertEqual(diff, {"storm", "waterlevel_geodataset", "meteo_from"}, arm)
+            self.assertEqual(e.subgrid_from, "_subgrid_nj2_2026")
+            self.assertEqual(e.n_waterlevel_support, 244)
+            self.assertEqual(storm.conflicts(e), [])
+
+    def test_the_twin_differs_only_in_the_wind(self):
+        diff = {f.name for f in fields(type(SD)) if getattr(SD, f.name) != getattr(SD5, f.name)}
+        self.assertEqual(diff, {"name", "meteo_from", "note"})
+        self.assertEqual(Path(SD.meteo_from).name, "hrrr_f00")
+        self.assertEqual(Path(SD5.meteo_from).name, "era5_wind_p_hrrr")
+        self.assertEqual(len(storm.STORMS), len({s.name for s in storm.STORMS.values()}))
+        self.assertIs(storm.STORMS["dec2022"], SD)
+
+    def test_window(self):
+        t0, t1 = storm.window(SD)
+        self.assertEqual((t0, t1), (datetime(2022, 12, 21, 6), datetime(2022, 12, 25, 12)))
+        # >= 49 h of spin-up before the FIRST boundary peak (CORA, 2022-12-23 11:00 UTC)
+        self.assertGreaterEqual((datetime(2022, 12, 23, 11) - t0).total_seconds() / 3600, 49)
+        # >= a day after the last boundary peak (12-23 16:00)
+        self.assertGreaterEqual((t1 - datetime(2022, 12, 23, 16)).total_seconds() / 3600, 24)
+        self.assertLess(datetime.strptime(SD.validation.peak_floor, "%Y-%m-%d %H:%M"), datetime(2022, 12, 23, 11))
+        self.assertGreater(datetime.strptime(SD.validation.peak_floor, "%Y-%m-%d %H:%M"), t0)
+
+    def test_no_hwms_no_extent(self):
+        self.assertIsNone(SD.validation.hwm_geojson)
+        self.assertFalse(SD.validation.extent)
+
+    def test_scoring_view_reads_the_dec2022_records(self):
+        dom = domain.active()
+        view = storm.scoring_domain(SD)
+        self.assertEqual(len(view.obs_gauges), len(dom.obs_gauges) + len(SD.validation.extra_gauges))
+        mapped = dict(SD.validation.obs_files)
+        for g in view.obs_gauges[: len(dom.obs_gauges)]:
+            self.assertIsNone(g.record_ends)
+            self.assertEqual(g.obs_offset_m, 0.0)
+            if g.obs_file:
+                self.assertTrue(g.obs_file.startswith("dec2022/validation/"), g.name)
+        # only the Sandy storm-tide sensor deployments are left model-only
+        unmapped = {g.obs_file for g in dom.obs_gauges if g.obs_file and g.obs_file not in mapped}
+        self.assertTrue(all("storm_tide" in f for f in unmapped), unmapped)
+        # no HWMs: the scorer skips the HWM step (metrics.evaluate: hwm_geojson None)
+        self.assertEqual(view.hwm_geojson, dom.hwm_geojson)
+
+
+class TestDec2022Inputs(_Env26):
+    """The real files (skipped where ``data/dec2022`` is not reachable)."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        if not (Path(SD.meteo_from) / "sfincs_netamuv.nc").is_file():
+            self.skipTest("data/dec2022 not reachable")
+
+    def test_boundary_is_the_premiers_244_points_and_covers_the_window(self):
+        from nj_sfincs.config import DATA
+        from nj_sfincs.provenance import catalog_uri
+
+        def lonlat(key):
+            with xr.open_dataset(DATA / catalog_uri(key)) as ds:
+                return np.c_[ds["lon"].values, ds["lat"].values], pd.to_datetime(ds.time.values), ds.attrs
+
+        new, t, attrs = lonlat(SD.waterlevel_geodataset)
+        ref, _, rattrs = lonlat(SD.support_reference)
+        self.assertEqual(new.tolist(), ref.tolist())  # same points, same order
+        self.assertEqual(attrs["support_sha"], rattrs["support_sha"])
+        t0, t1 = storm.window(SD)
+        self.assertLessEqual(t[0], t0)
+        self.assertGreaterEqual(t[-1], t1)
+
+    def test_rivers_are_premier_points_and_bracket_the_padded_window(self):
+        from nj_sfincs.config import DATA
+        from nj_sfincs.provenance import catalog_uri
+
+        with xr.open_dataset(DATA / catalog_uri(SD.discharge_geodataset)) as ds:
+            t = pd.to_datetime(ds.time.values)
+            pts = np.c_[ds["lon"].values, ds["lat"].values]
+            self.assertTrue(np.isfinite(ds["discharge"].values).all())
+        with xr.open_dataset(DATA / "discharge_v4" / "usgs_sandy_discharge_v4_refreeze.nc") as ds:
+            ref = np.c_[ds["lon"].values, ds["lat"].values]
+        self.assertEqual(len(pts), 54)
+        self.assertEqual(storm.unmatched(pts, ref, tol=1e-9).tolist(), [])
+        t0, t1 = storm.window(SD)
+        self.assertLessEqual(t[0], t0 - storm.DISCHARGE_PAD)
+        self.assertGreaterEqual(t[-1], t1 + storm.DISCHARGE_PAD)
+
+    def test_meteo_pairs_are_engine_convention_and_cover(self):
+        from nj_sfincs import meteo_grid
+
+        t0, t1 = storm.window(SD)
+        for st in (SD, SD5):
+            for f in model.METEO_FROM_FILES:
+                p = Path(st.meteo_from) / f
+                self.assertTrue(meteo_grid.file_state(p)["fixed"], p)
+                a, b = storm._abs_times(p)
+                self.assertLessEqual(a, t0)
+                self.assertGreaterEqual(b, t1)
+        # the twin's pressure IS the HRRR file
+        self.assertEqual(
+            storm._md5(Path(SD.meteo_from) / "sfincs_netamp.nc"),
+            storm._md5(Path(SD5.meteo_from) / "sfincs_netamp.nc"),
+        )
+
+    def test_waves_cover_the_window(self):
+        with xr.open_dataset(SD.wave_point_dataset) as ds:
+            t = pd.to_datetime(ds.time.values)
+            self.assertFalse(bool(ds["hs"].isnull().any()))
+        t0, t1 = storm.window(SD)
+        self.assertLessEqual(t[0], t0)
+        self.assertGreaterEqual(t[-1], t1)
+
+    def test_validation_files_hold_the_stations(self):
+        from nj_sfincs.config import DATA
+
+        missing = []
+        for g in storm.scoring_domain(SD).obs_gauges:
+            if not g.obs_file:
+                continue
+            with xr.open_dataset(DATA / g.obs_file) as ds:
+                if g.obs_station not in set(ds["stations"].values.tolist()):
+                    missing.append(g.name)
+        self.assertEqual(missing, [])
+
+    def test_check_inputs_is_clean(self):
+        for arm in (DEC, DEC_E5):
+            self.assertEqual(storm.check_inputs(EXPERIMENTS_BY_DOMAIN[DOM26][arm]), [], arm)
 
 
 if __name__ == "__main__":

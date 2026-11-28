@@ -1698,7 +1698,12 @@ EXPERIMENTS_BY_DOMAIN["nj2w_oldcut_bed2012"] = {
 # dike set byte for byte (data/nj2_design/structures/sfincs_modern_normalweather_dikes_levees_cohansey_nj2.weir,
 # logs/slr_2_0_2026-11-22/build_weir_nj2.py). Tide files = EC2015 rebuilt at the nj2 points (Hudson + Hell Gate cuts,
 # no Narrows / KvK arms; logs/slr_2_0_2026-11-22/make_tide_nj2.py). ADDITIVE: no existing arm changes.
-_NJ2_NW_WEIR = DATA / "nj2_design" / "structures" / "sfincs_modern_normalweather_dikes_levees_cohansey_nj2.weir"
+#: 2026-11-27: + the NW beachfront bulkhead and the two Sea Bright seawall polylines (Model 2.0.1's walls), appended
+#: byte for byte after the 2.0.0 dike set (logs/normalweather_weir_2026-11-27/README.md).
+_NJ2_NW_WEIR = (
+    DATA / "nj2_design" / "structures"
+    / "sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir"
+)
 _NJ2_TIDE_DIR = _TIDE_DIR / "nj2"
 #: Mean LMSL -> NAVD88 over the 244 nj2 points (logs/slr_2_0_2026-11-22/points_244.csv; v4's 241: -0.082).
 _NJ2_TIDE_MEAN_OFFSET = -0.077
@@ -1706,7 +1711,7 @@ _NJ2_NW_WHY = (
     " Model 2.0.0, 2026 bed (nj2w_bed2026, _subgrid_nj2_2026). Normal weather, closures OPEN (user 11-12): Waackaack "
     "gate open, Pews stop logs out, Port Monmouth tide + road gates open, the 8 Elizabeth / Rahway closures open, the "
     "Overpeck tidal dam SHUT; + the 2.0 dike set (tide-gate notches shut as in the premier, Port Penn r1054 open) and "
-    "the Cohansey check valve; weir data/nj2_design/structures/sfincs_modern_normalweather_dikes_levees_cohansey_nj2.weir "
+    "the Cohansey check valve; weir data/nj2_design/structures/sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir "
     "(logs/slr_2_0_2026-11-22/README.md)."
 )
 _NJ2_PREM26 = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"]["p4-premier+struct-cohansey-checkvalve+weir-dikes-levees"]
@@ -1973,9 +1978,9 @@ del _suffix, _wf, _what, _a
 # Validation storms = Sandy + Irene + Nor'Ida on the 2012 bed. Each arm = the 2.0 premier (nj2w_bed2012 / p4-premier+
 # struct-cohansey-checkvalve+weir-dikes-levees: mesh, 2012 bed, dike set + Cohansey check valve, wavemaker, SnapWave 5 deg
 # / dtwave 3600 / IG on, rain + cnb 1.5, the engine) with Experiment.storm = storm.IRENE_2011: the window (tref = tstart
-# 2011-08-25 21:00 -> 08-29 12:00, 87 h, >= 49 h before the first boundary peak) and EVERY forcing file replaced (NACCS
+# 2011-08-25 21:00 -> 08-30 00:00 = the NACCS record end, 99 h since 11-27 (was 08-29 12:00, 87 h), >= 49 h before the first boundary peak) and EVERY forcing file replaced (NACCS
 # Val TH 002 at 240 of the 244 support points, the NACCS-ERA5 blend wind + ERA5 pressure as the premier's, CORA v1.1.1
-# waves, AORC rain, USGS daily rivers 58 of 61). Sandy's own water-level / meteo fields are cleared (storm.conflicts);
+# waves, AORC rain, USGS 15-min IV rivers 58 of 61). Sandy's own water-level / meteo fields are cleared (storm.conflicts);
 # the arm DECLARES the 240. Scored against Irene's gauges (15 CO-OPS incl. Tacony, 28 USGS tidal, 15 STN storm-tide
 # sensors) and 4 HWMs; no extent. logs/irene_prep_2026-11-24/README.md (inputs), logs/irene_run_2026-11-24/README.md
 # (run). ADDITIVE: no existing arm changes (Experiment.storm has repr=False).
@@ -1992,8 +1997,8 @@ for _base, _what in (
         _base,
         name=_base.name.replace("+struct-", f"+storm-{IRENE_2011.name}+struct-", 1),
         description=f"HURRICANE IRENE 2011 (user 11-24) on {_what}: Experiment.storm = storm.IRENE_2011 — window "
-        "2011-08-25 21:00 -> 08-29 12:00 (tref = tstart), NACCS TH 002 boundary at 240 support points, NACCS-ERA5 "
-        "blend wind + ERA5 pressure, CORA 2011 waves, AORC 2011 rain, USGS 2011 daily rivers (58 of 61); mesh, bed, "
+        "2011-08-25 21:00 -> 08-30 00:00 (tref = tstart), NACCS TH 002 boundary at 240 support points, NACCS-ERA5 "
+        "blend wind + ERA5 pressure, CORA 2011 waves, AORC 2011 rain, USGS 2011 15-min IV rivers (58 of 61); mesh, bed, "
         "weirs, drn, cnb 1.5 and cold start = the premier's. Scored on Irene's gauges + STN sensors + 4 HWMs, no "
         "extent. Pairs: the waves-on / waves-off Irene twin (the wave effect in Irene).",
         storm=IRENE_2011,
@@ -2002,3 +2007,155 @@ for _base, _what in (
         n_waterlevel_support=240,
     )
     EXPERIMENTS_BY_DOMAIN["nj2w_bed2012"][_a.name] = _a
+
+
+# ── 2026-11-27 (user): the FINAL 2026 BED candidates — V1's bed + the charted channel through every painted sill found ──
+# The V1 bed (_subgrid_nj2_2026_hack1915, the NOS H03725 1915 Hackensack sections) still holds bank-to-bank paint sills
+# where chart soundings on the flats were painted across the channel:
+#   Hackensack S2, Little Ferry -> Hackensack (lat 40.849-40.871, crest -1.37 m) and S1, Route 3 (lat 40.799-40.803, crest
+#   -3.16 m): logs/hackensack_sills_2026-11-27/README.md;
+#   the upper Raritan, Crab Island -> New Brunswick (13-14 km flat at -1.36 m): logs/raritan_tide_2026-11-27/README.md.
+# _subgrid_nj2_2026_final_<tag> = _subgrid_nj2_2026_hack1915's recipe + three lower-only path overlays painted LAST:
+#   hackensack_drgare1971_v1.tif:min (ENC 1971 dredged area, -4.38 m) + hackensack_route3_enc_v1.tif:min (-6.0 m at Route 3)
+#   + raritan_upper_channel_v1.tif:min (c: chart dredged-area floors + a 40 m slot to New Brunswick) or
+#     raritan_upper_channel_silted_v1.tif:min (s: every floor +1.0 m).
+# Each arm is the NOAA-cuts A arm with ONLY subgrid_from changed; read against A, V1, V2 and NOAA:
+# logs/final_bed2026_2026-11-27/ (PREREG.md). ADDITIVE: no existing arm changes.
+for _tag, _what in (("c", "the chart's dredged-area floors"), ("s", "the chart's floors + 1.0 m (silted bracket)")):
+    _a = replace(
+        _NJ2_HACK_A,
+        name=f"bed-final2026{_tag}+tide-0ft-msl2026-spring6d+weir-normalweather",
+        description=f"FINAL 2026 BED CANDIDATE '{_tag}' (2026-11-27): the NOAA-cuts A arm with subgrid_from = "
+        f"_subgrid_nj2_2026_final_{_tag} (the 2026 bed + NOS H03725 1915 Hackensack sections + the ENC 1971 dredged-area "
+        "floor -4.38 m above Little Ferry + -6.0 m at Route 3 + the upper Raritan channel, Crab Island -> New Brunswick, "
+        f"at {_what}; all lower-only, last). Everything else is tide-0ft-msl2026-spring6d+weir-normalweather's; pairs: "
+        "that arm and bed-hack1915+tide-0ft-msl2026-spring6d+weir-normalweather.",
+        subgrid_from=f"_subgrid_nj2_2026_final_{_tag}",
+    )
+    EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][_a.name] = _a
+
+
+# ── 2026-11-27: RIVER BASE FLOW on the calm tide arms (logs/baseflow_2026-11-27/README.md) ─────────────────────────
+# Every calm arm so far has the rivers OFF (calm.apply drops netsrcdisfile). The upper tidal Delaware (Marcus Hook ->
+# Trenton) then has no river slope: mean level 6-17 cm low, high water 16-22 cm low (logs/tidal_reach_2026-11-24/).
+# These twins differ from their parent in ONE thing: the template's 61 sources carry a CONSTANT normal-weather flow
+# (median daily mean on Oct 12 - Nov 13, USGS 1990-2025; Trenton 01463500 = the Delaware) instead of nothing.
+# Name = the parent's parts + `river-baseflow`, alphabetical. Pair: the parent. ADDITIVE: no existing arm changes.
+BASEFLOW_CSV = DATA / "nj2_design" / "baseflow" / "baseflow_normalweather_nj2.csv"
+for _parent in (
+    "tide-0ft-msl2026-spring6d+weir-normalweather",
+    "bed-final2026c+tide-0ft-msl2026-spring6d+weir-normalweather",
+    "bed-final2026s+tide-0ft-msl2026-spring6d+weir-normalweather",
+):
+    _p = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"].get(_parent)
+    if _p is None:  # the final-bed arms are registered by their own block (logs/final_bed2026_2026-11-27/)
+        continue
+    _a = replace(
+        _p,
+        name="+".join(sorted(_parent.split("+") + ["river-baseflow"])),
+        description=f"RIVER BASE FLOW (2026-11-27): {_parent} with a constant normal-weather flow at each of the "
+        f"template's 61 river sources ({BASEFLOW_CSV.name}: median daily mean Oct 12 - Nov 13, USGS 1990-2025; the "
+        "Delaware at Trenton, the Schuylkill, the Raritan ...). Nothing else changes; pair: the parent. " + _p.description,
+        calm=replace(_p.calm, baseflow=str(BASEFLOW_CSV)),
+    )
+    EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][_a.name] = _a
+
+
+# ── 2026-11-28 (user 11-24 / 11-28): the 23 DEC 2022 NOR'EASTER on MODEL 2.0.1, 2026 bed ──────────────────────────────
+# Validation storms (user 11-24): Sandy + Irene + Nor'Ida on the 2012 bed, the Dec 2022 nor'easter on the 2026 bed. Each
+# arm = the 2.0.1 2026-bed premier (nj2w_bed2026 / p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead
+# +weir-seabright: mesh, 2026 bed _subgrid_nj2_2026, the 2.0 dike set + Cohansey check valve + the North Wildwood
+# bulkhead + the Sea Bright seawall (engine weir u/v 4057, job 64523107), the 2012-bed wavemaker line, SnapWave 5 deg /
+# dtwave 3600 / IG on, rain + cnb 1.5 on the NLCD 2025 curve numbers, the engine) with Experiment.storm = storm.DEC2022
+# (window tref = tstart 2022-12-21 06:00 -> 12-25 12:00, 102 h, 53 h before the first boundary peak; CORA water level at
+# all 244 support points, HRRR f00 wind + pressure, CORA waves, AORC rain, USGS 15-min IV rivers) or
+# storm.DEC2022_ERA5WIND (the same with ERA5 wind; the pressure file is the HRRR one, byte for byte). 2.0.1, not 2.0.0
+# as first drafted (user 11-28: "matches the version we're about to adopt"). Bed = 2.0.1's, NOT the final-bed candidate
+# (_subgrid_nj2_2026_final_*). Scored on the CO-OPS + USGS tidal gauges; no HWMs, no extent.
+# logs/dec2022_prep_2026-11-24/README.md. ADDITIVE: no existing arm changes (Experiment.storm has repr=False).
+from .storm import DEC2022, DEC2022_ERA5WIND  # noqa: E402
+
+_base = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][
+    "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright"
+]
+for _st, _suffix, _what in (
+    (DEC2022, "", "HRRR f00 wind + pressure"),
+    (DEC2022_ERA5WIND, "+wind-era5", "ERA5 wind + HRRR f00 pressure (the ERA5-WIND TWIN)"),
+):
+    _a = replace(
+        _base,
+        name=_base.name.replace("+struct-", "+storm-dec2022+struct-", 1) + _suffix,
+        description=f"23 DEC 2022 NOR'EASTER (user 11-24; on 2.0.1, user 11-28) on the 2.0.1 2026-bed premier, {_what}: "
+        f"Experiment.storm = storm.{'DEC2022' if _st is DEC2022 else 'DEC2022_ERA5WIND'} — window 2022-12-21 06:00 -> "
+        "12-25 12:00 (tref = tstart), CORA v1.1.1 water level at 244 support points (zeta + VDatum, no anchor), CORA 2022 "
+        "waves, AORC 2022 rain, USGS 2022 15-min IV rivers; mesh, bed, weirs (4057 engine u/v), drn, cnb 1.5 and cold "
+        "start = the 2.0.1 premier's. Scored on the CO-OPS + USGS tidal gauges, no HWMs, no extent. Pair: the HRRR / "
+        "ERA5-wind arms (the wind product).",
+        storm=_st,
+        waterlevel_geodataset=None,
+        meteo_from=None,
+        n_waterlevel_support=244,
+    )
+    EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][_a.name] = _a
+del _base, _st, _suffix, _what, _a
+
+
+# ── 2026-11-28 (user): the FINAL 2026-BED TIDE VALIDATION run ─────────────────────────────────────────────────────────
+# ONE 32-day calm tide run that carries every decision made for the modern-tide validation (paper plan 11-23):
+#   bed   _subgrid_nj2_2026_final_cooper = _subgrid_nj2_2026_final_c (F_c: charted Raritan channel, user 11-28;
+#         logs/final_bed2026_2026-11-27/) + the Cooper River 1980 dredged area at -2.75 m NAVD88, lower-only, LAST
+#         (cooper_drgare1980_v1.tif:min, logs/reach_screen_2026-11-27/README.md; user 11-28);
+#   tide  NOAA at the two NY cuts (Horns Hook at Hell Gate, Spuyten Duyvil at the Hudson; cut B ADOPTED 11-24, the
+#         "32-day B run before any MHHW number"), EC2015 at the other 215 points, msl2026, 10-12 -> 11-13;
+#   rivers  the Oct-Nov median base flow at the 61 sources (user 11-28; logs/baseflow_2026-11-27/);
+#   weir  the normal-weather file WITH the NW bulkhead + Sea Bright lines (the _NJ2_NW_WEIR swap, 2026-11-28).
+# Output: zs hourly (the per-face M2 / range fit), zsmax in 3 h blocks (the MHHW tooling's cadence), his 10 min.
+# Reads against: NOAA / USGS tidal gauges + VDatum along the rivers (BED_QUALITY B), and tide-0ft-msl2026+weir-
+# normalweather (the 11-24 32-day calibration run: EC2015, no flow, old weir, base bed) as the before.
+# logs/final_validation_2026-11-28/. ADDITIVE: no existing arm changes.
+_a = _nj2_nw_calm_arm(
+    "bed-final2026cooper+river-baseflow+tide-0ft-msl2026-noaacuts+weir-normalweather",
+    "FINAL 2026-BED TIDE VALIDATION (2026-11-28): 32-day msl2026 calm tide, 10-12 -> 11-13 (first 2.5 d spin-up), on "
+    "_subgrid_nj2_2026_final_cooper (F_c + the Cooper River dredged area), NOAA tide at the Hell Gate + Hudson cuts "
+    f"(EC2015 elsewhere), Oct-Nov median river base flow ({BASEFLOW_CSV.name}), the normal-weather weir with the NW "
+    "bulkhead + Sea Bright; zs hourly, zsmax 3 h. Before: tide-0ft-msl2026+weir-normalweather.",
+    replace(
+        _nj2_nw_tide(0.144, "p000_msl2026"),
+        boundary=str(_NJ2_NOAACUTS_TIDE_DIR / "sfincs_netbndbzsbzifile_tide_noaacuts_nj2_p000_msl2026.nc"),
+        dtmapout=3600.0,
+        baseflow=str(BASEFLOW_CSV),
+    ),
+)
+_a = replace(_a, subgrid_from="_subgrid_nj2_2026_final_cooper")
+EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][_a.name] = _a
+del _a
+
+
+# ── 2026-11-28 (user): SANDY on the FINAL 2026 bed — BED_QUALITY step 4, the paired run ──────────────────────────────
+# The 2.0.1 2026-bed premier (North Wildwood bulkhead + Sea Bright weir) on _subgrid_nj2_2026_final_cooper (F_c +
+# Cooper: the Hackensack 1915 / 1971 / Route 3, the charted Raritan channel, the Cooper 1980 dredged area; all lower-only
+# path overlays painted last), as a WAVES-OFF pair (well-conditioned: the clean bed effect on the marks, gauges and MOTF)
+# and the WAVES-ON run (the number quoted for the shipped bed; its pair with the 2.0.1 premier carries the waves-on
+# noise, ~0.2 m in Raritan Bay on this bed). Face z stays the domain's (a bed ARM, as the 1.x bed- arms); same mesh,
+# fingerprint, weirs, drn, rain + cnb, start. logs/final_bed_sandy_2026-11-28/. ADDITIVE: no existing arm changes.
+_P201 = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][
+    "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright"
+]
+_N201 = replace(
+    _P201,
+    name="p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright",
+    description="The 2.0.1 2026-bed premier with WAVES OFF (rain on), nothing else changed (2026-11-28). Pair: "
+    "bed-final2026cooper+ this arm (the final bed's effect, waves off).",
+    waves=WaveConfig(use_waves=False),
+)
+EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][_N201.name] = _N201
+for _b, _pair in ((_N201, "the waves-off 2.0.1 arm"), (_P201, "the 2.0.1 premier (waves-on noise ~0.2 m in Raritan Bay)")):
+    _a = replace(
+        _b,
+        name="bed-final2026cooper+" + _b.name,
+        description=f"{_b.name} on _subgrid_nj2_2026_final_cooper (F_c + the Cooper River dredged area; the final "
+        f"2026 bed candidate, 2026-11-28). Only the subgrid table differs. Pair: {_pair}.",
+        subgrid_from="_subgrid_nj2_2026_final_cooper",
+    )
+    EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][_a.name] = _a
+del _P201, _N201, _b, _pair, _a

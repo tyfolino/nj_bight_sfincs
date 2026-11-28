@@ -79,6 +79,8 @@ KEEP_FILES = {
     "extra_discharge.json",  # an arm's added point sources (model.append_extra_discharge)
     "sfincs.drn",  # drainage structures: culverts / check valves (an input, bytes)
     ".j3_staged",  # empty marker the J3 gate staging leaves (nj2_bed2012 slr-* arms, 11-16)
+    ".exp1_ok",  # Experiment 1 staging markers (nj2w_oldcut_bed2012, 11-22)
+    ".exp1_handsteps_ok",
     "boundary_arm_offsets.json",  # a tide-* arm's per-arm boundary offsets (record, bytes)
     "boundary_point_offsets.json",  # an arm's per-support-point boundary offsets (record, KB)
     "cn_rewrite.json",  # a spin-lead arm's curve-number re-window record (bytes)
