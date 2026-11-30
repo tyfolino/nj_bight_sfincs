@@ -1,0 +1,31 @@
+# engine source, recorded 2026-11-30T12:21:30-05:00 on hal0435.amarel.rutgers.edu
+dir     /scratch/tpj8/sfincs-build/src-swomp-2
+branch  nj/v2.3.3-swomp-2
+commit  54764fb90adc05ab918375579341527a1ab48372
+tree    b98fd807591b7edfc704bfd8890e7d0134591ddf
+parent  091f531a968b10778774c489dd5783a35d678f69  (v2.3.3)
+status  0 modified/untracked paths
+remotes:
+  origin	/home/tpj8/nj_sandy_sfincs/SFINCS-src/. (fetch)
+  origin	/home/tpj8/nj_sandy_sfincs/SFINCS-src/. (push)
+diffstat parent..HEAD:
+   source/src/sfincs_lib.f90                     |   2 +-
+   source/src/sfincs_snapwave.f90                |  77 ++++--
+   source/src/sfincs_wavemaker.f90               |  37 ++-
+   source/src/snapwave/snapwave_boundaries.f90   | 114 +++++---
+   source/src/snapwave/snapwave_infragravity.f90 |  13 +
+   source/src/snapwave/snapwave_solver.f90       | 360 ++++++++++++++++++++++++--
+   6 files changed, 517 insertions(+), 86 deletions(-)
+binary BUILD_INFO:
+  variant   v2.3.3-winddir-igk-igseed-wmseed-swomp-2-gf11
+  built     2026-11-01T09:36:34-05:00 on hal0271.amarel.rutgers.edu
+  source    /scratch/tpj8/sfincs-build/src-swomp-2
+  commit    091f531a968b10778774c489dd5783a35d678f69
+  branch    HEAD
+  diffstat   6 files changed, 517 insertions(+), 86 deletions(-)
+  compiler  /usr/bin/gfortran  GNU Fortran (GCC) 11.5.0 20240719 (Red Hat 11.5.0-5)
+  netcdf-c  4.10.1  (/home/tpj8/nj_sandy_sfincs/micromamba/envs/sfincs-build)
+  flags     -fopenmp -O3 -fallow-argument-mismatch -w
+  configure --disable-openacc --prefix=/home/tpj8/nj_sandy_sfincs/sfincs-native/v2.3.3-winddir-igk-igseed-wmseed-swomp-2-gf11
+  sha256    dd78d82a40480c6ef5fe0a8bbb8cd77df2cfbc336c77c37d9662e48eb1560fa7
+  stamp     src=091f531a968b10778774c489dd5783a35d678f69 diff=f4b340d5eaf79c93 fc=host flags=[-fopenmp -O3 -fallow-argument-mismatch -w]

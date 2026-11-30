@@ -85,66 +85,86 @@ LABELS = (
     "extent_admissible",
 )
 
+#: Footer credit line (every page): the human-made design, fonts, colours and plot tools in use.
+CREDIT = (
+    '<a href="https://github.com/edwardtufte/tufte-css">Design: Tufte CSS</a> (Dave Liepmann '
+    "et al., MIT) · Fonts: ET Book (E. Tufte et al., MIT); Atkinson Hyperlegible "
+    "(Braille Institute) · Colours: Okabe &amp; Ito (2008); Scientific Colour Maps "
+    "(F. Crameri) · Plots: SciencePlots (J. Garrett)"
+)
+VENDOR = ROOT / "scripts" / "site_vendor" / "tufte-css"
+
 CSS = """
-:root{color-scheme:dark;--bg:#16181d;--surface:#1f2228;--rule:#30343c;
---ink:#e8eaf0;--ink-2:#b4b9c6;--ink-3:#8b91a0;
---blue:#a8d0ff;--lavender:#cdb8ff;--mint:#a8e6c4;--peach:#ffc9a8;--pink:#ffa8b8;
---body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
+/* Site layer over Tufte CSS (assets/tufte/tufte.css, loaded first): Tufte's light "paper"
+   look, a dark scheme under prefers-color-scheme, Okabe-Ito accents. Prose, headings and
+   captions stay in ET Book; the dense UI (tables, tiles, controls, badges) is Atkinson
+   Hyperlegible, which keeps digits and 0/O, 1/l apart at 15 px. */
+:root{color-scheme:light dark;--bg:#fffff8;--surface:#f3f0e2;--rule:#d9d5c3;
+--ink:#111;--ink-2:#333;--ink-3:#5c5c5c;
+--blue:#0072B2;--lavender:#6b4f9a;--mint:#00775a;--peach:#8a5a00;--pink:#D55E00;
+--ui:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
 --mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#151515;--surface:#202020;--rule:#383838;
+--ink:#ddd;--ink-2:#c4c4c4;--ink-3:#9a9a9a;
+--blue:#56B4E9;--lavender:#cbb4f0;--mint:#2fd0a0;--peach:#E69F00;--pink:#F0885A}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body)}
-a{color:var(--blue);text-underline-offset:2px}
-code{font-family:var(--mono);font-size:.92em}
+html{font-size:15px}
+body{width:auto;max-width:none;margin:0;padding:0;background:var(--bg);color:var(--ink)}
+a{color:var(--blue);text-decoration:underline;background:none;text-shadow:none;text-underline-offset:2px}
+code{font-family:var(--mono);font-size:.85em}
 .wrap{max-width:1300px;margin:0 auto;padding:0 16px}
-nav.crumbs{color:var(--ink-3);padding:14px 0 0;font-size:15px}
+nav.crumbs{font-family:var(--ui);color:var(--ink-3);padding:14px 0 0;font-size:1rem}
 header.mast{padding:10px 0 16px;border-bottom:1px solid var(--rule)}
-header.mast h1{font-size:30px;line-height:1.2;margin:0 0 6px;font-weight:700}
-header.mast p{margin:0 0 6px;color:var(--ink-2);max-width:80ch}
-.prelim{color:var(--lavender);font-size:15px}
+header.mast h1{font-size:2.4rem;line-height:1.15;margin:1.2rem 0 .4rem;font-weight:400}
+header.mast p{margin:0 0 6px;color:var(--ink-2);max-width:80ch;width:auto}
+.prelim{color:var(--lavender);font-size:1.05rem}
 section{padding:22px 0 4px}
-section>h2{font-size:22px;margin:0 0 10px}
-.note{color:var(--ink-3);font-size:15px;max-width:90ch}
-table{border-collapse:collapse;width:100%;font-size:15px}
+section>p,section>footer,section>table,section>dl,section>ol,section>ul{width:auto}
+section>h2{font-size:1.9rem;margin:0 0 10px}
+.note{color:var(--ink-3);font-size:1.05rem;line-height:1.5;max-width:90ch}
+table{font-family:var(--ui);border-collapse:collapse;width:100%;font-size:1rem;
+border-top:2px solid var(--ink);border-bottom:2px solid var(--ink)}
 th,td{border-bottom:1px solid var(--rule);padding:6px 10px;text-align:left;vertical-align:top}
-th{color:var(--ink-2);font-weight:700;white-space:nowrap;cursor:pointer}
+th{color:var(--ink-2);font-weight:700;white-space:nowrap;cursor:pointer;border-bottom:1px solid var(--ink)}
 th.num,td.num{text-align:right}
 td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 td.lbl{color:var(--ink-2);overflow-wrap:anywhere}
 th[aria-sort=ascending]::after{content:" ▲"}th[aria-sort=descending]::after{content:" ▼"}
 tr:hover td{background:var(--surface)}
 .scroll{overflow-x:auto}
-.badge{display:inline-block;font-size:13px;padding:0 6px;margin:1px 4px 1px 0;border-radius:4px;
+.badge{font-family:var(--ui);display:inline-block;font-size:.9rem;line-height:1.5;padding:0 6px;margin:1px 4px 1px 0;border-radius:3px;
 border:1px solid currentColor;white-space:nowrap}
 .badge.serious{color:var(--pink)}.badge.caution{color:var(--peach)}.badge.info{color:var(--ink-3)}
-ul.flags{padding-left:20px;margin:0;max-width:100ch}
-ul.flags li{margin:4px 0;color:var(--ink-2)}
+ul.flags{padding-left:20px;margin:0;max-width:100ch;width:auto}
+ul.flags li{margin:4px 0;color:var(--ink-2);padding-left:0}
 ul.flags li.serious::marker{color:var(--pink)}ul.flags li.caution::marker{color:var(--peach)}
-.tiles{display:flex;flex-wrap:wrap;gap:8px 28px}
-.tile .num{font:700 22px var(--mono);font-variant-numeric:tabular-nums}
-.tile .lbl{color:var(--ink-3);font-size:14px}
-dl.card{display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:4px 18px;margin:0;font-size:15px}
-dl.card dt{color:var(--ink-3)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px 28px;font-family:var(--ui)}
+.tile .num{font:700 1.5rem var(--mono);font-variant-numeric:tabular-nums}
+.tile .lbl{color:var(--ink-3);font-size:.95rem}
+dl.card{font-family:var(--ui);display:grid;grid-template-columns:minmax(140px,max-content) 1fr;gap:4px 18px;margin:0;font-size:1rem}
+dl.card dt{color:var(--ink-3);margin:0}
 dl.card dd{margin:0;overflow-wrap:anywhere}
-figure{margin:0 0 32px}
-figure h3{font-size:19px;margin:0 0 6px}
-#scores h3{font-size:19px;margin:16px 0 6px}#scores .tiles{margin:4px 0 6px}
-figure img{width:100%;height:auto;display:block;border-radius:4px}
-figcaption{color:var(--ink-2);font-size:15px;max-width:100ch;margin-top:6px}
+figure{margin:0 0 32px;max-width:none;width:auto}
+figure h3{font-size:1.5rem;margin:0 0 6px}
+#scores h3{font-size:1.5rem;margin:16px 0 6px}#scores .tiles{margin:4px 0 6px}
+figure img{max-width:100%;width:100%;height:auto;display:block;border-radius:2px}
+figcaption{float:none;max-width:100ch;color:var(--ink-2);font-size:1.05rem;line-height:1.5;margin-top:6px}
 .skip{border:1px dashed var(--rule);color:var(--ink-3);padding:14px}
 details summary{cursor:pointer;color:var(--blue)}
-.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;padding:12px 0}
-.ctl label{display:grid;gap:4px;color:var(--ink-3);font-size:15px}
-select,button{font:16px var(--body);background:var(--surface);color:var(--ink);
-border:1px solid var(--rule);border-radius:4px;padding:6px 10px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:end;padding:12px 0;font-family:var(--ui)}
+.ctl label{display:grid;gap:4px;color:var(--ink-3);font-size:1rem}
+select,button{font:1.05rem var(--ui);background:var(--surface);color:var(--ink);
+border:1px solid var(--rule);border-radius:3px;padding:6px 10px}
 button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 select:focus-visible,button:focus-visible,th:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pair .side h4{font-size:15px;color:var(--ink-2);margin:0 0 4px;font-weight:400}
+.pair .side h4{font-family:var(--ui);font-size:1rem;color:var(--ink-2);margin:0 0 4px;font-weight:400}
 .pair.one{grid-template-columns:1fr}
 .diff.better{color:var(--mint)}.diff.worse{color:var(--pink)}
-ul.next{padding-left:20px;max-width:90ch;margin:0}ul.next li{margin:6px 0;color:var(--ink-2)}
-footer{margin-top:40px;border-top:1px solid var(--rule);padding:16px 0 40px;color:var(--ink-3);font-size:14px}
+ul.next{padding-left:20px;max-width:90ch;margin:0;width:auto}ul.next li{margin:6px 0;color:var(--ink-2);padding-left:0}
+footer{margin-top:40px;border-top:1px solid var(--rule);padding:16px 0 40px;color:var(--ink-3);font-size:.95rem;line-height:1.5;width:auto}
+footer p{margin:6px 0;width:auto}
 @media (max-width:820px){.pair{grid-template-columns:1fr}}
 """
 
@@ -778,13 +798,15 @@ def page(title: str, body: str, depth: int, desc: str = "") -> str:
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{up}assets/tufte/tufte.css">
 <link rel="stylesheet" href="{up}assets/site.css">
 </head><body><div class="wrap">
 {body}
 <footer>{esc(PRELIM)} SFINCS compound-flood hindcast of Hurricane Sandy (28–31 Oct 2012),
 New York Bight. Figures are made by <code>nj_sfincs/gallery.py</code> in the research repo
 and collected by <code>scripts/publish_gallery.py</code>; every number is the scorer's or
-the arm's <code>metrics.csv</code> row. Built {datetime.now():%Y-%m-%d %H:%M}.</footer>
+the arm's <code>metrics.csv</code> row. Built {datetime.now():%Y-%m-%d %H:%M}.
+<p>{CREDIT}</p></footer>
 </div><script src="{up}assets/sort.js"></script></body></html>
 """
 
@@ -1423,6 +1445,7 @@ def main(argv=None) -> int:
         )
     (site / "assets").mkdir(exist_ok=True)
     (site / "assets" / "site.css").write_text(CSS)
+    shutil.copytree(VENDOR, site / "assets" / "tufte", dirs_exist_ok=True)
     (site / "assets" / "sort.js").write_text(SORT_JS)
     (site / "assets" / "compare.js").write_text(COMPARE_JS)
     domains = {}

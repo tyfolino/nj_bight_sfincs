@@ -9,6 +9,7 @@ hpc/sfincs_run.slurm and exports the chosen engine as SFINCS_SIF or SFINCS_BIN.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import shutil
@@ -54,6 +55,129 @@ def _record_engine(model_abs: Path, kind: str, engine: Path) -> None:
         provenance.write_engine(model_abs, kind, engine)
     except Exception as e:  # noqa: BLE001 — the solve is done; never lose it over the stamp
         print(f"[warn] engine record not written: {e}")
+    stamp_run_env(model_abs)
+
+
+#: The lines ``stamp_run_env`` appends to ``engine.txt`` (and to provenance's ``[engine]`` block).
+RUN_ENV_KEYS = (
+    "omp_num_threads",
+    "nj_swomp_wavefront",
+    "swomp_wavefront_log",
+    "cpu_model",
+    "repo_commit",
+    "repo_dirty",
+    "repo_diff_sha256",
+)
+
+
+def _git(*args: str) -> str | None:
+    git = shutil.which("git") or str(
+        Path(os.environ.get("NJ_TOOLCHAIN", Path.home() / "nj_sandy_sfincs"))
+        / "micromamba/envs/sfincs/bin/git"
+    )
+    try:
+        r = subprocess.run(
+            [git, "-C", str(ROOT), *args],
+            capture_output=True,
+            check=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.decode(errors="replace")
+
+
+def run_env(model_dir: Path | str) -> dict[str, str]:
+    """What the solve ran UNDER, beyond the binary (paper audit A3, robustness #1, 2026-11-30).
+
+    * ``omp_num_threads`` / ``nj_swomp_wavefront``: the environment (``unset`` when absent). The swomp-2
+      engine runs its SnapWave sweep level by level when ``NJ_SWOMP_WAVEFRONT`` is unset and threads > 1, or
+      it is ``1``; ``swomp_wavefront_log`` = whether ``sfincs.log`` says it did (``yes`` / ``no`` / ``no-log``).
+    * ``cpu_model``: ``/proc/cpuinfo``'s model name (the cross-CPU bit-identity question, A3 F5).
+    * ``repo_commit`` / ``repo_dirty`` / ``repo_diff_sha256``: this repo's HEAD, the count of modified tracked
+      files, and the sha256 of ``git diff HEAD`` (tracked files), so a dirty tree is identified exactly.
+      Recorded when the stamp runs (after the solve); staging happened earlier from the same tree.
+    """
+    model_dir = Path(model_dir)
+    env = {
+        "omp_num_threads": os.environ.get("OMP_NUM_THREADS", "unset"),
+        "nj_swomp_wavefront": os.environ.get("NJ_SWOMP_WAVEFRONT", "unset"),
+    }
+    log = model_dir / "sfincs.log"
+    if log.is_file():
+        env["swomp_wavefront_log"] = (
+            "yes"
+            if "nj-swomp-2 wavefront sweep" in log.read_text(errors="replace")
+            else "no"
+        )
+    else:
+        env["swomp_wavefront_log"] = "no-log"
+    cpu = "unknown"
+    try:
+        for ln in Path("/proc/cpuinfo").read_text().splitlines():
+            if ln.startswith("model name"):
+                cpu = " ".join(ln.split(":", 1)[1].split())
+                break
+    except OSError:
+        pass
+    env["cpu_model"] = cpu
+    head = _git("rev-parse", "HEAD")
+    env["repo_commit"] = head.strip() if head else "unknown"
+    status = _git("status", "--porcelain", "--untracked-files=no")
+    env["repo_dirty"] = (
+        "unknown"
+        if status is None
+        else str(len([ln for ln in status.splitlines() if ln.strip()]))
+    )
+    diff = _git("diff", "HEAD")
+    env["repo_diff_sha256"] = (
+        "unknown" if diff is None else hashlib.sha256(diff.encode()).hexdigest()
+    )
+    return env
+
+
+def stamp_run_env(model_dir: Path | str) -> dict[str, str] | None:
+    """Append ``run_env`` to ``engine.txt`` (``key  value`` lines, as ``provenance.read_engine`` parses) and to
+    the ``[engine]`` block of ``provenance.txt``. Idempotent: earlier stamped lines are replaced. Call AFTER
+    ``provenance.write_engine`` (which rewrites both files). Never raises: the solve is done."""
+    try:
+        model_dir = Path(model_dir)
+        eng = model_dir / "engine.txt"
+        if not eng.is_file():
+            print(f"[warn] run env not stamped: no {eng}")
+            return None
+        env = run_env(model_dir)
+        keep = [
+            ln
+            for ln in eng.read_text().splitlines()
+            if ln.strip() and ln.split()[0] not in RUN_ENV_KEYS
+        ]
+        width = max([len(k) for k in env] + [len(ln.split()[0]) for ln in keep]) + 2
+        eng.write_text(
+            "\n".join(keep)
+            + "\n"
+            + "".join(f"{k:<{width}}{v}\n" for k, v in env.items())
+        )
+        prov = model_dir / "provenance.txt"
+        if prov.is_file():
+            body = [
+                ln
+                for ln in prov.read_text().splitlines()
+                if not (
+                    ln.startswith("  ") and ln.split() and ln.split()[0] in RUN_ENV_KEYS
+                )
+            ]
+            text = "\n".join(body).rstrip("\n") + "\n"
+            if "\n[engine]\n" in "\n" + text:
+                text += "".join(
+                    f"  {k:<28} {v}   <- engine.txt (run env)\n" for k, v in env.items()
+                )
+            prov.write_text(text)
+        print("[engine] run env: " + "  ".join(f"{k}={v}" for k, v in env.items()))
+        return env
+    except Exception as e:  # noqa: BLE001
+        print(f"[warn] run env not stamped: {e}")
+        return None
 
 
 def run_sfincs(model_root, sif: str | None = None, binary: str | None = None):

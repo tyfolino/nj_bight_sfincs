@@ -15,10 +15,10 @@ import os
 from pathlib import Path
 
 import numpy as np
+import rioxarray  # noqa: F401  (registers .rio)
 import xarray as xr
 from pyproj import CRS, Transformer
 
-import rioxarray  # noqa: F401  (registers .rio)
 from hydromt_sfincs import SfincsModel, utils
 
 from ..config import DATA

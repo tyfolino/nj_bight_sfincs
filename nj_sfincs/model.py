@@ -2641,6 +2641,71 @@ def append_extra_discharge(model_dir: Path, src: Path | str) -> dict:
     return rec
 
 
+#: Sidecar ``replace_discharge_from`` writes into the staged dir.
+DISCHARGE_FROM_META = "discharge_from.json"
+
+
+def replace_discharge_from(model_dir: Path, src: Path | str) -> dict:
+    """``Experiment.discharge_from``: copy an engine-format discharge file over the staged ``netsrcdisfile``.
+
+    REFUSES (``SystemExit``, before anything is copied) unless the source carries the staged file's sources
+    exactly (``stations``, ``x``, ``y`` array-equal: the inflow points, and so the inflow walls of the mask, cannot
+    move), finite non-negative flows, and a time axis covering ``tstart`` .. ``tstop``. Copied to a temp name and
+    ``os.replace``d: a fresh inode, never a write through a hard link (CLAUDE.md §5). Records md5, step, window,
+    total-inflow peak and volume in ``discharge_from.json``.
+    """
+    import hashlib
+    import json
+
+    model_dir, src = Path(model_dir), Path(src)
+    kv = _inp_keys(model_dir / "sfincs.inp")
+    if "netsrcdisfile" not in kv:
+        raise SystemExit("discharge_from: the staged model has no netsrcdisfile")
+    t0, t1 = (
+        pd.to_datetime(kv[k], format="%Y%m%d %H%M%S") for k in ("tstart", "tstop")
+    )
+    target = model_dir / kv["netsrcdisfile"]
+    with xr.open_dataset(target) as a, xr.open_dataset(src) as b:
+        for k in ("stations", "x", "y"):
+            if k not in b or not np.array_equal(a[k].values, b[k].values):
+                raise SystemExit(
+                    f"discharge_from {src}: '{k}' differs from the staged {target.name}"
+                )
+        q = b["discharge"].values
+        t = pd.DatetimeIndex(b["time"].values)
+        if not (np.isfinite(q).all() and (q >= 0).all()):
+            raise SystemExit(f"discharge_from {src}: non-finite or negative flow")
+        if t[0] > t0 or t[-1] < t1:
+            raise SystemExit(
+                f"discharge_from {src}: series {t[0]}..{t[-1]} does not cover {t0}..{t1}"
+            )
+        tot = q.sum(axis=1)
+        sec = (t - t[0]).total_seconds().values
+        rec = {
+            "source": str(src),
+            "md5": hashlib.md5(src.read_bytes()).hexdigest(),
+            "n_sources": int(q.shape[1]),
+            "n_steps": int(q.shape[0]),
+            "step_s": float(np.median(np.diff(sec))) if len(sec) > 1 else None,
+            "window": [str(t[0]), str(t[-1])],
+            "total_peak_m3s": float(tot.max()),
+            "total_peak_time": str(t[int(tot.argmax())]),
+            "total_volume_m3": float(np.trapezoid(tot, sec)),
+            "replaced_md5": hashlib.md5(target.read_bytes()).hexdigest(),
+        }
+    tmp = model_dir / f".{target.name}.discharge_from"
+    shutil.copyfile(src, tmp)
+    os.replace(tmp, target)
+    (model_dir / DISCHARGE_FROM_META).write_text(json.dumps(rec, indent=1) + "\n")
+    print(
+        f"[discharge] {target.name} replaced from {src.name}: {rec['n_steps']} steps x "
+        f"{rec['n_sources']} sources, total peak {rec['total_peak_m3s']:.0f} m3/s at "
+        f"{rec['total_peak_time']}",
+        flush=True,
+    )
+    return rec
+
+
 #: The pair ``Experiment.meteo_from`` replaces (rain stays the template's).
 METEO_FROM_FILES = ("sfincs_netamuv.nc", "sfincs_netamp.nc")
 
@@ -2694,6 +2759,7 @@ def finalize(
     cnb_effective: float | None = None,
     extra_discharge: Path | str | None = None,
     weir_from: Path | str | None = None,
+    discharge_from: Path | str | None = None,
 ) -> None:
     """Release handles, write, patch sfincs.inp, write the SnapWave ASCII forcing.
 
@@ -2814,6 +2880,15 @@ def finalize(
     # sources appended to the WRITTEN discharge file, after sf.write() so hydromt never
     # re-snaps or drops them; the template's ``discharge_geodataset`` (a domain field, and
     # mask-defining where it builds the inflow walls) is untouched.
+    # ``Experiment.discharge_from`` (river-* arms, 2026-11-30): the whole flow series
+    # replaced (same sources), before anything else touches the discharge file.
+    if discharge_from is not None:
+        if extra_discharge is not None:
+            raise SystemExit(
+                "discharge_from and extra_discharge are exclusive "
+                "(one would rewrite the other's file)"
+            )
+        replace_discharge_from(model_dir, discharge_from)
     if extra_discharge is not None:
         append_extra_discharge(model_dir, extra_discharge)
 

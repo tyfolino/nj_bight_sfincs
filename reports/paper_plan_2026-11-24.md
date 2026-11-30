@@ -1,3 +1,5 @@
+> **SUPERSEDED 2026-11-30 by [paper_plan_2026-11-30.md](paper_plan_2026-11-30.md)** (scope: model documentation + Sandy + SLR; energy out).
+
 # Paper plan: NJ-SFINCS 2.0.0 (2026-11-24)
 
 Maps each planned figure / table to what exists and what is missing. Shape agreed 11-23 (STATUS "Paper"):

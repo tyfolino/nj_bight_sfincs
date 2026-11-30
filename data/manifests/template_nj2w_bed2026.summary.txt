@@ -1,0 +1,8 @@
+manifest template_nj2w_bed2026  written 2026-11-30T12:20:12
+paths /cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/_template_sealed
+host hal0435.amarel.rutgers.edu  builder data/manifests/build_manifest.py
+rows 30  ok 30  not-ok 0
+unique files (by realpath) 30  bytes 35,831,901,349 (35.83 GB)
+  of which on /scratch 35,831,901,349 (35.83 GB)
+by role (rows, bytes incl. duplicates across roles):
+  template             30      35.83 GB

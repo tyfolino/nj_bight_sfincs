@@ -32,7 +32,7 @@ TAGS = {"2012": "v110_2012bed", "2026": os.environ.get("FIG4_TAG26", "v11_modern
 SUFFIX = os.environ.get("FIG4_SUFFIX", "")  # a test render goes beside, never over, the real one
 ZOOM = (552_000, 600_000, 4_480_000, 4_532_000)  # Newark Bay / Meadowlands / Raritan (UTM 18N)
 BIN = 300.0  # m, the flood-shading raster
-FLOOD = "#3F8FCC"
+FLOOD = "#56B4E9"  # Okabe-Ito sky blue (nj_sfincs.style C["flood"])
 NOTITLE = False  # set by --no-title
 
 

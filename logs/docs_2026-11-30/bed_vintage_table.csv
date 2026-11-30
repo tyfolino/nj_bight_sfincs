@@ -1,0 +1,15 @@
+source_family,product_version,survey_dates,pre_or_post_sandy,pct_active_area_2012,pct_band_m5_p5_2012,pct_active_area_2026,date_rule,note
+NOAA CUDEM 1/9in (NJ + Delaware tiles),"NCEI CUDEM, NJ 'northeast_sandy' + Delaware; compiled 2014-2019","61 % of its area surveyed pre-Sandy, 36 % 2014 on (inferred; NCEI publishes no per-pixel dates)",mixed,86.5,91.0,29.8,back bays / bay side of the barriers / NE NJ land are Nov 2013 - Jun 2014: nothing earlier exists,logs/modern_bed_2026-10-28/cudem_survey_dates.md
+USACE NCMP topobathy lidar,"NOAA ID 9456, lat 38.928-40.482",2010,pre,1.1,2.2,0.03,2012 bed: last lidar before the storm,edge dives ~30 m before NoData -> the 22 dune notches (2.0.2 overlay)
+Modern lidar (15 projects),scripts/build_modern_land.py SOURCES,2015 .. 2024,post,-,-,61.5,2026 bed: newest wins,present-day bed = '2020s'
+NJ 10 ft DEM,Statewide_10ft_DEM_2021 (njogis-elevation),lidar 2014 .. 2019,post,7.9,3.8,0.1,departure: inland NJ land in the 2012 bed is post-Sandy,zmin 0.001: drops real ground <= 0 m
+USGS 3DEP 1/3in,tiles n39-41 w074-076,mixed (verify),mixed,0.12,0.05,0.01,-,non-NJ land; <= 0 m blanked
+USGS CoNED NJ/DE topobathy,compiled 2015 (1888-2014 data),to 2014,post,0.43,0.39,0.1,named exception (Ward Point box),-
+GMRT,"GridServer ~100 m, MSL",compilation,-,0.05,0.08,-,-,merged with no MSL->NAVD88 offset (~0.1 m on 0.05 %)
+"USACE eHydro, 2012 bed",survey nearest Sandy per channel,2011-10 .. 2020-05 (+ 2024 at Little Egg),mostly post,0.5,0.6,-,nearest to Oct 2012,"Hackensack 2018, Passaic 2015, Shrewsbury 2015, Gowanus 2020 under 2013"
+"USACE eHydro, 2026 bed",newest of 166 condition surveys,2013-06 .. 2026-10 (147 from 2024-26),post,-,-,2.0,newest,"includes the post-2012 deepenings (Delaware 45 ft, harbour 50 ft)"
+NOAA BlueTopo,tiles 2026-07 .. 10; class 1-3 only,surveys newer than the CUDEM cut-off (2026 bed); 2013+ in two 2012-bed plugs,post,<0.01,-,2.9,newest (2026 bed),never interpolated (class 4) values
+NOS surveys / charts / ENC,"H03725, H05647, H10042, H12597, D00081, D00223; ENC soundings, DEPARE, DRGARE","1915, 1934, 1956-1988 dredged areas, 1982, 2014, 2016",pre (old) / post (2014+),~0.7 with the river hierarchy,1.4,~0.7,only survey -> both beds share it,1915 / 1934 MLW -> NAVD88 at 2.9 mm/yr from 1992 (-0.22 m for 1915)
+Assumed beds,"DEM fill constant, 1.2 m below MLLW at heads of tide, 3DEP surface - 1.20 / 0.55 m above falls, upper Gowanus",-,-,<0.1,-,<0.1,flagged ASSUMED,52 Delaware Bay creeks; heads of tide; above-falls reaches
+Building footprints,NJDEP (2012 bed); USA Structures 2025 + Microsoft r2 (2026 bed),~56 % 2014 (NJDEP); 2025,post / present,2.5,0.08,2.6,NJ only (data limit),ground + 10 m
+"Land cover (roughness, CN)",NLCD Annual 2012 C1 v1; NLCD 2025 C1 v2 over it (2026 bed); SSURGO,2012 / 2025,-,-,-,-,nearest / newest,developed n 0.04 in NJ is calibrated

@@ -1,0 +1,10 @@
+manifest runs_v2_0_1_sandy  written 2026-11-30T12:21:27
+paths /cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright /cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-premier+rain-off+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright /cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright /cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright
+host hal0435.amarel.rutgers.edu  builder data/manifests/build_manifest.py
+rows 229  ok 229  not-ok 0
+unique files (by realpath) 229  bytes 193,794,433,479 (193.79 GB)
+  of which on /scratch 193,443,675,562 (193.44 GB)
+by role (rows, bytes incl. duplicates across roles):
+  forcing_source       29       0.35 GB
+  run                 193     193.44 GB
+  validation            7       0.00 GB

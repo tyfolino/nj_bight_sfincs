@@ -1,0 +1,48 @@
+name,lon,lat,kind,stormtide_sensor,creek_unresolved,obs_offset_m,record_ends,survives_crest,comparison,error_key,lag_key,published_crest_m,published_source,dist_forced_boundary_m
+sss_great_kills,-74.127762,40.543441,surge,True,False,-0.34,,True,whole_record,peak_err_sss_great_kills_m,peak_lag_sss_great_kills_min,,,17366
+sss_arthur_kill_mouth,-74.230355,40.501682,surge,True,False,0.0,,True,whole_record,peak_err_sss_arthur_kill_mouth_m,peak_lag_sss_arthur_kill_mouth_min,,,23939
+sss_narrows_si,-74.059676,40.593873,surge,True,False,0.0,,True,whole_record,peak_err_sss_narrows_si_m,peak_lag_sss_narrows_si_min,,,12623
+sss_narrows_bkln,-74.011806,40.580262,surge,True,False,0.0,,True,whole_record,peak_err_sss_narrows_bkln_m,peak_lag_sss_narrows_bkln_min,,,8397
+usgs_stormtide_sea_bright,-73.972,40.37275,surge,True,False,0.0,,True,whole_record,peak_err_usgs_stormtide_sea_bright_m,peak_lag_usgs_stormtide_sea_bright_min,,,589
+usgs_tidal_sea_bright,-73.97523,40.36554,tide,False,False,0.0,2012-10-29 04:00,False,published_crest,peak_err_pub_usgs_tidal_sea_bright_m,,2.914,OFR 2013-1043 T4: 9.56 ft (revised),867
+usgs_tidal_shark_river,-74.02597,40.1853,tide,False,False,0.0,2012-10-29 04:00,False,published_crest,peak_err_pub_usgs_tidal_shark_river_m,,3.335,OFR 2013-1043 T4: 10.94 ft,1814
+noaa_atlantic_city,-74.4181,39.355,surge,False,False,0.0,,True,whole_record,peak_err_noaa_atlantic_city_m,peak_lag_noaa_atlantic_city_min,,,4049
+noaa_cape_may,-74.95975,38.96809,surge,False,False,0.0,,True,whole_record,peak_err_noaa_cape_may_m,peak_lag_noaa_cape_may_min,,,12094
+usgs_tidal_mantoloking,-74.0544,40.0406,surge,False,False,0.0,,True,whole_record,peak_err_usgs_tidal_mantoloking_m,peak_lag_usgs_tidal_mantoloking_min,,,1039
+usgs_tidal_barnegat_light,-74.11105,39.76088,surge,False,False,0.0,,True,whole_record,peak_err_usgs_tidal_barnegat_light_m,peak_lag_usgs_tidal_barnegat_light_min,,,2560
+usgs_tidal_ship_bottom,-74.1858,39.6542,surge,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_ship_bottom_m,,1.966,"OFR 2013-1043 T4: 6.45 ft, ESTIMATED",2258
+usgs_tidal_tuckerton,-74.3247,39.5089,surge,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_tuckerton_m,,2.53,OFR 2013-1043 T4: 8.30 ft,6336
+usgs_tidal_absecon_creek,-74.49926,39.42294,surge,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_absecon_creek_m,,2.295,OFR 2013-1043 T4: 7.53 ft,13839
+usgs_tidal_inside_thorofare,-74.4569,39.3536,surge,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_inside_thorofare_m,,2.323,OFR 2013-1043 T4: 7.62 ft,5323
+usgs_tidal_absecon_channel,-74.4236,39.3778,tide,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_absecon_channel_m,,2.38,OFR 2013-1043 T4: 7.81 ft,6552
+usgs_tidal_ocean_city,-74.5756,39.2858,surge,False,False,0.0,,True,whole_record,peak_err_usgs_tidal_ocean_city_m,peak_lag_usgs_tidal_ocean_city_min,,,3870
+usgs_tidal_sea_isle,-74.6978,39.1578,surge,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_sea_isle_m,,2.304,OFR 2013-1043 T4: 7.56 ft,3887
+usgs_tidal_avalon,-74.7419,39.1086,surge,False,False,0.0,2012-10-28 03:54,False,published_crest,peak_err_pub_usgs_tidal_avalon_m,,2.179,OFR 2013-1043 T4: 7.15 ft,4226
+usgs_tidal_stone_harbor,-74.765,39.0569,surge,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_stone_harbor_m,,2.051,OFR 2013-1043 T4: 6.73 ft,2855
+usgs_tidal_cape_may_harbor,-74.88895,38.94843,surge,False,False,0.0,2012-10-30 03:54,True,record_to_end_holds_crest,peak_err_prefail_usgs_tidal_cape_may_harbor_m,,,,5674
+sss_great_bay,-74.4628,39.5533,surge,True,False,0.0,,True,whole_record,peak_err_sss_great_bay_m,peak_lag_sss_great_bay_min,,,19174
+sss_great_egg,-74.6275,39.2883,surge,True,False,0.0,,True,whole_record,peak_err_sss_great_egg_m,peak_lag_sss_great_egg_min,,,7241
+sss_cape_may,-74.8656,38.9364,surge,True,False,0.0,2012-10-30 03:12,True,record_to_end_holds_crest,peak_err_prefail_sss_cape_may_m,,,,3572
+noaa_lewes,-75.1193,38.7828,surge,False,False,0.0,,True,whole_record,peak_err_noaa_lewes_m,peak_lag_noaa_lewes_min,,,3093
+noaa_ship_john_shoal,-75.3767,39.3054,surge,False,False,0.0,,True,whole_record,peak_err_noaa_ship_john_shoal_m,peak_lag_noaa_ship_john_shoal_min,,,38162
+noaa_reedy_point,-75.57205,39.55868,surge,False,False,0.0,,True,whole_record,peak_err_noaa_reedy_point_m,peak_lag_noaa_reedy_point_min,,,10989
+noaa_delaware_city,-75.589,39.5822,surge,False,False,0.0,,True,whole_record,peak_err_noaa_delaware_city_m,peak_lag_noaa_delaware_city_min,,,10327
+noaa_marcus_hook,-75.4095,39.8118,surge,False,False,0.0,,True,whole_record,peak_err_noaa_marcus_hook_m,peak_lag_noaa_marcus_hook_min,,,38718
+noaa_philadelphia,-75.14052,39.93307,surge,False,False,0.0,,True,whole_record,peak_err_noaa_philadelphia_m,peak_lag_noaa_philadelphia_min,,,64440
+noaa_burlington,-74.8697,40.0817,surge,False,False,0.0,,True,whole_record,peak_err_noaa_burlington_m,peak_lag_noaa_burlington_min,,,70215
+noaa_newbold,-74.7518,40.1373,surge,False,False,0.0,,True,whole_record,peak_err_noaa_newbold_m,peak_lag_noaa_newbold_min,,,61440
+usgs_tidal_sluice_creek,-74.83227,39.16199,surge,False,True,0.0,,True,whole_record,peak_err_usgs_tidal_sluice_creek_m,peak_lag_usgs_tidal_sluice_creek_min,,,13900
+usgs_tidal_bivalve,-75.0328,39.2325,tide,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_bivalve_m,,2.146,OFR 2013-1043 T4: 7.04 ft,32867
+usgs_tidal_greenwich,-75.3503,39.3836,tide,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_greenwich_m,,1.801,OFR 2013-1043 T4: 5.91 ft,34727
+usgs_tidal_waretown,-74.1819,39.7911,surge,False,False,0.0,,True,whole_record,peak_err_usgs_tidal_waretown_m,peak_lag_usgs_tidal_waretown_min,,,9333
+usgs_tidal_pt_pleasant_canal,-74.0594,40.0708,tide,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_pt_pleasant_canal_m,,1.71,OFR 2013-1043 T4: 5.61 ft,1999
+usgs_tidal_manasquan_pp,-74.0375,40.1017,tide,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_manasquan_pp_m,,2.896,OFR 2013-1043 T4: 9.50 ft,760
+usgs_tidal_keansburg,-74.14813,40.44923,tide,False,False,0.0,2012-10-29 03:54,False,published_crest,peak_err_pub_usgs_tidal_keansburg_m,,4.197,OFR 2013-1043 T4: 13.77 ft,16576
+usgs_tidal_south_amboy,-74.28155,40.49241,surge,False,False,0.0,2012-10-30 04:00,True,record_to_end_holds_crest,peak_err_prefail_usgs_tidal_south_amboy_m,,,,28063
+usgs_tidal_newark_bay,-74.1229,40.7113,surge,False,False,0.0,,True,whole_record,peak_err_usgs_tidal_newark_bay_m,peak_lag_usgs_tidal_newark_bay_min,,,16908
+usgs_tidal_murderkill_frederica,-75.4583,39.0105,surge,False,True,0.0,,True,whole_record,peak_err_usgs_tidal_murderkill_frederica_m,peak_lag_usgs_tidal_murderkill_frederica_min,,,39818
+usgs_tidal_murderkill_bowers,-75.3976,39.0583,surge,False,False,0.0,,True,whole_record,peak_err_usgs_tidal_murderkill_bowers_m,peak_lag_usgs_tidal_murderkill_bowers_min,,,39424
+usgs_tidal_christina_newport,-75.6087,39.7106,surge,False,False,0.0,,True,whole_record,peak_err_usgs_tidal_christina_newport_m,peak_lag_usgs_tidal_christina_newport_min,,,20054
+usgs_tidal_christina_wilmington,-75.5406,39.7361,surge,False,False,0.0,,True,whole_record,peak_err_usgs_tidal_christina_wilmington_m,peak_lag_usgs_tidal_christina_wilmington_min,,,25282
+noaa_battery,-74.0142,40.7006,surge,False,False,0.0,,True,whole_record,peak_err_noaa_battery_m,peak_lag_noaa_battery_min,,,10404
+noaa_bergen_point,-74.1463,40.6391,surge,False,False,0.0,,True,whole_record,peak_err_noaa_bergen_point_m,peak_lag_noaa_bergen_point_min,,,21054

@@ -522,6 +522,15 @@ class Experiment:
     #: staged sidecar, never this path.
     extra_discharge: Path | None = None
 
+    #: ``river-*`` ARMS (2026-11-30, paper audit A2 F5). A complete ENGINE-FORMAT ``sfincs_netsrcdisfile.nc`` that
+    #: REPLACES the staged one byte for byte after the write (``model.replace_discharge_from``, a new inode), like
+    #: ``meteo_from`` for wind. It must carry the staged file's sources exactly (same ``stations``, ``x``, ``y``) and
+    #: cover the run window; staging refuses otherwise. So only the FLOW SERIES change: the Sandy 15-min USGS
+    #: instantaneous record instead of the template's daily means stamped at 00:00 UTC, or zero flow at every source
+    #: (the rivers-off twin). Recorded in the staged ``discharge_from.json``. ``None`` = the template's discharge.
+    #: ``repr=False`` keeps every pre-existing arm's repr byte-identical.
+    discharge_from: Path | None = field(default=None, repr=False)
+
     #: ``weir-*`` ARMS ONLY (2026-11-03). A complete SFINCS weir file that REPLACES the staged
     #: ``sfincs.weir`` byte for byte (``model.finalize``, through ``restore_weir``, so it lands
     #: after ``sf.write()`` as a new inode). A structure assumption (the Overpeck dam open or
@@ -580,7 +589,7 @@ class Experiment:
     #: (``storm.verify_staged``: window, coverage, no template forcing file survives), the storm's validation
     #: replaces Sandy's at scoring (``storm.json`` in the run dir). ``None`` = Sandy, the template's storm.
     #: Not combinable with ``calm`` / ``cold_start`` / ``meteo_from`` / ``waterlevel_geodataset`` /
-    #: ``sea_level_offset_m`` / ``extra_discharge`` / ``boundary_arm_offsets`` /
+    #: ``sea_level_offset_m`` / ``extra_discharge`` / ``discharge_from`` / ``boundary_arm_offsets`` /
     #: ``boundary_point_offsets`` (each would mix two storms).
     #: ``repr=False`` keeps every pre-existing arm's repr byte-identical.
     storm: StormForcing | None = field(default=None, repr=False)

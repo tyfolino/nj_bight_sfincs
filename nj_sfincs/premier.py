@@ -86,10 +86,22 @@ MODEL_VERSION = "2.0.0"
 PREMIER_ARMS = {
     "v4_refreeze_swz": "p4-premier",
     "v4_refreeze_swz_v11": "p4-premier+weir-elizabeth-rahway",
-    # MODEL 2.0.0, 2012 bed (2026-11-18): job 64003605; rain-off twin 64003606.
-    "nj2w_bed2012": "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees",
-    # MODEL 2.0.0, 2026 bed (estimated): the same recipe on the 2026 bed (registered 2026-11-18, not yet run).
-    "nj2w_bed2026": "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees",
+    # 2.0.1 (Sea Bright seawall weir adopted, user 2026-11-27), 2012 bed: job 64341533's shipping
+    # run. The 2.0.0 runs (64003605 / 64003606) were retired 2026-11-29 (OneDrive copies).
+    "nj2w_bed2012": "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright",
+    # 2.0.1, 2026 bed (estimated): job 64523107 (+ the North Wildwood bulkhead).
+    "nj2w_bed2026": (
+        "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright"
+    ),
+    # 2.1.0 candidates (user 2026-11-30: final beds, water rule A, version 2.1.0, 15-min USGS
+    # rivers in the premier); MODEL_VERSION moves to 2.1.0 once these runs are read and adopted.
+    "nj2w_bed2012_final": (
+        "p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright"
+    ),
+    "nj2w_bed2026_final": (
+        "p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead"
+        "+weir-seabright"
+    ),
 }
 
 
@@ -267,6 +279,15 @@ NJ2W_BED2026 = DomainFingerprint(5181372, 4367, "f63e8ff0a984c598")
 #: on data/frozen_mesh_nj2 + setup_face_z.py's arithmetic; the same probe reproduces NJ2W and NJ2W_BED2012 exactly,
 #: probe_nj2w_selfcheck.log). The job that STAGES them (exp1_oldcut.slurm) refuses unless they match. Same counts as
 #: nj2 — the sha is the only tell. A DIAGNOSTIC domain, never a candidate model.
+#: nj2w_bed2012_final / nj2w_bed2026_final (2026-11-30, MODEL 2.0.2 provisional — the paper's final beds, user D1;
+#: logs/final_beds_2026-11-30/README.md). Both shas PREDICTED before the job, read-only, with setup_face_z.py's own
+#: arithmetic: 2026 on the built _subgrid_nj2_2026_final2 (w3_predict_2026.py; the same code reproduces NJ2W_BED2012 and
+#: NJ2W_BED2026 exactly); 2012 on _subgrid_nj2_2012_final3's table predicted block by block with the builder's own code
+#: (w2_predict_final3.py: every block holding a face the two new overlays touch re-run, the rest = final2; its
+#: self-test re-runs final2 blocks on final2's recipe bit for bit). The job (run_final_beds.slurm) builds, gates and
+#: stages them and REFUSES to go on unless setup_face_z.py lands on these. Same counts as nj2 — the sha is the only tell.
+NJ2W_BED2012_FINAL = DomainFingerprint(5181372, 4367, "71c9af048f8e2e02")
+NJ2W_BED2026_FINAL = DomainFingerprint(5181372, 4367, "9f29b7aa86148b43")
 NJ2W_OLDCUT = DomainFingerprint(5181372, 4367, "8a3272c867dfe778")
 NJ2W_OLDCUT_BED2012 = DomainFingerprint(5181372, 4367, "40aa415fc26c5140")
 
@@ -290,6 +311,8 @@ EXPECTED: dict[str, DomainFingerprint] = {
     "nj2w": NJ2W,
     "nj2w_bed2012": NJ2W_BED2012,
     "nj2w_bed2026": NJ2W_BED2026,
+    "nj2w_bed2012_final": NJ2W_BED2012_FINAL,
+    "nj2w_bed2026_final": NJ2W_BED2026_FINAL,
     "nj2w_oldcut": NJ2W_OLDCUT,
     "nj2w_oldcut_bed2012": NJ2W_OLDCUT_BED2012,
 }
@@ -360,6 +383,14 @@ KNOWN = {
     NJ2W_BED2026: (
         "nj2w_bed2026 STAGED 2026-11-18 — Model 2.0.0, 2026 bed (estimated), walled: nj2w with "
         "face z from the 2026 bed (_subgrid_nj2_2026)"
+    ),
+    NJ2W_BED2012_FINAL: (
+        "nj2w_bed2012_final (2026-11-30, MODEL 2.0.2 provisional) — the paper's 2012 bed: nj2w with face z "
+        "from _subgrid_nj2_2012_final3 (final2 + the 2012 water rule + the dune / seawall notch fill)"
+    ),
+    NJ2W_BED2026_FINAL: (
+        "nj2w_bed2026_final (2026-11-30, MODEL 2.0.2 provisional) — the paper's 2026 bed: nj2w with face z "
+        "from _subgrid_nj2_2026_final2 (the 11-29 channel paints), NLCD 2025 CN"
     ),
     NJ2W_OLDCUT: (
         "nj2w_oldcut (2026-11-22, DIAGNOSTIC) — nj2w's mesh with Model 1.1.0's ring and forced "

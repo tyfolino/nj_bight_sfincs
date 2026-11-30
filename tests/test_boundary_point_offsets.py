@@ -279,13 +279,17 @@ class TestRegistry(unittest.TestCase):
         self.assertEqual(t["sp"].nunique(), 244)
         for col in ("delta_2050_m", "delta_2100_ssp245_m"):
             self.assertTrue(t[col].between(-0.1, 0.0).all(), col)
-        # only these two arms carry a table
+        # only these arms carry a table: the two per-gauge SLR arms, and the 2.1.0 epoch
+        # sensitivity pair (decision D2, user 2026-11-30: +0.115 m at every point)
         for d, arms in EXPERIMENTS_BY_DOMAIN.items():
             for k, e in arms.items():
                 if e.boundary_point_offsets is not None:
                     self.assertTrue(
-                        k.endswith("-pergauge+weir-normalweather")
-                        and d == "nj2w_bed2026",
+                        (
+                            k.endswith("-pergauge+weir-normalweather")
+                            and d == "nj2w_bed2026"
+                        )
+                        or ("+tide-epoch0115+" in k and d == "nj2w_bed2012_final"),
                         (d, k),
                     )
 

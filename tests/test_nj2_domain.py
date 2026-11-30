@@ -521,6 +521,29 @@ class TestNJ2W(unittest.TestCase):
                 self.assertEqual(e.subgrid_from, "_subgrid_nj2_2026_final_cooper")
         self.assertEqual(_FINAL_BED_SANDY, {n.name, "bed-final2026cooper+" + n.name, "bed-final2026cooper+" + p.name})
 
+    def test_final2_arms(self):
+        """11-29: the FINAL2 beds (logs/bed_fixes_2026-11-29/): the spring6d arm = the F_c arm with ONLY the bed and the
+        weir changed (the weir back to the 2.0.0 normal-weather file the F_c run used on 11-27); the 2012 Sandy arm =
+        the 2.0.1 waves-off arm with ONLY subgrid_from changed."""
+        from nj_sfincs.experiments import EXPERIMENTS_BY_DOMAIN
+
+        a26 = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"]
+        fc = a26["bed-final2026c+tide-0ft-msl2026-spring6d+weir-normalweather"]
+        e = a26["bed-final2026f2+tide-0ft-msl2026-spring6d+weir-normalweather200"]
+        self.assertEqual(e.name.split("+"), sorted(e.name.split("+")))  # §6
+        self.assertEqual(_changed(e, fc, ("name", "description")), {"subgrid_from", "weir_from"})
+        self.assertEqual(e.subgrid_from, "_subgrid_nj2_2026_final2")
+        self.assertEqual(e.weir_from.name, "sfincs_modern_normalweather_dikes_levees_cohansey_nj2.weir")
+        self.assertEqual(21600.0 % e.calm.dtmaxout, 0.0)  # dtmaxout must divide dtrstout (CLAUDE.md §4)
+        a12 = EXPERIMENTS_BY_DOMAIN["nj2w_bed2012"]
+        n = a12["p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright"]
+        f = a12["bed-final2012f2+" + n.name]
+        self.assertEqual(f.name.split("+"), sorted(f.name.split("+")))  # §6
+        self.assertEqual(_changed(f, n, ("name", "description")), {"subgrid_from"})
+        self.assertEqual(f.subgrid_from, "_subgrid_nj2_2012_final2")
+        self.assertFalse(f.waves.use_waves)
+        self.assertTrue(f.rain)
+
     def test_slr_arms_2026_bed(self):
         """11-22: 1.1.0's eight normal-weather SLR arms re-issued on nj2w_bed2026 (logs/slr_2_0_2026-11-22/). Each
         is the 2026-bed premier made calm with the normal-weather weir; the tide arms differ from the +0 ft arm ONLY
@@ -656,7 +679,14 @@ class TestNJ2W(unittest.TestCase):
         }
         self.assertEqual(
             # the river-baseflow twins (tests/test_baseflow.py) and the 11-28 validation arm (test_final_validation_arm)
-            {k for k in arms if k.startswith(("bed-hack", "bed-final")) and "river-baseflow" not in k and k not in _FINAL_BED_SANDY},
+            {
+                k
+                for k in arms
+                if k.startswith(("bed-hack", "bed-final"))
+                and "river-baseflow" not in k
+                and k not in _FINAL_BED_SANDY
+                and not k.startswith("bed-final2026f2+")  # test_final2_arms
+            },
             {f"bed-{t}+tide-0ft-msl2026-spring6d+weir-normalweather" for t in want},
         )
         for t, sub in want.items():

@@ -1,0 +1,10 @@
+manifest engine_production  written 2026-11-30T12:21:30
+paths /cache/home/tpj8/nj_sandy_sfincs/sfincs-native/v2.3.3-winddir-igk-igseed-wmseed-swomp-2-gf11/bin/sfincs /cache/home/tpj8/nj_sandy_sfincs/sfincs-native/v2.3.3-winddir-igk-igseed-wmseed-swomp-2-gf11/BUILD_INFO /cache/home/tpj8/nj_bight_sfincs/hpc/production_engine.txt /cache/home/tpj8/nj_bight_sfincs/hpc/build_sfincs_native.sh /cache/home/tpj8/nj_bight_sfincs/hpc/patches /cache/home/tpj8/nj_bight_sfincs/docs/upstream /cache/home/tpj8/nj_bight_sfincs/env
+host hal0435.amarel.rutgers.edu  builder data/manifests/build_manifest.py
+rows 448  ok 448  not-ok 0
+unique files (by realpath) 448  bytes 164,655,271 (0.16 GB)
+  of which on /scratch 53,687,415 (0.05 GB)
+by role (rows, bytes incl. duplicates across roles):
+  engine               16       0.00 GB
+  engine_lib           49       0.11 GB
+  engine_source       383       0.05 GB

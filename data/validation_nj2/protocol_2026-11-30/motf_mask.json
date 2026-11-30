@@ -1,0 +1,83 @@
+{
+ "protocol": "p26 2026-11-30",
+ "scored_land": "MOTF cell has a value AND its centre lies on a simulated face (the run's msk) AND motf_valid_nj == 1 (NJ land; the Salem sheet holes written 0) AND the scoring bed's pixel ground is finite AND normal_surface.normally_dry(x, y, ground): NOT (NHD mapped water | a non-tidal lake pool | ground < MHHW where MHHW is defined | ground < 0 m NAVD88 where it is not)",
+ "model_wet": "peak depth >= 0.15 m (validate.DEPTH_MIN) on the native floodmap",
+ "motf_wet": "MOTF == 1 (any depth)",
+ "exclude_boxes_applied": [],
+ "exclude_boxes_NOT_applied": [
+  {
+   "name": "newark_bay_bergen_point",
+   "lonlat_box": [
+    -74.148,
+    40.64,
+    -74.1246,
+    40.6593
+   ],
+   "why_it_existed": "Bergen Point / Collins Park: FEMA dry, HWM 6087 3.54 m on 2.92 m ground (model 3.56)."
+  },
+  {
+   "name": "newark_bay_bayonne_west",
+   "lonlat_box": [
+    -74.1323,
+    40.6593,
+    -74.1114,
+    40.6889
+   ],
+   "why_it_existed": "Bayonne's Newark Bay shore: FEMA dry on 1.6-3.2 m ground under a 3.5-3.7 m bay."
+  },
+  {
+   "name": "newark_bay_jc_route440",
+   "lonlat_box": [
+    -74.1183,
+    40.6889,
+    -74.0986,
+    40.7077
+   ],
+   "why_it_existed": "W Jersey City: FEMA's grid ends on a straight line, N 4,506,702 m x E 576,046 m, 0.2-0.37 m deep to the N, nothing to the S, same ground."
+  },
+  {
+   "name": "linden_arthur_kill",
+   "lonlat_box": [
+    -74.2082,
+    40.5875,
+    -74.1984,
+    40.6222
+   ],
+   "why_it_existed": "Linden shore E of a straight line at lon -74.209: NJ layer clipped near the NY line; FEMA's final NJ+NY boundary calls 86% of it wet. HWM 6211 3.69 m."
+  }
+ ],
+ "gap_boxes_in_valid_raster": [
+  {
+   "name": "salem_marshes",
+   "xy_box_epsg32618": [
+    445000.0,
+    4356500.0,
+    466300.0,
+    4399000.0
+   ],
+   "why": "Mad Horse Creek / Hancocks Bridge / Artificial Island: the sheet has rectangular holes here, marsh that flooded reads 0."
+  }
+ ],
+ "files": {
+  "motf_extent": {
+   "path": "data/validation_v4/sandy_motf_extent_v4.tif",
+   "md5": "15566fcde54a30f52ef7cea428acc66b"
+  },
+  "motf_valid_nj": {
+   "path": "data/validation_v4/sandy_motf_valid_nj_v4.tif",
+   "md5": "b9240815aa734ddaa758e339f752abb3"
+  },
+  "mhhw_navd88": {
+   "path": "data/normal_surface_v4/mhhw_navd88_v4.tif",
+   "md5": "a3fbf1dbe582b27ab0970f58a607dc73"
+  },
+  "lake_pool": {
+   "path": "data/normal_surface_v4/lake_pool_v4.tif",
+   "md5": "77d009b54272b0637de2f398eeaaca7b"
+  },
+  "water_mask": {
+   "path": "data/normal_surface_v4/water_mask_v4.tif",
+   "md5": "6ae0087bab49b7af89dacbe9781f7b8e"
+  }
+ }
+}

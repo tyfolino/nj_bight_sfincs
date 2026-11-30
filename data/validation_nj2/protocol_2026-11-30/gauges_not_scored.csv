@@ -1,0 +1,9 @@
+name,lon,lat,kind,stormtide_sensor,creek_unresolved,obs_offset_m,record_ends,survives_crest,reason
+sandy_hook,-74.0091,40.4669,surge,False,False,0.0,2012-10-29 23:36,False,record ends before the crest and no published crest
+noaa_brandywine_shoal,-75.1133,38.9867,surge,False,False,0.0,2012-10-29 12:00,False,record ends before the crest and no published crest
+usgs_tidal_new_castle,-75.5869,39.6514,surge,False,False,0.0,2012-10-30 04:54,False,record ends before the crest and no published crest
+sss_gowanus,-73.98984,40.67688,surge,False,False,0.0,,False,no observed record in the archive (model-only point)
+sss_hoboken,-74.0232,40.7439,surge,False,False,0.0,,False,no observed record in the archive (model-only point)
+sss_hackensack_hud002,-74.0661,40.7998,surge,False,False,0.0,,False,no observed record in the archive (model-only point)
+bc_hudson_cut,-73.946,40.859,surge,False,False,0.0,,False,no observed record in the archive (model-only point)
+bc_hell_gate,-73.9385,40.776,surge,False,False,0.0,,False,no observed record in the archive (model-only point)

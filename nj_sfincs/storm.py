@@ -83,6 +83,7 @@ def conflicts(exp) -> list[str]:
         ("waterlevel_geodataset", exp.waterlevel_geodataset is None),
         ("sea_level_offset_m", exp.sea_level_offset_m is None),
         ("extra_discharge", exp.extra_discharge is None),
+        ("discharge_from", getattr(exp, "discharge_from", None) is None),
         ("boundary_arm_offsets", not exp.boundary_arm_offsets),
         ("boundary_point_offsets", exp.boundary_point_offsets is None),
         ("wind_scale", exp.wind_scale == 1.0),

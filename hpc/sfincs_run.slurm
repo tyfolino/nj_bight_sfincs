@@ -134,3 +134,7 @@ if [ -n "$BIN" ]; then
 else
     "$PY" "$REPO/scripts/record_engine.py" "$MODEL" --sif "$SIF"
 fi
+# + the run environment (paper audit A3, 2026-11-30): OMP_NUM_THREADS, NJ_SWOMP_WAVEFRONT (+ whether the log shows
+# the wavefront sweep), the CPU model, and this repo's commit / dirty count / sha256 of `git diff HEAD`, appended to
+# engine.txt and provenance's [engine] block (nj_sfincs.run.stamp_run_env). Never fails the job.
+"$PY" -c "import sys; from nj_sfincs.run import stamp_run_env; stamp_run_env(sys.argv[1])" "$MODEL" || true

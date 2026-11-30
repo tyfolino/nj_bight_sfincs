@@ -1,0 +1,9 @@
+bed,hwm_id,lake_sea_peak_m,lake_connect_level_m,lake_floor_m,margin_C_minus_P_m,rule,reference_run,applies_to_domains
+2012,6121,2.799,3.778,1.666,0.979,F<P<=C;P=median_sea_zsmax_band1000m;window50m,nj2w_bed2012/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright,nj2*_bed2012*
+2012,6122,2.802,3.106,0.589,0.304,F<P<=C;P=median_sea_zsmax_band1000m;window50m,nj2w_bed2012/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright,nj2*_bed2012*
+2012,6124,2.788,3.095,-0.087,0.307,F<P<=C;P=median_sea_zsmax_band1000m;window50m,nj2w_bed2012/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright,nj2*_bed2012*
+2012,6129,2.812,2.819,2.118,0.007,F<P<=C;P=median_sea_zsmax_band1000m;window50m,nj2w_bed2012/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright,nj2*_bed2012*
+2012,6130,2.813,2.819,-0.17,0.006,F<P<=C;P=median_sea_zsmax_band1000m;window50m,nj2w_bed2012/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright,nj2*_bed2012*
+2026,6121,2.824,3.674,1.628,0.85,F<P<=C;P=median_sea_zsmax_band1000m;window50m,nj2w_bed2026/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright,nj2*_bed2026*
+2026,6122,2.832,3.115,0.604,0.283,F<P<=C;P=median_sea_zsmax_band1000m;window50m,nj2w_bed2026/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright,nj2*_bed2026*
+2026,6124,2.801,3.115,-0.087,0.314,F<P<=C;P=median_sea_zsmax_band1000m;window50m,nj2w_bed2026/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright,nj2*_bed2026*

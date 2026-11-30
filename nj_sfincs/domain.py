@@ -3685,6 +3685,34 @@ NJ2W_BED2026 = replace(
     cn_dataset="cn_2025_v4",
 )
 
+# ── MODEL 2.0.2 (provisional label) FINAL BEDS — the paper's beds (2026-11-30, user decision D1) ──────────────────
+# One method for both beds, differing only in survey dates: final2 (the 11-29 channel paints) + the 2012 bed's two
+# additions. Face z = each bed's subgrid mean ground (scripts/setup_face_z.py --from nj2w_bed20xx), so SnapWave reads
+# the bed the flow uses (the final2 tables had a stale face z). Built, gated, staged and fingerprint-checked by ONE job,
+# logs/final_beds_2026-11-30/run_final_beds.slurm (README there). Same mesh, mask and counts as nj2w: the sha is the
+# only tell (premier.NJ2W_BED20xx_FINAL). Arms must declare ``subgrid_from = face_z_from``: the sealed template's own
+# sfincs_subgrid.nc is NEITHER bed (logs/bed_audit_fable_2026-11-29/README.md §7).
+
+#: 2012 bed FINAL: ``_subgrid_nj2_2012_final3`` = _subgrid_nj2_2012_final2's recipe + ``water_lower_2012_nj2:min`` as
+#: the first overlay (the 2026 recipe's lower-only water rule, inside NHD-mapped water, outside the 2012 survey tiers)
+#: + ``seawall_notch_fix_2012`` LAST (the 11-22 raise-only dune / seawall notch fill). Every other field = nj2w_bed2012's.
+NJ2W_BED2012_FINAL = replace(
+    NJ2W_BED2012,
+    name="nj2w_bed2012_final",
+    face_z_from="_subgrid_nj2_2012_final3",
+)
+
+#: 2026 bed FINAL: ``_subgrid_nj2_2026_final2`` as built 11-29 (job 64562158, post-build gate PASS). Neither 2012
+#: addition applies: its water rule is already in the recipe (modern_land_lower_nj2), and its dune line comes from the
+#: 2015-2024 lidar, not the 2010 tier whose edge made the notches (the six flagged 2026 crests are real: 11-24 triage,
+#: logs/notches_2026bed_2026-11-24/README.md). The template keeps nj2w_bed2026's NLCD 2025 ``scs`` (setup_face_z copies
+#: the SOURCE template, which is already nj2w_bed2026's; the job re-checks it with set_template_cn.py).
+NJ2W_BED2026_FINAL = replace(
+    NJ2W_BED2026,
+    name="nj2w_bed2026_final",
+    face_z_from="_subgrid_nj2_2026_final2",
+)
+
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
 # The harbour CSI-dip test (logs/csi_dip_design_2026-11-22/README.md): nj2w's mesh + 2012 bed + weirs, but 1.1.0's
 # ring and boundary — the Upper Bay, Hudson and East River INACTIVE again, the `narrows` and `kvk_east` arms forced
@@ -3768,6 +3796,8 @@ DOMAINS: dict[str, Domain] = {
         NJ2W,
         NJ2W_BED2012,
         NJ2W_BED2026,
+        NJ2W_BED2012_FINAL,
+        NJ2W_BED2026_FINAL,
         NJ2W_OLDCUT,
         NJ2W_OLDCUT_BED2012,
     )

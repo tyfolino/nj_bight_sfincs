@@ -825,6 +825,9 @@ def hwm_metrics(
     mod_ground = np.full(
         len(obs), np.nan
     )  # lowest ground in the window -> dry-mark score
+    # the same reading WITHOUT GROUND_CAP (p26 diagnostic, an open question: the cap lets
+    # the observation choose which model pixels are compared with it; a4 finding 9)
+    mod_wse_nocap = np.full(len(obs), np.nan)
     for k, (X, Y) in enumerate(zip(hwm.geometry.x.values, hwm.geometry.y.values)):
         col, row = int((X - T.c) / T.a), int((Y - T.f) / T.e)
         if 0 <= row < ny and 0 <= col < nx:
@@ -833,7 +836,10 @@ def hwm_metrics(
             ws, hh, dd = wse[sl], depth[sl], dep_arr[sl]
             if np.isfinite(dd).any():
                 mod_ground[k] = np.nanmin(dd)  # most generous: the lowest bed nearby
-            flooded = (hh >= DEPTH_MIN) & (dd <= obs[k] + GROUND_CAP)
+            wet_px = hh >= DEPTH_MIN
+            if estimator == "median" and wet_px.any():
+                mod_wse_nocap[k] = np.nanmedian(ws[wet_px])
+            flooded = wet_px & (dd <= obs[k] + GROUND_CAP)
             if flooded.any():
                 vals = ws[flooded]
                 if estimator == "median":
@@ -915,6 +921,27 @@ def hwm_metrics(
             )
         except Exception as e:  # noqa: BLE001 — the extra keys, never the row
             result["hwm_lake_flag_error"] = str(e)
+    # Scoring protocol p26 (2026-11-30, D4): the frozen headline keys, BESIDE these.
+    from . import protocol as _p26
+
+    if _p26.applies():
+        try:
+            wet_nc = np.isfinite(mod_wse_nocap)
+            result.update(
+                _p26.hwm_keys(
+                    hwm["hwm_id"].astype(str).to_numpy(),
+                    resid_s,
+                    wet,
+                    live_lake_ids=result.get("hwm_lake_outlet_blocked_ids"),
+                    resid_nocap=(
+                        np.where(wet_nc, mod_wse_nocap, mod_ground) - obs
+                        if estimator == "median"
+                        else None
+                    ),
+                )
+            )
+        except Exception as e:  # noqa: BLE001 — the extra keys, never the row
+            result["p26_hwm_error"] = str(e)
     return result
 
 
@@ -1118,7 +1145,19 @@ def motf_metrics(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) -> dic
     nh = int((motf_wet & mod_wet & land_in).sum())
     nm = int((motf_wet & ~mod_wet & land_in).sum())
     nf = int((~motf_wet & mod_wet & land_in).sum())
-    return {
+    p26: dict = {}
+    from . import protocol as _p26
+
+    if _p26.applies():
+        # p26 (2026-11-30): normally-dry land, validity raster only (no exclude boxes)
+        try:
+            base = (motf != m_nd) & sim
+            if invalid is not None:
+                base &= ~invalid
+            p26 = _p26.motf_keys(motf_wet, mod_wet, dep_at, base, mtf)
+        except Exception as e:  # noqa: BLE001 — the extra keys, never the row
+            p26 = {"p26_motf_error": str(e)}
+    return p26 | {
         "motf_csi": nh / (nh + nm + nf) if (nh + nm + nf) else float("nan"),
         "motf_pod": nh / (nh + nm) if (nh + nm) else float("nan"),
         "motf_far": nf / (nh + nf) if (nh + nf) else float("nan"),
@@ -1263,7 +1302,11 @@ def evaluate(
         HWM_RADIUS_M,
         model_dir,
     )
+    from . import protocol as _p26
+    from .snapwave_log import convergence_keys
+
     steps = [
+        (convergence_keys, (model_dir,)),
         (gauge_peak_metrics, (mod, model_dir, data_dir, floor)),
         (tide_metrics, (mod, model_dir, data_dir)),
     ]
@@ -1283,4 +1326,10 @@ def evaluate(
                 row.update(fn(*args))
             except Exception as e:  # noqa: BLE001 — keep the row, note the failure
                 row[f"{fn.__name__}_error"] = str(e)
+        # p26 gauges: off the gauge keys just written (a Sandy row on an nj2 mark file)
+        if st is None and _p26.applies():
+            try:
+                row.update(_p26.gauge_keys(row))
+            except Exception as e:  # noqa: BLE001
+                row["p26_gauge_error"] = str(e)
     return row

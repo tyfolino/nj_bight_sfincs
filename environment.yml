@@ -7,6 +7,7 @@ dependencies:
   - hydromt_sfincs   # v2.0.0rc2 — component-based API
   - jupyter
   - matplotlib
+  - cmcrameri=1.10  # Crameri Scientific Colour Maps (nj_sfincs/style.py), 2026-11-30
   - geopandas
   - rasterio
   - rioxarray

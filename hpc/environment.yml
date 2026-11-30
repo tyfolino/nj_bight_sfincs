@@ -24,6 +24,7 @@ dependencies:
   - netcdf4
   - contourpy
   - matplotlib
+  - cmcrameri=1.10  # Crameri Scientific Colour Maps (nj_sfincs/style.py), 2026-11-30
   - hvplot
   - pyproj
   - shapely

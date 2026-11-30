@@ -543,6 +543,10 @@ class TestWaterlevelSupportOverride(_DomainEnv):
             # Model 2.0.0, 2026 bed (11-18): nj2w with face z from the 2026 bed — same
             # mask and line, so the same three.
             "nj2w_bed2026": 3,
+            # Model 2.1.0 final beds (11-30): nj2w_bed2012 / nj2w_bed2026 with face z from the
+            # final bed tables — same mask and line, so the same three.
+            "nj2w_bed2012_final": 3,
+            "nj2w_bed2026_final": 3,
             # nj2w's mesh with 1.1.0's ring + forced Narrows / KvK-east lines (11-22, the
             # harbour CSI-dip test): v4's lines, so v4's three. Its arm forces from NACCS 241.
             "nj2w_oldcut": 3,
@@ -813,8 +817,14 @@ class TestPremierArm(unittest.TestCase):
         from nj_sfincs import premier
 
         arm = premier.premier_arm("nj2w_bed2012")
-        self.assertEqual(arm, "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees")
+        self.assertEqual(
+            arm,
+            "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright",
+        )
         self.assertIn(arm, experiments("nj2w_bed2012"))
+        arm26 = premier.premier_arm("nj2w_bed2026")
+        self.assertTrue(arm26.endswith("+weir-nwbulkhead+weir-seabright"), arm26)
+        self.assertIn(arm26, experiments("nj2w_bed2026"))
 
 
 class TestNoInfiltrationIsWrittenNotMerelyNotWritten(_DomainEnv):

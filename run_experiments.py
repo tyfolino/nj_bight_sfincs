@@ -308,6 +308,7 @@ def prepare_experiment(name: str, base: BaseConfig) -> Path:
         cnb_effective=exp.cnb_effective,
         extra_discharge=exp.extra_discharge,
         weir_from=exp.weir_from,
+        discharge_from=exp.discharge_from,
     )
     # hydromt's writer drops crsfile/storevel; put them back so a staged arm carries the
     # flux cross-sections — which on a relocated-boundary domain are the headline result,

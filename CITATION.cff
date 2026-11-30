@@ -1,0 +1,69 @@
+# DRAFT 2026-11-30 (archive agent D; audit A3 F4 / A6 F7). Not final: no DOI yet, no licence chosen yet
+# (see logs/archive_2026-11-30/LICENSE_OPTIONS.md), version provisional (2.0.1 = the poster runs; 2.0.2 = the final
+# beds, pending the user's confirmation). ORCIDs not added: fill in from each author, do not guess.
+# After the Zenodo deposit: add `doi:` and an `identifiers:` entry, set `date-released`, and add `license:`.
+# Validate with: cffconvert --validate (pip install cffconvert).
+cff-version: 1.2.0
+message: "If you use this model or its outputs, please cite it as below."
+type: software
+title: "NJ-SFINCS: a compound flood model for coastal New Jersey"
+abstract: >-
+  NJ-SFINCS is a compound-flood model of the New Jersey coast (Cape May to the Verrazzano Narrows, Delaware Bay and
+  River, the Raritan and Newark Bay, the Upper Bay and lower Hudson) built on the SFINCS reduced-physics solver with
+  HydroMT-SFINCS. It runs storm tide, waves (SnapWave, with infragravity waves and a wavemaker), wind, rain and river
+  discharge together on a quadtree mesh with a 3 m subgrid, and is validated for Hurricane Sandy (October 2012)
+  against NOAA and USGS gauges, USGS high-water marks and the FEMA MOTF surge extent. Two bed options: circa-2012
+  and 2026 (estimated).
+authors:
+  - given-names: Tyler P.
+    family-names: Janoski
+    affiliation: "Department of Environmental Sciences, Rutgers University"
+  - given-names: Nithila
+    family-names: Darmeshwaran
+    affiliation: "Department of Environmental Sciences, Rutgers University"
+  - given-names: James B.
+    family-names: Shope
+    affiliation: "Department of Environmental Sciences, Rutgers University"
+  - given-names: Robert
+    family-names: Mieth
+    affiliation: "Department of Industrial and Systems Engineering, Rutgers University"
+  - given-names: Terence
+    family-names: Ahn
+    affiliation: "Department of Electrical and Computer Engineering, Rutgers University"
+version: "2.0.1"
+repository-code: "https://github.com/tyfolino/nj_bight_sfincs"
+keywords:
+  - compound flooding
+  - SFINCS
+  - Hurricane Sandy
+  - New Jersey
+  - storm surge
+  - waves
+references:
+  - type: article
+    title: >-
+      Modeling compound flooding in coastal systems using a computationally efficient reduced-physics solver:
+      Including fluvial, pluvial, tidal, wind- and wave-driven processes
+    authors:
+      - family-names: Leijnse
+        given-names: Tim
+      - name: "et al."
+    journal: Coastal Engineering
+    volume: 163
+    start: 103796
+    year: 2021
+    doi: 10.1016/j.coastaleng.2020.103796
+  - type: software
+    title: "SFINCS (NJ production fork: v2.3.3 + nj-winddir-fix-1, nj-igk-fix-1, nj-igseed-1, nj-wmseed-1, nj-swomp-1, nj-swomp-2)"
+    authors:
+      - name: Deltares
+    version: "v2.3.3 + patches, commit 54764fb90adc05ab918375579341527a1ab48372 (branch nj/v2.3.3-swomp-2)"
+    repository-code: "https://github.com/Deltares/SFINCS"
+    license: GPL-3.0-only  # upstream README says "GNU GPL-3.0"; no "or later" clause found in the tree (checked 11-30)
+    notes: "Fork to be pushed and archived (logs/archive_2026-11-30/ENGINE_RELEASE.md); add its DOI here."
+  - type: software
+    title: "HydroMT-SFINCS"
+    authors:
+      - name: Deltares
+    version: "unreleased commit d8514d644f297b6b3982c249c3c233dfdf5076fb (reports 2.0.0rc2) + hpc/patches/quadtree_mixin_pad2.patch"
+    repository-code: "https://github.com/Deltares/hydromt_sfincs"

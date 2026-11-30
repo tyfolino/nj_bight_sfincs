@@ -2159,3 +2159,204 @@ for _b, _pair in ((_N201, "the waves-off 2.0.1 arm"), (_P201, "the 2.0.1 premier
     )
     EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][_a.name] = _a
 del _P201, _N201, _b, _pair, _a
+
+
+# ── 2026-11-29 (user): the FINAL2 beds — the Fable bed audit's fixes (logs/bed_audit_fable_2026-11-29/) ─────────────
+# _subgrid_nj2_2026_final2 = _subgrid_nj2_2026_final_cooper's recipe with raritan_upper_channel_v1 -> _v2 (the Sayreville
+#   bend + the slot start bridged: the v1 paint was three pieces and the channel above the bend still drained over the
+#   -1.35 m flat), hackensack_drgare1971_v1 -> _v2 (the S2 paint extended ~120 m south past its -1.97 m link lip), the
+#   path overlays as catalog keys (same files), + bigtimber_clements_slot_v1:min LAST (Big Timber Creek at Clements
+#   Bridge Rd: deck + flat water surface across the creek, crest +0.88 m);
+# _subgrid_nj2_2012_final2 = _subgrid_nj2_2012's recipe + the same six channel paints :min LAST (each channel charted /
+#   surveyed before 2012: H03725 1915, DRGARE 1971 / 1988 / 1962 / 1956 / 1980; the Big Timber slot replaces a CUDEM
+#   ~0 m water surface under the bridge there too).
+# logs/bed_fixes_2026-11-29/ (README, build_overlays_v2.py, checks_prebuild_*.txt, run_final2.slurm). ADDITIVE.
+#: The normal-weather weir BEFORE the 11-28 swap (the 2.0.0 file: dike set, no NW bulkhead / Sea Bright; engine u/v 3630
+#: on the base 2026 bed). What the spring6d A / V1 / F_c runs on disk used, so the final2 spring6d arm keeps it and
+#: pairs against them with ONLY the bed changed.
+_NJ2_NW_WEIR_200 = DATA / "nj2_design" / "structures" / "sfincs_modern_normalweather_dikes_levees_cohansey_nj2.weir"
+_fc = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"]["bed-final2026c+tide-0ft-msl2026-spring6d+weir-normalweather"]
+_a = replace(
+    _fc,
+    name="bed-final2026f2+tide-0ft-msl2026-spring6d+weir-normalweather200",
+    description="FINAL2 2026 BED, spring tide (2026-11-29): the F_c spring6d arm as RUN on 11-27 (job 64530138 task 0: "
+    "EC2015 at all 244 points, 10-12 00:00 -> 10-18 12:00, the 2.0.0 normal-weather weir) with subgrid_from = "
+    "_subgrid_nj2_2026_final2 (F_c + Cooper + the audit's three fixes). Pair: bed-final2026c+tide-0ft-msl2026-"
+    "spring6d+weir-normalweather's run dir (the bed's effect) and tide-0ft-msl2026-spring6d+weir-normalweather (A).",
+    subgrid_from="_subgrid_nj2_2026_final2",
+    weir_from=_NJ2_NW_WEIR_200,
+)
+EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][_a.name] = _a
+_n12 = EXPERIMENTS_BY_DOMAIN["nj2w_bed2012"]["p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright"]
+_a = replace(
+    _n12,
+    name="bed-final2012f2+" + _n12.name,
+    description=f"{_n12.name} (2.0.1, 2012 bed, waves off) on _subgrid_nj2_2012_final2 (the 2012 bed + the six FINAL2 "
+    "channel paints, 2026-11-29). Only the subgrid table differs. Pair: the waves-off 2.0.1 arm (re-run in the same "
+    "job; its 11-24 run was retired 11-28).",
+    subgrid_from="_subgrid_nj2_2012_final2",
+)
+EXPERIMENTS_BY_DOMAIN["nj2w_bed2012"][_a.name] = _a
+del _fc, _n12, _a
+
+
+# ── 2026-11-30 (pre-paper Fable audit; user decisions D1-D4): THE PAPER'S RUN SET on the FINAL beds ──────────────────
+# logs/paper_runs_2026-11-30/README.md (agent FR). Domains `nj2w_bed2012_final` / `nj2w_bed2026_final` are registered by
+# the beds agent (FB, domain.py / premier.py); every arm here takes its subgrid from the domain's OWN `face_z_from`
+# (the final bed its face z was made from), so the two files cannot disagree, and NOTHING registers until the domain
+# exists. ADDITIVE: no existing arm changes.
+#
+# SANDY. The premier = Model 2.0.1's recipe (dike set + Cohansey check valve + Sea Bright weir; 2026 bed + the North
+# Wildwood bulkhead) on the final bed, with ONE forcing change (A2 F5): the rivers from the USGS 15-min INSTANTANEOUS
+# record (`river-iv`, Experiment.discharge_from) instead of daily means stamped at 00:00 UTC (~16 h early). That makes
+# the premier a NEW configuration (2.0.2 candidate), named so. Every Sandy arm carries `river-iv` except `river-off`.
+# Sensitivities that do not need waves are waves-OFF pairs (well-conditioned, CLAUDE.md §5; A3 F2):
+#   wind-era5 (the template's ERA5-bilinear wind + pressure instead of the NACCS blend), river-off (zero flow at all 61
+#   sources), tide-epoch0115 (+0.115 m at all 244 support points; D2: stated rule stays "NACCS as published").
+# Waves-on: rain-off, wave-nowavemaker, wave-niter400 (A3 F1), tide-epoch0115 (its waves-on half), the NULL SET (A3 F2,
+# A4 F4): four `null-rhoa*` copies (rhoa 1.25 -> 1.2501 / 1.2499 / 1.2502 / 1.2498, <= 0.016 % of the wind stress)
+# which with the premier make a 5-member band, and `null-repeat`, the premier byte for byte under another name, run
+# at 16 threads on the OTHER CPU type for the cross-CPU bit-identity test (A3 F5).
+#
+# SLR (D3, A5 "recommended design"): one configuration, six rungs differing ONLY in the offset s: the final 2026 bed made
+# calm, today's normal-weather weir (_NJ2_NW_WEIR), boundary B (NOAA tide at the two NY cuts, EC2015 elsewhere), base
+# flow on the sources with median flow >= 5 m3/s (BIGRIVERS_CSV: exactly five), 32 days 10-12 -> 11-13 (2.5 d spin-up),
+# zs hourly + zsmax in 3 h blocks. s = 0 (validation against NOAA / VDatum datums, both on the 1983-2001 epoch), 0.233
+# (STAP-2026, the "today" rung), 0.459, 0.61, 0.939, 1.22 m. Tide files: data/nj2_design/tide_slr_2026-11-30/
+# (logs/paper_runs_2026-11-30/slr/make_tide_slr_paper.py: p000 + s, arithmetic in its docstring).
+from .domain import DOMAINS as _DOMAINS  # noqa: E402
+
+PAPER_DOMAINS = ("nj2w_bed2012_final", "nj2w_bed2026_final")
+#: Experiment.discharge_from lands with logs/paper_runs_2026-11-30/patch/discharge_from.patch (config / model /
+#: run_experiments / storm); until it is applied NO Sandy paper arm registers, so a name can never mean "IV rivers"
+#: on one checkout and "daily rivers" on another.
+HAS_DISCHARGE_FROM = "discharge_from" in Experiment.__dataclass_fields__
+SANDY_DISCHARGE_IV = DATA / "nj2_design" / "discharge" / "sfincs_netsrcdisfile_sandy_iv_nj2.nc"
+SANDY_DISCHARGE_ZERO = DATA / "nj2_design" / "discharge" / "sfincs_netsrcdisfile_sandy_zero_nj2.nc"
+EPOCH_POINT_TABLE_NJ2 = DATA / "nj2_design" / "boundary_offsets" / "support_point_epoch_nj2.csv"
+#: The base-flow rule (A5 F11): a source runs its Oct-Nov median flow when that median is >= 5 m3/s, else 0.
+BIGRIVERS_CSV = DATA / "nj2_design" / "baseflow" / "baseflow_normalweather_bigrivers_nj2.csv"
+BASEFLOW_MIN_M3S = 5.0
+SLR_PAPER_TIDE_DIR = DATA / "nj2_design" / "tide_slr_2026-11-30"
+#: rung tag -> (offset above the 1983-2001 epoch [m], file tag)
+SLR_PAPER_RUNGS = {
+    "0ft": (0.0, "p000"),
+    "stap2026": (0.233, "p023_stap2026"),
+    "stap2050": (0.459, "p046_stap2050"),
+    "2ft": (0.61, "p061"),
+    "stap2100ssp245": (0.939, "p094_stap2100"),
+    "4ft": (1.22, "p122"),
+}
+#: rhoa of the four null copies (template 1.25)
+NULL_RHOA = ("1.2501", "1.2499", "1.2502", "1.2498")
+
+
+def _paper_name(*tokens: str) -> str:
+    return "+".join(sorted(tokens))
+
+
+def _paper_sandy(dom: str, base: Experiment, struct: tuple[str, ...], bed: str) -> dict[str, Experiment]:
+    """The Sandy set on one final domain. ``base`` = the 2.0.1 premier of that bed; ``struct`` its name's tokens after
+    ``p4-premier``."""
+    p = replace(
+        base,
+        name=_paper_name("p4-premier", "river-iv", *struct),
+        description=f"PAPER PREMIER ({dom}, 2026-11-30): {base.name} (Model 2.0.1) on the final bed {bed} with the "
+        "rivers from the USGS 15-min instantaneous record (61 sources, same points; data/nj2_design/discharge/"
+        "sfincs_netsrcdisfile_sandy_iv_nj2.nc) instead of daily means at 00:00 UTC. A NEW configuration (2.0.2 "
+        "candidate). logs/paper_runs_2026-11-30/README.md.",
+        subgrid_from=bed,
+        discharge_from=SANDY_DISCHARGE_IV,
+    )
+    nw = replace(
+        p,
+        name=_paper_name("p4-nowaves", "river-iv", *struct),
+        description=f"The paper premier ({dom}) with WAVES OFF (rain on), nothing else. Pair: the premier (the wave "
+        "effect); the reference of every waves-off sensitivity below.",
+        waves=WaveConfig(use_waves=False),
+    )
+    out = {p.name: p, nw.name: nw}
+    if dom != "nj2w_bed2012_final":
+        return out
+
+    def arm(of: Experiment, tokens: tuple[str, ...], what: str, **changes) -> None:
+        a = replace(of, name=_paper_name(*tokens), description=f"{what} Pair: {of.name}.", **changes)
+        out[a.name] = a
+
+    on, off = ("p4-premier", "river-iv", *struct), ("p4-nowaves", "river-iv", *struct)
+    arm(p, ("p4-premier", "rain-off", "river-iv", *struct), "The paper premier with RAIN OFF (rivers on).", rain=False)
+    for r in NULL_RHOA:
+        arm(p, (f"null-rhoa{r}", *on), f"NULL copy: the paper premier with rhoa {r} (template 1.25), nothing else; with "
+            "the premier and the other three copies, the waves-on run-to-run band (A3 F2).", rhoa=float(r))
+    arm(p, ("null-repeat", *on), "EXACT REPEAT: the paper premier, byte for byte, under another name; run at 16 "
+        "threads on the other CPU type and byte-compared (A3 F5).")
+    arm(p, (*on, "wave-nowavemaker"), "The paper premier with the wavemaker OFF (IG computed, not injected; A2 F6).",
+        waves=replace(p.waves, wavemaker=False))
+    arm(p, (*on, "wave-niter400"), "The paper premier with snapwave_niter 400 (200: the cap is hit at the peak, "
+        "A3 F1).", waves=replace(p.waves, snapwave_niter=400))
+    for of, toks, w in ((p, on, "waves on"), (nw, off, "waves off")):
+        arm(of, (*toks, "tide-epoch0115"), f"EPOCH SENSITIVITY ({w}; D2): + 0.115 m at all 244 support points "
+            "(NOAA MSL 1992 -> 2012, Sandy Hook 0.130 / the Battery 0.100; support_point_epoch_nj2.csv), the start "
+            "unchanged. The stated rule stays 'NACCS as published'.",
+            boundary_point_offsets=BoundaryPointOffsets(str(EPOCH_POINT_TABLE_NJ2), "epoch_1992_to_2012_m"))
+    arm(nw, ("p4-nowaves", "river-iv", *struct, "wind-era5"), "WIND SENSITIVITY (waves off): the template's "
+        "ERA5-bilinear wind + pressure instead of the NACCS blend (meteo_from None).", meteo_from=None)
+    arm(nw, ("p4-nowaves", "river-off", *struct), "RIVERS OFF (waves off): zero flow at all 61 sources (same points; "
+        "sfincs_netsrcdisfile_sandy_zero_nj2.nc).", discharge_from=SANDY_DISCHARGE_ZERO)
+    return out
+
+
+def _paper_slr(dom: str, base: Experiment, bed: str) -> dict[str, Experiment]:
+    calm_base = replace(
+        base,
+        subgrid_from=bed,
+        waves=WaveConfig(use_waves=False),
+        weir_from=_NJ2_NW_WEIR,
+        meteo_from=None,
+        rain=False,
+        infiltration=False,
+        cnb_effective=None,
+    )
+    out = {}
+    for tag, (s, ftag) in SLR_PAPER_RUNGS.items():
+        name = _paper_name("river-baseflow5", f"tide-{tag}-noaacuts", "weir-normalweather")
+        out[name] = replace(
+            calm_base,
+            name=name,
+            description=f"PAPER SLR RUNG ({dom}, 2026-11-30): calm tide + {s:.3f} m above the 1983-2001 epoch at all "
+            "244 points (NOAA tide at the Hell Gate / Hudson cuts, EC2015 elsewhere; "
+            f"{SLR_PAPER_TIDE_DIR.name}/…_{ftag}.nc), 10-12 -> 11-13 (2.5 d spin-up), zs hourly, zsmax 3 h; the final "
+            f"2026 bed {bed}; today's normal-weather weir; base flow on the sources with median >= 5 m3/s "
+            f"({BIGRIVERS_CSV.name}). The six rungs differ ONLY in s. logs/paper_runs_2026-11-30/README.md.",
+            calm=CalmForcing(
+                s,
+                str(SLR_PAPER_TIDE_DIR / f"sfincs_netbndbzsbzifile_tide_noaacuts_nj2_{ftag}.nc"),
+                _CALM_T0,
+                "20121113 000000",
+                level_m=round(s + _NJ2_TIDE_MEAN_OFFSET, 3),
+                dtmapout=3600.0,
+                dtmaxout=10800.0,
+                baseflow=str(BIGRIVERS_CSV),
+            ),
+        )
+    return out
+
+
+_P201_12 = EXPERIMENTS_BY_DOMAIN["nj2w_bed2012"]["p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright"]
+_P201_26 = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"][
+    "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright"
+]
+for _dom, _base, _struct in (
+    ("nj2w_bed2012_final", _P201_12, ("struct-cohansey-checkvalve", "weir-dikes-levees", "weir-seabright")),
+    ("nj2w_bed2026_final", _P201_26,
+     ("struct-cohansey-checkvalve", "weir-dikes-levees", "weir-nwbulkhead", "weir-seabright")),
+):
+    if _dom not in _DOMAINS:  # FB's registration pending: nothing to stage on
+        continue
+    _bed = _DOMAINS[_dom].face_z_from
+    EXPERIMENTS_BY_DOMAIN[_dom] = {}
+    if HAS_DISCHARGE_FROM:
+        EXPERIMENTS_BY_DOMAIN[_dom].update(_paper_sandy(_dom, _base, _struct, _bed))
+    if _dom == "nj2w_bed2026_final":
+        EXPERIMENTS_BY_DOMAIN[_dom].update(_paper_slr(_dom, _base, _bed))
+del _P201_12, _P201_26, _dom, _base, _struct

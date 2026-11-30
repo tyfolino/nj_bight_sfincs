@@ -1,4 +1,5 @@
 # sfincs env (linux-64), exported 2026-10-17 from ~/nj_sandy_sfincs/micromamba/envs/sfincs
+# + 2026-11-30: cmcrameri 1.10 added (micromamba install --freeze-installed; nothing else changed)
 # micromamba env export -n sfincs --explicit --md5   — conda packages only; pip extras: env/pip-extra.txt
 # This file may be used to create an environment using:
 # $ conda create --name <env> --file <this file>
@@ -210,6 +211,7 @@ https://conda.anaconda.org/conda-forge/noarch/click-plugins-1.1.1.2-pyhd8ed1ab_0
 https://conda.anaconda.org/conda-forge/noarch/cligj-0.7.2-pyhd8ed1ab_2.conda#55c7804f428719241a90b152016085a1
 https://conda.anaconda.org/conda-forge/noarch/cloudpickle-3.1.2-pyhcf101f3_1.conda#61b8078a0905b12529abc622406cb62c
 https://conda.anaconda.org/conda-forge/noarch/colorcet-3.2.1-pyhd8ed1ab_0.conda#0b6419b9a27c540bd96e66e12a44c379
+https://conda.anaconda.org/conda-forge/noarch/cmcrameri-1.10-pyh5ded981_1.conda#d4e4c095c00a0de5440d0c820aa3939d
 https://conda.anaconda.org/conda-forge/noarch/comm-0.2.3-pyhe01879c_0.conda#2da13f2b299d8e1995bafbbe9689a2f7
 https://conda.anaconda.org/conda-forge/linux-64/libntlm-1.8-hb9d3cd8_0.conda#7c7927b404672409d9917d49bff5f2d6
 https://conda.anaconda.org/conda-forge/linux-64/libxcrypt-4.4.38-h280c20c_0.conda#f7a7ff5a6ab331e037abd34f379a631d

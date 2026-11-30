@@ -4,62 +4,24 @@
 # Retired 2026-09-30, in git history: `inlet_channels_burn` (a v1 arm's burn raster;
 # its file and builder no longer exist anywhere).
 
-# ── Elevation (SEVEN-layer merge, top → bottom) ──────────────────────────────
-# ⚠️ The numbered list below is the v1 FIVE-layer merge and is kept for its
-# per-layer rationale, but it is no longer the actual order. The live order is
-# nj_sfincs/config.DEFAULT_ELEVATION_LIST:
+# ── Elevation: how a bed is put together (header rewritten 2026-11-30, audit A1 B5) ──────────────────────────
+# The AS-BUILT recipe of any bed is its subgrid dir's provenance.txt (elevation_list, overlay order, manning
+# overlays); the md5 of every overlay is in its entry below. This header is a map, not the recipe.
 #
-#   0. ehydro_nj              carve Shark River Inlet (lidar paved it)
-#   1. shrewsbury_ehydro_2015 carve the Rumson-Sea Bright bridge dam
-#   2. usace_nj_2010          1 m PRE-Sandy topobathy
-#   3. cudem_nj               3 m (1/9") topobathy
-#   4. nj_10ft_dem  zmin=.001 3 m inland land
-#   5. cudem13_nj             ~10 m (1/3") NEARSHORE OCEAN — new in v2_barnegat,
-#                             fills the strip the 1/9" product never tiled
-#   6. gmrt_nj                ~50 m offshore tail
-#
-# Also note: `cudem_nj` now resolves to the tile VRT, not a materialised clip,
-# so "re-clip if the region changes" no longer applies to it.
-#
-# datasets_dep fills NoData in order, so the FIRST entry wins everywhere it
-# has data; later entries only fill where earlier ones are NoData.
-#
-#   0. shrewsbury_ehydro_2015 — 5 m USACE eHydro channel survey, NoData OUTSIDE
-#                       the dredged Navesink+Shrewsbury channel ribbon. Sits ON
-#                       TOP so it carves the REAL channel through the
-#                       Rumson-Sea Bright bridge causeway, which the 2010
-#                       USACE + CUDEM otherwise bake in as a +1.6..+8.6 m solid
-#                       dam across the narrows (blocks tide + surge → flat
-#                       Shrewsbury gauge + Oceanport under-flood). Estuary-only
-#                       footprint, so it never touches the open-coast dune line.
-#                       See the project_bridge_dam memory.
-#   1. usace_nj_2010  — 1 m PRE-Sandy topobathy on the dune/beach/nearshore strip.
-#                       This is the physically correct surface for a Sandy
-#                       hindcast (post-storm products bake in ~$1B of beach
-#                       replenishment that didn't exist on 2012-10-29).
-#   2. cudem_nj       — 3 m topobathy fills inlets + shelf where 2010 NCMP
-#                       has NoData.  Post-Sandy 2014-2018 data, but it only
-#                       fills areas seaward of the dune line, so minimal
-#                       contamination of the surge-relevant surface. Re-clipped
-#                       2026-06-29 to the wider region so it now covers RARITAN
-#                       BAY (~-5 m mid-bay) — bay refraction needs real bathy,
-#                       not the 450 m offshore tail.
-#   3. nj_10ft_dem    — 3 m statewide LiDAR fills inland land (zmin=0.001
-#                       drops hydroflattened water surfaces so they never
-#                       overwrite real channel depths). Reaches -74.5, so it
-#                       covers the Raritan Bay shoreline land.
-#   4. gmrt_nj        — ~50 m GMRT offshore tail (was GEBCO 450 m; swapped
-#                       2026-06-29 when GEBCO's API died — GMRT is a multibeam+
-#                       GEBCO blend, float depths, fills the new offshore SE).
-#
-# Build call:
-#   setup_dep(datasets_dep=[
-#       {"elevtn": "shrewsbury_ehydro_2015"},
-#       {"elevtn": "usace_nj_2010"},
-#       {"elevtn": "cudem_nj"},
-#       {"elevtn": "nj_10ft_dem", "zmin": 0.001},
-#       {"elevtn": "gmrt_nj"},
-#   ])
+# 1. BASE STACK (hydromt merge, the FIRST valid tier wins; 16 tiers on the Model 2.0 beds, both eras identical):
+#      eHydro channel surveys (7 keys) -> riverbeds_v4 -> usace_nj_2010_v3 (1 m PRE-Sandy beach / dune / nearshore
+#      topobathy) -> coned_sw_raritan (one box, Ward Point) -> cudem_nj_v3 + cudem_delaware_v4 (1/9" topobathy, 86.5 %
+#      of the 2012 bed's active area) -> nj_10ft_dem_v4 (zmin 0.001: NJ land; 2014-2019 lidar) -> cudem13_v3 (sets
+#      ~nothing on nj2) -> dep3_v4 (non-NJ land, <= 0 m blanked) -> gmrt_v4 (deep shelf, MSL, no datum offset).
+#    eHydro tiers keep water only (z < -1 m) inside each survey footprint; the 2012 bed takes the survey nearest
+#    Sandy, the 2026 bed the newest. hydromt resamples every tier but the first BILINEARLY (CLAUDE.md §5).
+# 2. OVERLAYS (scripts/rebuild_subgrid.py install_overlay_merge: painted NEAREST on the merged block, in list order):
+#      `<key>` replaces where valid; `<key>:min` paints only where lower (lower-only). The 2026 bed's modern lidar
+#      (modern_land_paint_nj2 / modern_land_lower_nj2:min) comes first, then the surveys re-overlaid, buildings,
+#      lakes, river beds, decks, carves, the channel paints; the dune / seawall notch fill (2012) is last.
+# 3. ROUGHNESS: NLCD reclass + manning_* overlays (--manning-overlay), listed in provenance.txt.
+# The v1 five-layer rationale this header used to carry (why 2010 lidar over CUDEM on the beach, why zmin 0.001 on
+# the NJ DEM, why eHydro on top) is in each tier's own entry below and in git history.
 
 # USACE eHydro 2015 Shrewsbury River condition survey (NJ_14_SNR_20150902_CS),
 # the navigation-channel bathymetry for the Navesink + Shrewsbury system. PRE
@@ -1402,7 +1364,8 @@ littleegg_channel_v4:
     nodata: -9999.0
     unit: m+NAVD88
     source: >-
-      OPTIONAL, POST-SANDY material. Little Egg Inlet's flood channels + the NJIWW behind
+      PRODUCTION: in both final beds (2026-11-30 audit A1 B5: was labelled OPTIONAL). POST-SANDY material (2014 / 2024
+      surveys; in the 2012 bed state it as "2014-2024"). Little Egg Inlet's flood channels + the NJIWW behind
       Holgate (IW_08_104), where CUDEM is a smooth ~-2 m: NOS H12597 2014 multibeam
       (5 m medians), else IDW of eHydro IW_08_104_20240812_XC (MLLW -0.797 m, Atlantic
       City), painted only where > 1 m deeper than CUDEM (4.51 km2, p50 -6.29 m). H12597
@@ -1457,7 +1420,9 @@ manning_developed_v4:
     category: roughness
     unit: s m-1/3
     source: >-
-      TEST (2026-11-03, logs/developed_manning_2026-11-03/): NLCD 2012 classes 22-24 (developed low / medium /
+      PRODUCTION since 1.1 (2012 bed; its NLCD 2025 twin manning_developed_2025_v4 in the 2026 bed). A CALIBRATED
+      value: found from the Newark MOTF miss and accepted on MOTF CSI 0.771 -> 0.779 + the marks (audit A1 B4); was
+      labelled TEST (2026-11-03, logs/developed_manning_2026-11-03/): NLCD 2012 classes 22-24 (developed low / medium /
       high intensity; nlcd_2012_v4's grid, 30 m, its own Albers CRS) IN NEW JERSEY (Census cb_2023 STATEFP 34)
       -> one street-level Manning n 0.04, NaN elsewhere (the file's nodata). 1.0.0 burns the NJDEP buildings
       into the bed (FINDINGS §55) AND keeps NLCD n 0.05 / 0.10 / 0.13 there, which were tuned 2026-05-25 on a
@@ -1815,7 +1780,8 @@ nj_10ft_dem_v4:
     crs: 4326
     unit: m+NAVD88
     source: >-
-      NJ OGIS statewide 10-ft lidar DEM (2021), re-clipped 2026-09-27 from the archived .img/.ige
+      NJ OGIS statewide 10-ft lidar DEM, product Statewide_10ft_DEM_2021 (scripts/download_3dep.py) = 2014-2019 lidar:
+      POST-Sandy (in the 2012 bed it sets 7.9 % of the active area, inland land; audit A1 C1). Re-clipped 2026-09-27 from the archived .img/.ige
       to the mosaic's own extent ∩ the v4 ring bbox (lon -75.602..-73.897, lat 38.923..41.044),
       v3's pixel (3.505e-5°) and ft→m factor. NJ land only; reads 0 over water (use zmin 0.001).
       🔴 The 09-24 clip was georeferenced ~14 km west (window truncation bug, fixed in
@@ -2023,7 +1989,7 @@ manning_channel_v4e:
     nodata: -9999.0
     unit: s m-1/3
     source: >-
-      TEST (2026-11-04, logs/tidal_reach_2026-11-04/, decision 4): Manning n 0.02 on every pixel riverbeds_hierarchy_v4e
+      PRODUCTION in both final beds (was labelled TEST; 2026-11-04, logs/tidal_reach_2026-11-04/, decision 4): Manning n 0.02 on every pixel riverbeds_hierarchy_v4e
       PAINTED (its tier raster > 0: channel below MLLW / the shaped section), 5 m, one tif per hierarchy member.
       2.27 M px (56.8 km2); 367 k px (9.2 km2) were 0.03-0.14 (marsh n kept by manning_water_v4 inside tidal-looking
       polygons), none raised. Painted with rebuild_subgrid.py --manning-overlay manning_water_v4 --manning-overlay
@@ -2261,7 +2227,7 @@ gmrt_gap_fix_v4:
     source: >-
       LOWER-ONLY fix (2026-11-06, work list #5/#25): two spots on the Delaware Bay shore (39.255 -74.998, 39.276
       -74.981) where every tier above GMRT is NoData (nj_10ft_dem_v4 is cut at its zmin 0.001) so GMRT 50 m paints a
-      3-4 m 'ridge' across low ground. Value = the raw NJ 10 ft lidar DEM (pre-Sandy) where v1.1c = GMRT and the lidar
+      3-4 m 'ridge' across low ground. Value = the raw NJ 10 ft lidar DEM (Statewide_10ft_DEM_2021: 2014-2019 lidar, POST-Sandy) where v1.1c = GMRT and the lidar
       is > 0.5 m lower. 2012 BED ONLY (the 2026 bed is already right there). Apply as gmrt_gap_fix_v4:min. Note:
       covers 8 of 13 flagged pixels at #5, none of #25's 2 (re-check #25). 189 px / 0.3 ha painted; median lowering
       -3.96 m. Built by logs/relevance_fixes_2026-11-06/build_overlays.py.
@@ -2649,7 +2615,10 @@ seawall_notch_fix_2012:
       CUDEM - 0.5 m, value = min(CUDEM 1/9", the median 2012-bed crest of the intact transects within 300 m either side
       = the 2010 tier's own pre-Sandy crest). 22 stretches (Edgewater Beach club frontage excluded: a real gap), 1.5 m
       UTM18N tiles, NaN = no paint. Paint as a plain overlay LAST (every value is above the bed = raise-only).
-      logs/seawall_fix_2026-11-22/build_overlay.py + README.md. vrt md5 30f9394034b54ed274c744c379b2e50a
+      logs/seawall_fix_2026-11-22/build_overlay.py + README.md. vrt md5 30f9394034b54ed274c744c379b2e50a. Its 22 tiles
+      (/scratch/tpj8/nj_bight_sfincs_data/v2/seawall/seawall_notch_fix_2012/notch_*.tif, absolute paths in the vrt):
+      per-file md5 in logs/final_beds_2026-11-30/seawall_tiles.md5; md5 of that list's md5 column (in order)
+      58db869e5b7db94f68a9030879acfccc. IN the 2.0.2 2012 final bed (_subgrid_nj2_2012_final3), painted LAST.
 
 # ── HURRICANE IRENE 2011 on Model 2.0.0 (nj_sfincs/storm.py IRENE_2011; added 2026-11-24) ──────────────────────
 # Built by logs/irene_prep_2026-11-24/ (md5 of every product: products.md5); data/irene_2011 -> scratch.
@@ -2752,3 +2721,177 @@ usgs_dec2022_discharge_nj2:
       (usgs_sandy_discharge_v4_refreeze's lon/lat after every relocation) x area_scale; 54 of 61 (01411300, 01410500,
       01483170, 01483165, 01409210, 01409095, 01408151 have no record: dropped, the Sandy rule); 8 IV gaps > 2 h filled
       to the USGS daily volumes (the Irene IV build's method). logs/dec2022_prep_2026-11-24/rivers/
+
+
+# --- FINAL-BED channel overlays (2026-11-29, logs/bed_fixes_2026-11-29/README.md) --------------------------------
+# The 11-23 .. 11-28 PATH overlays of _subgrid_nj2_2026_final_c / _final_cooper registered (same files; md5 below),
+# + the 11-29 fixes of the Fable bed audit (logs/bed_audit_fable_2026-11-29/). All LOWER-ONLY: apply as <key>:min, LAST.
+# The dirs are data/ symlinks into /scratch/tpj8/nj_bight_sfincs_data/ (NOT backed up: pull them with the inputs tier).
+
+hackensack_h03725_v1:
+  data_type: RasterDataset
+  uri: hackensack_bed_2026-11-23/overlay/hackensack_h03725_v1.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      Hackensack central channel sections, lat 40.761-40.799: NOS H03725 (1915, lead line, MLW) as gridded by NOAA
+      BlueTopo BH4XC5FL (2026-10-13), NAVD88, minus 0.2233 m (the repo's 1915 epoch correction). Guards: z < -1 m, the
+      2012 bed < 0 m and > 0.25 m above the paint. Built by logs/hackensack_fable_2026-11-23/bed/build_overlay.py
+      (PROVENANCE.md beside the file). In _subgrid_nj2_2026_final_c / _final_cooper by PATH (same file). Apply as
+      hackensack_h03725_v1:min, LAST. md5 ed7f52be1865ff41831c7c06024e8211
+
+hackensack_route3_enc_v1:
+  data_type: RasterDataset
+  uri: hackensack_bed_2026-11-23/overlay/hackensack_route3_enc_v1.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      Hackensack S1 at Route 3: a flat -6.0 m NAVD88 floor across the NHD polygon, chain s 11.45-12.25 km (lat
+      40.797-40.805), from the ENC thalweg soundings (US5NYCEF / US5NYCFF, Chart 12337, CATZOC D).
+      logs/hackensack_s2_test_2026-11-27/build_route3_overlay.py. In _final_c / _final_cooper by PATH. Apply as
+      hackensack_route3_enc_v1:min, LAST. md5 fe9b6685de18b98753de5d55b910bd02
+
+hackensack_drgare1971_v1:
+  data_type: RasterDataset
+  uri: hackensack_bed_2026-11-23/overlay/hackensack_drgare1971_v1.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      Hackensack S2 above Little Ferry, lat 40.8487-40.8810: the ENC 1971 dredged area (US5NYCFF / US5NYCGF DRGARE,
+      DRVAL1 3.3 m below MLLW, SORDAT 1971-02) as a flat floor (-4.38 m NAVD88). In _final_c / _final_cooper by PATH.
+      SUPERSEDED by hackensack_drgare1971_v2 (the -1.97 m lip at its south edge, logs/bed_audit_fable_2026-11-29/
+      s19). Apply as hackensack_drgare1971_v1:min, LAST. md5 a5303e3a297c45a7614ac5b2b84a8e24
+
+hackensack_drgare1971_v2:
+  data_type: RasterDataset
+  uri: hackensack_bed_2026-11-23/overlay/hackensack_drgare1971_v2.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      hackensack_drgare1971_v1 + its extension up to 140 m south (lat 40.8476-40.8487) into the ENC DEPARE 2-5 m
+      inside the NHD polygon, at v1's own rule (3.3 m below MLLW = -4.38 m) and guards + the final 2026 bed < 0:
+      removes the -1.97 m link lip below the S2 paint. logs/bed_fixes_2026-11-29/build_overlays_v2.py. Apply as
+      hackensack_drgare1971_v2:min, LAST. md5 1f201c9384fe54367da606389c4617ac
+
+raritan_upper_channel_v1:
+  data_type: RasterDataset
+  uri: hackensack_bed_2026-11-23/overlay/raritan_upper_channel_v1.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      Upper Raritan, lon -74.3295 -> New Brunswick: ENC US5NYCAB DRGARE floors (Crab Island Reach 3.8 m 1988-09,
+      Northwest Reach 3.9 m 1962-07, Raritan River 3.0 m 1956-07, below MLLW = -4.76 / -4.85 / -3.97 m NAVD88) + a 40
+      m slot to New Brunswick at the H05647 (1934) low decile. logs/raritan_tide_2026-11-27/s5_build_overlay.py. In
+      _final_c / _final_cooper by PATH. SUPERSEDED by raritan_upper_channel_v2: three disconnected pieces
+      (logs/bed_audit_fable_2026-11-29/ s20). Apply as raritan_upper_channel_v1:min, LAST. md5
+      bc6dee368225f33bfbf7c4652fdd13ad
+
+raritan_upper_channel_v2:
+  data_type: RasterDataset
+  uri: hackensack_bed_2026-11-23/overlay/raritan_upper_channel_v2.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      raritan_upper_channel_v1 (equal wherever v1 paints) + two bridges: the Sayreville bend (the chart has no dredged
+      area there; ENC DEPARE 2-5 m joins the two reaches) as a 60 m corridor inside that DEPARE and the NHD polygon at
+      -4.76 m (the Crab Island floor), and the 40 m slot extended 100 m into the 'Raritan River' DRGARE at -3.97 m.
+      One continuous paint. logs/bed_fixes_2026-11-29/build_overlays_v2.py. Apply as raritan_upper_channel_v2:min,
+      LAST. md5 4fc872bf7128750a8904eddba07f4fb6
+
+cooper_drgare1980_v1:
+  data_type: RasterDataset
+  uri: reach_screen_2026-11-27/overlay/cooper_drgare1980_v1.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      Cooper River (Camden): ENC US5PHLCE DRGARE 'Cooper River', DRVAL1 1.8 m below MLLW (1980-06), floor = VDatum
+      MLLW - 1.8 = -2.75 m NAVD88, 0.049 km2, active-face pixels only. logs/reach_screen_2026-11-27/. In _final_cooper
+      by PATH. Apply as cooper_drgare1980_v1:min, LAST. md5 595f85cd47b66a0cddb8dc0a8a908841
+
+bigtimber_clements_slot_v1:
+  data_type: RasterDataset
+  uri: bed_fixes_2026-11-29/overlay/bigtimber_clements_slot_v1.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      Big Timber Creek at Clements Bridge Rd (39.8334, -75.0704): a 16 m x 123 m slot joining the two
+      riverbed_hier_bigtimber_v4 reaches across the crossing (the 2020s lidar deck, 2.4-9.7 m, and a flat ~0 m water
+      surface under it), floor linear -3.78 -> -3.80 m between the reach ends' p10.
+      logs/bed_fixes_2026-11-29/build_overlays_v2.py; audit logs/bed_audit_fable_2026-11-29/ s18. Apply as
+      bigtimber_clements_slot_v1:min, LAST. md5 50b4e0342b97eac5c092fb0f5ee5cb91
+
+
+# --- MODEL 2.0.2 FINAL BEDS (2026-11-30, logs/final_beds_2026-11-30/README.md) -----------------------------------
+# One method for both beds (user decision D1, 11-30): the 2012 bed gets the 2026 recipe's water rule (restricted to
+# NHD-mapped water: see the README for why not the literal "below MHHW" half) and the 11-22 dune / seawall notch
+# overlay (seawall_notch_fix_2012, above). data/bed_fixes_2026-11-30 is a data/ symlink into
+# /scratch/tpj8/nj_bight_sfincs_data/ (NOT backed up: pull it with the inputs tier).
+water_lower_2012_nj2:
+  data_type: RasterDataset
+  uri: bed_fixes_2026-11-30/overlay/water_lower_2012_nhd_v1.tif
+  driver:
+    name: rasterio
+    options: {}
+  metadata:
+    category: topography
+    crs: 32618
+    nodata: -9999.0
+    unit: m+NAVD88
+    source: >-
+      2012 BED, WATER RULE (2.0.2). The 2015-2024 lidar value of modern_land_lower_nj2 (modern_land_2026, 3 m) on its
+      rule-2 pixels (modern_land_rule_nj2 == 2: mapped water, not a lake, lidar < MHHW + 0.5 m; the bridge-corridor
+      class 3 is a DECK rule and stays out) that also lie (a) inside NHD-mapped water (water_mask_v4 == 1: NHD
+      river / stream / canal area polygons, 25 m) and (b) outside every base SURVEY tier of the 2012 stack (the seven
+      eHydro tiers, riverbeds_v4, usace_nj_2010_v3, coned_sw_raritan: the 2012 bed's date-matched measured beds).
+      149.7 km2 of valid pixels; lowers the final2 2012 bed by > 0.10 m on 87.8 km2 (incl. inactive ground), 98 %
+      topographic lidar. Apply as water_lower_2012_nj2:min as the FIRST overlay (the slot modern_land_lower_nj2:min
+      holds in the 2026 recipe), so every survey / fix overlay after it still wins on its pixels.
+      logs/final_beds_2026-11-30/w1_water_rule_stats.py --write (variant V4). md5 eb35aa20a0fc15e2117de54300f40ab7

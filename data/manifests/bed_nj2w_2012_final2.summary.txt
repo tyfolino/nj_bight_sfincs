@@ -1,0 +1,16 @@
+manifest bed_nj2w_2012_final2  written 2026-11-30T12:18:27
+recipe /cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/_subgrid_nj2_2012_final2/provenance.txt
+recipe domain nj2w_bed2012  built 2026-11-29T18:31:16
+recipe fingerprint faces=5181372 boundary_edges=4367 sha(z,mask)=0f87265091209585
+host hal0435.amarel.rutgers.edu  builder data/manifests/build_manifest.py
+rows 947  ok 947  not-ok 0
+unique files (by realpath) 946  bytes 65,355,130,490 (65.36 GB)
+  of which on /scratch 53,578,358,979 (53.58 GB)
+by role (rows, bytes incl. duplicates across roles):
+  built                15      36.88 GB
+  catalog               1       0.00 GB
+  cn_ksat               1       0.01 GB
+  elevation           883      27.92 GB
+  extra_key             1       0.50 GB
+  recipe                1       0.00 GB
+  roughness            45       0.04 GB

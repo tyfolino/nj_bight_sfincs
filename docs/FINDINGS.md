@@ -19,7 +19,8 @@ CLAUDE.md §5.
 
 ### Method
 
-1. **The HWM estimator decides the SIGN of the bias, and therefore every ranking.** A mark
+1. **On a coarse map with few marks the HWM estimator decides the SIGN of the bias, and
+   therefore every ranking; on Model 2.0's native map it no longer does.** A mark
    is scored against the cells within a radius, because the mark's *coordinate* is
    uncertain — 94 of 95 Sandy marks (and all 64 at quality ≤ 2) were located by "Map
    (digital or paper)", the lowest-accuracy horizontal method USGS STN records. `quality`
@@ -30,7 +31,14 @@ CLAUDE.md §5.
    Measured on 19 marks: `max` swings +1.10 m from 0→150 m radius, `median` swings 0.07 m.
    Under `max` a reference arm reads +0.32 m (too wet) and every water-removing arm wins;
    under `median` it reads −0.21 m and the same arms lose. **The ranking inverts exactly.**
-   `median` is the default; every row carries `hwm_estimator` and `hwm_radius_m`.
+   (v1, 19 marks, 6.25 m floodmap, July 2026.) On Model 2.0.0 (n 163, native 3.125 m map) the
+   estimators agree: median / nearest wet pixel / max give RMSE 0.322 / 0.322 / 0.331 m, bias
+   −0.032 / −0.030 / +0.004 m; median at 100 / 150 m 0.321 / 0.318; the window's 5–95 % spread
+   is 1.3 cm at the median mark (`logs/paper_audit_fable_2026-11-30/a4_validation/a1_out.txt`).
+   The bias sign is within noise of zero under every estimator. `median` stays the default (a
+   maximum has no converged value); every row carries `hwm_estimator` and `hwm_radius_m`. The
+   "50 m radius" is a SQUARE of ±16 pixels (≈ 100 m × 100 m), and a pixel counts only if its
+   ground ≤ observed + 0.5 m (`GROUND_CAP`, `validate/metrics.py`; it touches 2 of 163 marks).
 
 2. **The wet-only HWM metric structurally rewards failing to flood.** The worse the model
    under-floods, the more marks fall out of the average, and the better the remaining
@@ -44,7 +52,11 @@ CLAUDE.md §5.
    perfect. And MOTF is a HWM/sensor-interpolated *bathtub*: a flat 3.4 m fill reproduces it
    at IoU 0.906, so it shares provenance with our own marks and is an extent CONSISTENCY
    check, not an independent observation. Read CSI, beside the residuals — and only
-   over ground the solver actually ran (finding 37).
+   over ground the solver actually ran (finding 37). `motf_metrics` counts every pixel with
+   ground > 0 m NAVD88 as land, so the marsh platform below MHHW is in the score: on 1.1.0,
+   455 of 1,201 km² of hits (38 %) lie below MHHW, and on normally-dry land (ground ≥ MHHW)
+   CSI is 0.718 (rain off 0.743) against 0.802 (0.821) on all land
+   (`logs/paper_audit_fable_2026-11-30/a4_validation/a5_out.txt`).
 
 4. ⚠️ **A waves-off CSI / POD / FAR is not on the same footing as a waves-on one — but it
    is a real number and the runner keeps it.** Waves-off is a legitimate configuration, not
@@ -58,26 +70,17 @@ CLAUDE.md §5.
    | open coast | +0.088 | +0.084 | +0.198 | +0.830 | +3.743 |
    | estuary | +0.061 | +0.065 | +0.171 | +1.247 | +1.877 |
 
-   🔴 **This finding used to assert "~+0.34 m of setup on the open coast". THAT NUMBER IS
-   NOT REPRODUCIBLE on the verified-WHOLE runs, by any of three routes.** At the open-beach
-   HWM marks — the population the claim is about — SnapWave delivers **+0.024 m** (scorer's
-   own sampler and estimator, marks wet in both arms, n=7) or **+0.017 m** (50 m depth
-   median, q≤3, n=12, the same n=12 the STATUS open-beach table uses). Over the whole
-   open-coast MOTF footprint it is +0.084 m, and only 5.12% of those cells reach 0.34 m.
-   The figure was quoted in six places and measured in none of them. Corrected 2026-08-20.
+   **SnapWave's setup at the open-beach marks is a few centimetres, not ~0.34 m** (the
+   figure once quoted here was never measured). At the open-beach HWM marks SnapWave delivers
+   **+0.024 m** (scorer's own sampler and estimator, marks wet in both arms, n=7) or **+0.017 m**
+   (50 m depth median, q≤3, n=12). Over the whole open-coast MOTF footprint it is +0.084 m,
+   and only 5.12% of those cells reach 0.34 m. So of the three routes once said to agree at
+   ~0.35 m on the open beach (marks need 0.37; SnapWave; Stockdon at β_f=0.02 gives 0.33),
+   SnapWave is not one, and β_f there is calibrated to the target, not validated against it.
 
-   🔴 **Consequence — the three-way agreement in STATUS is broken.** That passage reads
-   "on the open beach three independent routes agree at ~0.35 m: marks need 0.37, SnapWave
-   delivers ~0.34 (§4), Stockdon at β_f=0.02 gives 0.33." The first and third stand; the
-   second was this finding's unmeasured assertion and is really ~+0.02 m. Two routes agree,
-   SnapWave is not one of them, and β_f was already flagged there as calibrated to the
-   target rather than validated against it.
-
-   🔴 **RETRACTED WITHIN THE HOUR — the `raritan_bay` sign flip is a `zsmax` ARTEFACT, not
-   dissipation.** It was reported here as measured dissipation on four lines of evidence.
-   All four were computed from `zsmax`, and all four inherited the same bias. `zsmax` is a
-   running max at the SOLVER timestep; the hourly `zs` field is not. Their gap differs by
-   ARM, and it is not small:
+   **In Raritan Bay the waves-off − waves-on difference read from `zsmax` is an artefact, not
+   dissipation.** `zsmax` is a running max at the SOLVER timestep; the hourly `zs` field is
+   not, and their gap differs by ARM:
 
    | region | premier excess | nowaves excess | **arm gap** | Δ via zsmax | Δ via hourly zs |
    |---|---|---|---|---|---|
@@ -86,35 +89,26 @@ CLAUDE.md §5.
    | Lower Bay / SI | 0.103 | 0.114 | −0.011 | +0.108 | +0.091 |
    | **Raritan Bay** | 0.255 | **0.431** | **−0.176** | **−0.129** | **+0.059** |
 
-   The −0.176 m arm gap in Raritan Bay *is* the −0.129 m "damping". Measured on hourly `zs`
-   over the same faces the sign REVERSES to +0.059, the crest-time water volume in the basin
-   is **+0.8% HIGHER** in premier, and the 10-min station series at `sss_great_kills` and
-   `sss_arthur_kill_mouth` differ by only −0.011 and −0.050 m — with premier showing MORE
-   sub-hourly variance, not less. There is no surge-damping signal.
-
-   ⭐ **What is real, and is a bigger problem than the thing it replaced:** in Raritan Bay
-   the waves-off run carries **0.431 m** of sub-hourly excursion above its own hourly field,
-   against premier's 0.255 m. Every spatial score in this project — HWM residuals, the
-   floodmap, MOTF CSI — is computed from `zsmax`, so in that basin they all inherit a
-   ~0.18 m arm-dependent difference. ✅ **Settled by §40:** the excursion is a real,
-   coherent basin seiche, so a single arm's bay `zsmax` stands; what is fragile is its
-   PHASE between arms, which is why bay arms are compared paired.
-
-   ✅ **The open coast is CLEAN and the §4 correction above still stands**: excess 0.010 /
-   0.004, arm gap +0.007, and zsmax (+0.090) agrees with hourly (+0.089) to 1 mm. The
-   retraction of "~+0.34 m" is unaffected.
+   The −0.176 m arm gap in Raritan Bay *is* the apparent −0.129 m "damping". On hourly `zs`
+   over the same faces the sign is +0.059, the crest-time water volume in the basin is
+   **+0.8% HIGHER** in premier, and the 10-min series at `sss_great_kills` and
+   `sss_arthur_kill_mouth` differ by only −0.011 and −0.050 m, with premier showing MORE
+   sub-hourly variance. There is no surge-damping signal. The waves-off run carries **0.431 m**
+   of sub-hourly excursion above its own hourly field (premier 0.255 m), so every spatial
+   score from `zsmax` in that basin inherits a ~0.18 m arm-dependent difference. It is a real,
+   coherent basin seiche (§40): a single arm's bay `zsmax` stands; its PHASE between arms is
+   fragile, which is why bay arms are compared paired. On the open coast `zsmax` (+0.090)
+   agrees with hourly (+0.089) to 1 mm.
 
    What survives, and is the whole of the caution: wetting is threshold-nonlinear, so the
-   effect is not only in level — **2.24 km² of open coast is premier-wet and nowaves-dry**.
-   In extent terms SnapWave is worth **ΔCSI 0.018**, against **ΔCSI 0.011** between the two
-   waves-on arms, so a table that ranks them together carries a confound larger than the
-   signal under test. No scored mark changes wet/dry state between the arms. Conditions
-   for the 0.018: v1_5_raritan, `naccs-premier` − `naccs-nowaves`, MOTF CSI over the
-   simulated mask, 2026-08-20, container engine v2.3.3 with `snapwave_wind = 1` — i.e.
-   waves imposed in the WIND direction (§43). It is the size of the waves-on/off confound
-   on that engine, not a measurement of correctly directed setup. **Re-measured on the fixed
-   engine (v3, repaired mask, `metrics.csv`, unpaired): premier CSI 0.706 / POD 0.880 /
-   FAR 0.219 vs `naccs-nowaves` 0.697 / 0.853 / 0.207 — ΔCSI 0.009.**
+   effect is not only in level — **2.24 km² of open coast is premier-wet and nowaves-dry**
+   (v1.5; no scored mark changed wet/dry state). In extent terms SnapWave is worth **ΔCSI 0.009** on the fixed engine (v3, repaired
+   mask, `metrics.csv`, unpaired: premier CSI 0.706 / POD 0.880 / FAR 0.219 vs `naccs-nowaves`
+   0.697 / 0.853 / 0.207) and **0.015** on Model 2.0.0 (`nj2w_bed2012`, native 3.125 m, all NJ
+   land > 0 m: 0.795 vs 0.780), the same size as differences between waves-on arms, so a table
+   that ranks waves-off and waves-on arms together carries a confound as large as the signal
+   under test. The ΔCSI 0.018 once quoted is v1.5 on the container engine with waves imposed
+   in the WIND direction (§43): the confound on that engine, not correctly directed setup.
 
 5. **Compare arms PAIRED.** Bootstrap the per-mark differences, not the two pooled
    statistics. Two arms can differ by more than either differs from the truth while the
@@ -206,11 +200,12 @@ CLAUDE.md §5.
 
 ### Physics and forcing
 
-20. **The wavefront sweep (2026-11-01, `logs/snapwave_fullrun_2026-11-01/`, job 63385524): the full 72 h premier on
+20. **The wavefront sweep (2026-11-01, `logs/snapwave_fullrun_2026-11-01/`, job 63385524): the full 72 h 1.0.0 premier (v4 mesh) on
     `…swomp-2-gf11@dd78d82a`, 64 threads, BIT-IDENTICAL to production (map + his, STRICT, 2,020 iteration lines) in 9,052 s vs
     46,766 s at 16 threads; SnapWave 2,595 s vs 29,728 s. Thread count differs, so that 5.2× is not code alone. At 16 threads, also
     BIT-IDENTICAL: 19,575 s, SnapWave 5,172 s, a 2.4× whole-run gain at the same thread count (pinned to one socket, production spread
-    over 64 cores, which can only flatter production). Production engine for new runs since 2026-11-02 (user). Below: the serial build.**
+    over 64 cores, which can only flatter production). Production engine for new runs since 2026-11-02 (user). Not yet repeated on
+    the nj2 mesh, nor across CPU types with this build (the 2.0.1 premier ran on icelake, its twins on emeraldrapids). Below: the serial build.**
     **SnapWave is nearly all of the runtime, and our configuration, not the method, makes
     it so.** v3 premier: 96.9 % of simulation time, 23.4 h of a 25.5 h solve, against 46 min
     for the same mesh waves-off; its 84 min "Time in input" is also SnapWave (the
@@ -899,8 +894,15 @@ CLAUDE.md §5.
     `engine_gate.py`'s instantaneous-max bars stay as written and fail at threshold cells by
     design; the envelope, boundary direction and iteration counts are the evidence.
     **Reading the SnapWave log:** `error` is the single worst cell's change relative to the
-    field max; `%ok` is CUMULATIVE within a call (a converged cell is skipped thereafter), so
-    a capped call means a handful of cells never settle while the field is done. The logged
+    field max; `%ok` is CUMULATIVE within a call (a converged cell is skipped thereafter). A
+    capped call at %ok 96–99 means a few thousand of the ~3.4 M nodes never settle; at the
+    storm peak it is far more. **Model 2.0.1, 2012-bed premier (job 64341533): 21 of 73 calls
+    capped, including hours 42–49 consecutively (10-29 18:00 → 10-30 01:00 UTC, the NY-bight
+    peak ~h 49), at %ok 99.1 / 99.9 / 95.7 / 93.2 / 99.0 / 97.7 / 89.0 / 95.2 with final error
+    0.07–1.0 — at h 48 ~370,000 of 3,386,040 nodes unconverged.** The rain-off twin caps 22 / 73
+    (lowest 88.3 %), the 2026-bed premier 22 / 73 (89.8 %), Irene 58 / 100 (84.0 %), Dec 2022
+    70 / 103 (84.8 %) (`logs/paper_tables_2026-11-30/out/t2_snapwave_caps.txt`; audit A3 F1). The
+    field from a capped call forces the flow for the next hour. The logged
     cap is `snapwave_niter / 4` (niter 200 = 50 logged iterations); raising niter 100 → 200
     bought no convergence. The limit cycle: capped calls are periodic (period 2–3, identical
     to the last digit for 30+ iterations), on cells along the channel axis in the Sandy Hook
@@ -1331,9 +1333,15 @@ CLAUDE.md §5.
     inflows on v3's southern rivers were 2.0–18.4 m³/s (Manasquan 18.4, W Br Wading 17.7,
     Toms 13.9 … E Br Bass 2.0); v4's 61 sources sum to 2,205 m³/s on 10-30 (Delaware at
     Trenton ~810, Schuylkill ~728), against ~40,000 m³/s through v3's edge drain and the
-    4–5.5 × 10³ m³/s it takes to damp the Delaware tide (PNNL FVCOM). Discharge is daily-mean
-    only (USGS archived nothing finer for these gauges in 2012). No discharge-off arm has ever
-    been run. (d) **Gauged flow is a LOWER bound** wherever a tributary joins below the gauge
+    4–5.5 × 10³ m³/s it takes to damp the Delaware tide (PNNL FVCOM). Sandy discharge is
+    daily-mean, stamped at 00:00 and interpolated linearly (4 steps in `netsrcdisfile`), so it
+    leads the real flow by ~12 h: at Sandy's peak the model carries the full 10-30 Schuylkill
+    mean (725 m³/s) where the real flow was between 191 and 725. **USGS DOES hold 15-min (IV)
+    discharge for Oct 2012 at 54 of the 61 gauges** (legacy NWIS `/nwis/iv`, 00060; 38 complete,
+    16 gap-filled to the daily volumes; 7 small creeks have none), so the daily file leads the
+    flood by ~16 h and carries 387 vs 320 Mm³ over 10-28 → 10-31 (crest 2,205 at 00:00 vs 2,420
+    m³/s at 05:30) — `logs/paper_runs_2026-11-30/rivers/`; 2.1.0 uses the IV file (`…+river-iv`).
+    A rivers-off arm is in the 2.1.0 paper set (`p4-nowaves+river-off+…`). (d) **Gauged flow is a LOWER bound** wherever a tributary joins below the gauge
     (Toms/Wrangle Brook; Batsto R 01409500 has no Sandy record; Middle River on the Great Egg;
     the South River, 94.6 mi², ungauged for Sandy — scaling puts it near 13 m³/s against the
     Raritan's 110, deliberately not synthesised). v4 scales by drainage area outside the ring
@@ -1819,11 +1827,11 @@ takes every point, including ones deep inside the bay and up the Arthur Kill, an
 then weights interior water onto an open-ocean boundary. **Never retune the buffer for one
 arm**; declare `n_waterlevel_support` on the arm.
 
-⚠️ **SFINCS itself distance-weights the support points onto the boundary cells at runtime,
-and that weighting scheme has NOT been verified here** — the solver is a compiled container.
-The 2 km screen is what makes it not matter: with a support point within 2 km of nearly
-every cell, the answer is insensitive to the weighting. If the screen is ever loosened, that
-assumption goes with it.
+**SFINCS weights the support points onto each boundary cell at runtime from the TWO NEAREST
+points, by inverse distance** (`sfincs_boundaries.f90` l. 545–579 of the production source,
+read 2026-11-30; audit A2 F4). The 2 km screen keeps both within ~2 km of nearly every cell;
+a point outside the screen in the file cannot reach a cell unless it is one of its two
+nearest (e.g. SP11893 at Hell Gate, on the Sound side of the tidal step, reaches none).
 
 **VDatum per point.** NACCS is MSL epoch 1992; convert LMSL → NAVD88 per save point from
 NOAA's 2019 NAVD88 separation grids sampled OFFLINE (`data/NACCS/vdatum_grids/*_tss.gtx`,
@@ -1853,11 +1861,17 @@ Cell coordinates are `mesh2d_face_x` / `mesh2d_face_y` and the mask variable is 
 the released timeseries (measured +0.167 m quiet-window mean at a 22 m-depth save point).
 Do **not** re-add it.
 
-**The 1992 epoch term is REJECTED as an arm.** October 2012 water was not at the 1992 mean —
-NOAA monthly MSL 1991–2012 gives 130 mm at Sandy Hook and 100 mm at the Battery, mean
-0.115 m — but adding it scored worse at P = 1.000 against its pair, and it is an upward
-correction on a boundary that waves already push up. The builder still supports
-`--epoch-offset` so the question stays reproducible; do not put it in a candidate sweep.
+**The 1992 epoch term is not in the boundary; the rule is "NACCS as published, datum
+conversion only, no bias correction" (user 2026-11-30, D2).** October 2012 water was not at
+the 1992 mean — NOAA monthly MSL 1991–2012 gives 130 mm at Sandy Hook and 100 mm at the
+Battery, mean 0.115 m — and the forced level is 0.13–0.30 m below 11 of 13 NOAA gauges in the
+quiet day before the storm (mean −0.19 m; `logs/paper_audit_fable_2026-11-30/a2_forcing/prestorm_bias.out`).
+The only test of the term (`--epoch-offset 0.115`) scored worse at P = 1.000 against its pair,
+but on a predecessor domain (38 marks, August 2026; `~/nj_coast_sfincs/nj_sfincs/config.py`), before the wave-direction fix (§43), the
+meteo corner fix, the seeded engine and the wavemaker; it has not been repeated on a current
+model. It runs as a sensitivity pair (waves off + on) in the paper set, read on the gauges
+first; do not describe the rule as score-based. The calm (tide / SLR) runs add the rise since
+the 1983–2001 datum explicitly (§10 of MODEL.md), so the two uses differ by design.
 
 **Depth screen: seaward only** — finding 23.
 
@@ -2477,9 +2491,11 @@ uninterrupted; native 3.125 m floodmaps; median, 50 m; paired B 200 000). Design
   only 2.0 scores. Net new misses 9.7 km² rain on (13.5 rain off): Hackensack Meadowlands 5.6, Newark Bay / lower
   Passaic / Elizabeth 3.0, Cumberland bayshore 0.8, NJ Hudson shore 0.4. At the new-miss pixels the bed is unchanged
   (median Δ 0.000 m) and 1.1.0 stood 0.30 m deep; the Meadowlands peak is −0.15…−0.17 m. Within 1 km of a structure
-  only 2.0 has: 1.6 km² rain on (16 %), 3.4 rain off (25 %). The harbour share is most likely the computed Upper Bay /
-  KvK replacing 1.1.0's forced Narrows / KvK (bed, structures and wavemaker ruled out there) — **untested**: no run
-  separates it. The gauges agree on the sign (Newark Bay peak error −0.104 → −0.130 m; Battery −0.067), the marks do
+  only 2.0 has: 1.6 km² rain on (16 %), 3.4 rain off (25 %). The harbour share is split by reach (Experiment 1,
+  `logs/csi_dip_design_2026-11-22/README.md` "Experiment 1 read": 2.0's mesh with 1.1.0's forced Narrows / KvK, waves
+  off, job 64155573): in the harbour's own water it is the computed boundary (Bergen Point / Newark Bay / Arthur Kill
+  peaks −5…−7 cm from it, 0–2 cm from the mesh); up the Hackensack and on the Meadowlands marsh the finer mesh is
+  ~60–65 % of the drop (Little Ferry −0.131 mesh, −0.074 boundary); the harbour CSI dip is ~⅔ mesh, ⅓ boundary. The gauges agree on the sign (Newark Bay peak error −0.104 → −0.130 m; Battery −0.067), the marks do
   not (Newark Bay basin bias +0.114 → −0.002, n 7 → 8).
 - **NY ring near-misses at +3 m hold** (`logs/nj2_freeze_2026-11-14/j3_walls/ny_spill*.txt`; pixel-bed minimax crest
   to each edge cell vs J3's +3 m water): Bensonhurst (the N cut) +4.0 m, Manhattanville +2.8, Flatbush +1.7, Maspeth

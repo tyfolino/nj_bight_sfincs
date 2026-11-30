@@ -22,13 +22,13 @@ from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
+import rioxarray  # noqa: F401  (registers .rio)
 import xarray as xr
 from matplotlib.colors import ListedColormap
 from matplotlib.patches import Patch
 
-import rioxarray  # noqa: F401  (registers .rio)
-
 from . import domain as _domain
+from . import style as _style
 from .config import DATA, exp_root
 
 #: Natural Earth 1:10m states (cartopy's local cache) — a ~1 km-generalised outline for
@@ -322,7 +322,7 @@ def plot_hwm_residual_panels(runs, root=None, data_dir=DATA, ncol=2):
         )
         hx, hy = hwm.geometry.x.values, hwm.geometry.y.values
         sc = ax.scatter(
-            hx[wet], hy[wet], c=resid[wet], cmap="RdBu_r", vmin=-1.5, vmax=1.5,
+            hx[wet], hy[wet], c=resid[wet], cmap=_style.CMAP_RESIDUAL, vmin=-1.5, vmax=1.5,
             s=55, edgecolor="k", lw=0.5, zorder=5,
         )
         ax.scatter(
@@ -498,8 +498,10 @@ def plot_motf_panels(runs, root=None, data_dir=DATA, ncol=2, window=None, split_
         nrow, ncol, figsize=(max(3.6, 7.4 * aspect) * ncol, 7.4 * nrow), squeeze=False
     )
     cmap = ListedColormap(
-        [(1, 1, 1, 0), (0.2, 0.6, 0.3, 1), (0.2, 0.4, 0.85, 1), (0.85, 0.2, 0.2, 1),
-         (0.87, 0.66, 0.34, 1)]  # 4 = FA never sea-connected (split_fa only)
+        # 0 none; 1 hit; 2 miss; 3 false alarm; 4 FA never sea-connected (split_fa only).
+        # Okabe-Ito roles of nj_sfincs.style (hit blue, miss orange, FA purple).
+        [(1, 1, 1, 0), _style.C["hit"], _style.C["miss"], _style.C["false"],
+         "#8A4F7D"]
     )
 
     for ax, (label, name) in zip(axes.ravel(), runs.items()):
@@ -673,7 +675,7 @@ def plot_waterlevel_boundary_panels(runs, root=None, region=None, ncol=2, pad=30
         ax.add_feature(cfeature.STATES.with_scale("10m"), linewidth=0.5, edgecolor="0.55")
         for geom in reg.geometry:
             for pg in geom.geoms if geom.geom_type == "MultiPolygon" else [geom]:
-                ax.plot(*pg.exterior.xy, color="red", lw=1.4, transform=proj, zorder=3)
+                ax.plot(*pg.exterior.xy, color=_style.C["boundary"], lw=1.4, transform=proj, zorder=3)
 
         n_forced = 0
         if cells is not None:
@@ -685,7 +687,7 @@ def plot_waterlevel_boundary_panels(runs, root=None, region=None, ncol=2, pad=30
         inside = (x >= ext[0]) & (x <= ext[1]) & (y >= ext[2]) & (y <= ext[3])
         if inside.any():
             sc = ax.scatter(
-                x[inside], y[inside], c=pk[inside], cmap="viridis", vmin=vmin, vmax=vmax,
+                x[inside], y[inside], c=pk[inside], cmap=_style.CMAP_DEPTH, vmin=vmin, vmax=vmax,
                 s=34, edgecolor="k", lw=0.3, transform=proj, zorder=5,
             )
         ax.set_extent(ext, crs=proj)
