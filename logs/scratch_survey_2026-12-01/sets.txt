@@ -1,0 +1,65 @@
+## T0 snapwave.upw in 9 finished 2.1.0 waves-on runs
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright/snapwave.upw
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/p4-premier+river-iv+struct-cohansey-checkvalve+tide-epoch0115+weir-dikes-levees+weir-seabright/snapwave.upw
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/null-rhoa1.2502+p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright/snapwave.upw
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/null-repeat+p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright/snapwave.upw
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/p4-premier+river-iv+struct-cohansey-checkvalve+wave-nowavemaker+weir-dikes-levees+weir-seabright/snapwave.upw
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/null-rhoa1.2498+p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright/snapwave.upw
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/p4-premier+rain-off+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright/snapwave.upw
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/null-rhoa1.2499+p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright/snapwave.upw
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012_final/null-rhoa1.2501+p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright/snapwave.upw
+## T1 superseded, on OneDrive: 2.0.0 waves-off 2012, spring6d tide 2026, final2 2012 table
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/tide-0ft-msl2026-spring6d+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/_subgrid_nj2_2012_final2
+## T2 superseded bed tests (cooper / c / f2), NOT on OneDrive
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026cooper+p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026cooper+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026cooper+river-baseflow+tide-0ft-msl2026-noaacuts+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026c+tide-0ft-msl2026-spring6d+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026f2+tide-0ft-msl2026-spring6d+weir-normalweather200
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/_subgrid_nj2_2026_final_c
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/_subgrid_nj2_2026_final_cooper
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/bed-final2012f2+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright
+## T3 old-weir SLR / still set on the 2.0 2026 bed, NOT on OneDrive
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/tide-0ft+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/tide-0ft-msl2026+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/tide-2ft+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/tide-4ft+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/tide-stap2050+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/tide-stap2100ssp245+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/still-2ft+weir-normalweather
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/still-4ft+weir-normalweather
+## T4 the 2.0.1 Sandy runs (4 on OneDrive; 2026 waves-off not)
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-premier+rain-off+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright
+## T5 Irene x2 (2.0 2012 bed) + Dec 2022 x2 (2.0 2026 bed)
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-premier+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-nowaves+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright+wind-era5
+## T6 model 1.1.0 runs (v11 x4)
+/scratch/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/p4-premier+weir-elizabeth-rahway
+/scratch/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/p4-premier+rain-off+weir-elizabeth-rahway
+/scratch/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/p4-nowaves+weir-elizabeth-rahway
+/scratch/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/p4-nowaves
+## T7 2.0 staging: nj2 / nj2w / nj2_bed2012 / oldcut dirs + nj2w_bed20xx templates + base tables
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2_bed2012/_template_sealed
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2_bed2012/_subgrid_nj2_2012
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_oldcut
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_oldcut_bed2012
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/_template_sealed
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/_subgrid_nj2_2012
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/_template_sealed
+/scratch/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/_subgrid_nj2_2026
+## T8 model 1.x staging (v4_refreeze_swz + v11 templates, tables, floodmaps) + v1_monmouth
+/scratch/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz
+/scratch/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11
+/scratch/tpj8/nj_bight_sfincs/experiments/v1_monmouth
+## T9 modern_2026/raw (public downloads, the 2026 bed's source tiles)
+/scratch/tpj8/nj_bight_sfincs_data/modern_2026/raw

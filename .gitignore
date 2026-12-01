@@ -77,3 +77,17 @@ reports/**/job/*.out
 reports/poster_2026-11-13/exposure/*.npz
 reports/poster_2026-11-13/weircount/*.npz
 reports/poster_2026-11-13/drafts/
+
+# 2026-12-01 (user: too many changes listed). Generated outputs, kept out of git:
+# repo-root engine weir-count snapshots written by the paper scripts (cwd = repo root)
+/engine_snap_*.json
+/sfincs.weir.crests.npz
+# AGU poster: rendered figures, poster files and rasters (sources + scores + poster_text.md stay tracked)
+reports/agu_2026-12/*.png
+reports/agu_2026-12/*.pdf
+reports/agu_2026-12/*.pptx
+reports/agu_2026-12/maps/*.tif
+reports/agu_2026-12/maps/*.npz
+reports/agu_2026-12/scores/*.tif
+# third-party PDFs kept for reference
+docs/upstream/*.pdf

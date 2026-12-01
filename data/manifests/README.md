@@ -12,6 +12,11 @@ most inputs sit on purgeable scratch. Each manifest pins files by path, realpath
 | `runs_v2_0_1_sandy.tsv` | the 2.0.1 Sandy runs as run (2012 premier, rain-off twin, waves-off; 2026 premier: inputs AND outputs) + the forcing / validation source files they name | 229 | 193.79 GB | 193.44 GB |
 | `engine_production.tsv` (+ `engine_production.git.txt`) | production binary (sha256 = the runs' `engine.txt`), BUILD_INFO, the 49 shared libraries `ldd` resolves, `hpc/patches`, `docs/upstream`, `env/`, the `src-swomp-2` source tree; git commit / tree / remotes | 448 | 0.16 GB | 0.05 GB |
 
+**Refreshed 2026-12-01:** the md5 / sha256 / size / mtime of two rows, `data/data_catalog.yml` (header rewritten
+11-30 12:34) and `env/sfincs-linux-64.lock.txt` (`cmcrameri` added 11-30 14:22). Both edits came after the hashing
+and went into the 2.1.0 freeze commit; neither changes a model input. The `engine_lib` rows are the COMPUTE-node
+glibc (`glibc-2.34-168.el9_6.25`); the login node has an older build, so a copy taken there does not match.
+
 All rows `ok` (no missing, unreadable or broken file) on 2026-11-30. Union over all manifests: 2,298 inodes,
 298.6 GB, 286.2 GB on scratch. Cross-check: 16/16 `frozen_mesh_nj2` and 33/33 rain-off-twin md5s equal the
 11-24 `archive_manifests` lists; the engine sha256 equals `engine.txt`.

@@ -1,0 +1,11 @@
+T0 snapwave.upw in 9 finished 2.1.0 waves-on runs              alone   41.1 G  cumulative   41.1 G  (+41.1)
+T1 superseded, on OneDrive: 2.0.0 waves-off 2012, spring6d tide 2026, final2 2012 table alone   17.5 G  cumulative   58.6 G  (+17.5)
+T2 superseded bed tests (cooper / c / f2), NOT on OneDrive     alone  100.6 G  cumulative  191.3 G  (+132.7)
+T3 old-weir SLR / still set on the 2.0 2026 bed, NOT on OneDrive alone   35.6 G  cumulative  226.9 G  (+35.6)
+T4 the 2.0.1 Sandy runs (4 on OneDrive; 2026 waves-off not)    alone   67.5 G  cumulative  294.4 G  (+67.5)
+T5 Irene x2 (2.0 2012 bed) + Dec 2022 x2 (2.0 2026 bed)        alone   78.0 G  cumulative  372.4 G  (+78.0)
+T6 model 1.1.0 runs (v11 x4)                                   alone   29.6 G  cumulative  402.0 G  (+29.6)
+T7 2.0 staging: nj2 / nj2w / nj2_bed2012 / oldcut dirs + nj2w_bed20xx templates + base tables alone    9.4 G  cumulative  470.1 G  (+68.1)
+T8 model 1.x staging (v4_refreeze_swz + v11 templates, tables, floodmaps) + v1_monmouth alone  130.5 G  cumulative  571.0 G  (+100.9)
+T9 modern_2026/raw (public downloads, the 2026 bed's source tiles) alone  105.7 G  cumulative  676.7 G  (+105.7)
+scratch on disk (all inodes walked): 1340.3 G

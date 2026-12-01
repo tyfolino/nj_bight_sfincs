@@ -17,11 +17,15 @@
 # hard-link names. Each group is then checked with md5sum -c against Amarel's md5 (VERIFIED / FAILED per group).
 # Then step 2 refreshes the HDD inputs mirror (the 11-24 one predates bed_fixes_2026-11-29, reach_screen_2026-11-27, …).
 # Delete NOTHING on scratch on the strength of this pull alone; that stays the user's call, after VERIFIED + "Up to date".
+# AS RUN 2026-12-01 (desktop report): HDD = OneDrive/amarel_backup (WSL $HOME filled the disk on 11-30); tier A uses the
+# OneDrive rsync flags; step 2 needs no patch since desktop_pull_backup.sh switches itself to OneDrive mode on /mnt/*.
+# 9 A4/A6 FAILs were a stale list (2 files) and LOGIN-node glibc (7): desktop_fixup_2026-12-01.sh repairs them.
+# Re-checking files pulled on an EARLIER day needs the folder pinned first (WSL cannot read cloud-only files).
 set -uo pipefail
 R=tpj8@amarel.rutgers.edu
 OD="/mnt/c/Users/tpj8/OneDrive - Rutgers University"
 DEST="${DEST:-$OD/amarel_archive/paper_2026-11-30}"
-HDD="${HDD:-$HOME/amarel_backup}"
+HDD="${HDD:-$OD/amarel_backup}"
 L="nj_bight_sfincs/logs/archive_2026-11-30"
 LOG="$HOME/pull_2026-11-30.log"
 GROUPS_A="A1_frozen_mesh_nj2 A2_templates_core A3_bedtables_core A4_bed_inputs A5_runs_v201_core A6_forcing_validation_engine"
@@ -34,7 +38,7 @@ RESULT=()
 for g in $G; do
   if [ -n "${ONLY:-}" ] && [[ ",$ONLY," != *",${g%%_*},"* ]]; then continue; fi
   echo "== $g ($(wc -l < "$DEST/lists/$g.files.txt") files)"
-  rsync -a --partial --append-verify --info=progress2,stats1 --files-from="$DEST/lists/$g.files.txt" "$R:/" "$DEST/root/"
+  rsync -a --no-links --whole-file --modify-window=1 --partial --info=progress2,stats1 --files-from="$DEST/lists/$g.files.txt" "$R:/" "$DEST/root/"
   if ( cd "$DEST/root" && md5sum -c --quiet "$DEST/lists/$g.md5.txt" ); then RESULT+=("VERIFIED  $g")
   else RESULT+=("FAILED    $g (see md5sum output above)"); fi
 done

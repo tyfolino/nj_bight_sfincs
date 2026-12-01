@@ -1,5 +1,23 @@
 #!/usr/bin/env bash
-# desktop_pull_backup.sh — run this ON THE DESKTOP (the 1 TB HDD), not on Amarel.
+# desktop_pull_backup.sh: run this ON THE DESKTOP (WSL), not on Amarel.
+#
+# DEST defaults to the OneDrive folder ($OD/amarel_backup; since 2026-12-01 the inputs mirror lives there, not in WSL
+# $HOME, which ran the desktop disk full on 11-30). Any DEST under /mnt/* is treated as OneDrive and switches to
+# ONEDRIVE MODE (desktop report 2026-12-01):
+#   rsync -a --no-links --whole-file --modify-window=1 --partial    (no -H, no --append-verify):
+#     OneDrive holds neither symlinks nor hard links (hard links arrive as full copies); WSL CANNOT READ a cloud-only
+#     file (EIO), so neither a delta transfer nor --append-verify may open the old copy (stat works, so the size +
+#     mtime skip is safe); OneDrive keeps whole-second mtimes.
+#   symlinks are recorded instead, in <tree>/SYMLINKS.tsv (path<TAB>target), rewritten each run.
+#   a path longer than LONGPATH_MAX (250; Windows MAX_PATH is 260 and long paths are off on the desktop): a .gdb
+#     directory holding one is stored as <name>.gdb.tar, streamed once (untar in place to restore); any other such
+#     file is NOT copied and is listed in <tree>/LONGPATHS.tsv.
+#   each run writes its own pull_log_<stamp>.txt: an old pull_log.txt may be cloud-only, and appending to it fails.
+#   FREES SPACE afterwards (FREE=0 to skip): every tree it pulled, and every --units unit once it is VERIFIED, is
+#     marked online-only (attrib +U -P), so OneDrive uploads it and then drops the local copy (the desktop filled up
+#     11-30). A unit that FAILED stays local, so it can be re-checked.
+#   To READ files already on OneDrive (md5sum -c of a unit pulled earlier), pin the folder first:
+#     cmd.exe /c attrib -U +P "C:\...\folder" /S /D    (wait until downloaded; afterwards  attrib +U -P ... /S /D)
 #
 # Pulls, over SSH + rsync, the two things that cannot be regenerated from git:
 #
@@ -43,11 +61,11 @@
 #   bash desktop_pull_backup.sh --with-maps            # ... plus sfincs_map.nc
 #   bash desktop_pull_backup.sh --with-raw             # ... plus modern_2026/raw (106 G)
 #   bash desktop_pull_backup.sh --only inputs|archive|runs
-#   DEST=/media/ty/backup/amarel bash desktop_pull_backup.sh
+#   DEST="$OD/amarel_archive" bash desktop_pull_backup.sh --units ...   # see ARCHIVE mode below
 #
 # ARCHIVE mode (2026-11-04, logs/scratch_survey_2026-11-04/): copy named run units off scratch before
 # they are deleted there, e.g. into a OneDrive-synced folder:
-#   DEST=~/OneDrive/amarel_archive bash desktop_pull_backup.sh --units v4_refreeze_swz_wk0,v4_refreeze_swz/p4-premier+src-deal-overtop
+#   DEST="/mnt/c/Users/tpj8/OneDrive - Rutgers University/amarel_archive" bash desktop_pull_backup.sh --units v4_refreeze_swz_wk0,v4_refreeze_swz/p4-premier+src-deal-overtop
 #   A unit is a path under experiments/ (a domain or one arm). Each arm keeps everything tier 2 keeps PLUS
 #   sfincs_map.nc, sfincs_subgrid.nc and sfincs.nc (so it can be re-scored); subgrid/*.tif, roughness.nc,
 #   snapwave.upw and _template_sealed/ stay out (rebuildable from tier 1 + the recipe in provenance.txt).
@@ -60,7 +78,9 @@
 set -euo pipefail
 
 REMOTE="${REMOTE:-tpj8@amarel.rutgers.edu}"
-DEST="${DEST:-$HOME/amarel_backup}"
+OD="/mnt/c/Users/tpj8/OneDrive - Rutgers University"
+DEST="${DEST:-$OD/amarel_backup}"
+LONGPATH_MAX="${LONGPATH_MAX:-250}"
 HOME_R="/cache/home/tpj8"
 SCRATCH_R="/scratch/tpj8/nj_bight_sfincs"
 SCRATCH_DATA_R="/scratch/tpj8/nj_bight_sfincs_data"
@@ -85,7 +105,7 @@ for a in "$@"; do
     --units=*) UNITS="${a#--units=}"; ONLY=units ;;
     --units) NEXT_UNITS=1 ;;
     --manifest) MANIFEST=1 ;;
-    -h|--help) sed -n '2,40p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,/^set -euo pipefail/p' "$0" | sed '$d'; exit 0 ;;
     *) echo "unknown arg: $a" >&2; exit 2 ;;
   esac
 done
@@ -95,6 +115,52 @@ done
 # -H: preserve hard links (the arms share their template inputs by hard link)
 # --partial --append-verify: a dropped VPN resumes a 5 G file instead of restarting it
 RSYNC=(rsync -aH --partial --append-verify --info=progress2,stats1 $DRY)
+ONEDRIVE=0
+case "$DEST" in /mnt/*) ONEDRIVE=1
+  RSYNC=(rsync -a --no-links --whole-file --modify-window=1 --partial --info=progress2,stats1 $DRY) ;; esac
+STAMP=$(date +%F_%H%M%S)
+if [ "$ONEDRIVE" = 1 ]; then LOGF="$DEST/pull_log_$STAMP.txt"; else LOGF="$DEST/pull_log.txt"; fi
+
+od_free() {  # mark a pulled tree online-only; OneDrive drops the local copy once it has uploaded it
+  [ "$ONEDRIVE" = 1 ] && [ "${FREE:-1}" = 1 ] && [ -z "$DRY" ] || return 0
+  local w; w=$(wslpath -w "$1") || return 0
+  echo "   freeing local space (online-only): $w"
+  ( cd /mnt/c && cmd.exe /c attrib +U -P "$w\\*" /S /D >/dev/null ) || echo "!! attrib failed on $w: Explorer -> Free up space"
+}
+# ONEDRIVE MODE, per tree: record its symlinks, stream long-path .gdb dirs as tars. Sets TREE_EX (rsync excludes).
+od_prepare() {  # $1 remote source dir (no trailing /), $2 local dest dir
+  local src="$1" dst="$2" pre n g f
+  TREE_EX=()
+  [ "$ONEDRIVE" = 1 ] || return 0
+  mkdir -p "$dst"
+  if [ -z "$DRY" ]; then
+    ssh "$REMOTE" "cd '$src' && find . -type l -printf '%P\t%l\n' | sort" > "$dst/.SYMLINKS.tsv.partial"
+    mv -f "$dst/.SYMLINKS.tsv.partial" "$dst/SYMLINKS.tsv"
+    echo "   $(wc -l < "$dst/SYMLINKS.tsv") symlinks recorded (not copied) in $dst/SYMLINKS.tsv"
+  fi
+  pre=$(wslpath -w "$dst" 2>/dev/null || echo "$dst"); pre=${#pre}
+  mapfile -t LONG < <(ssh "$REMOTE" "cd '$src' && find . \( -type f -o -type l \) -printf '%P\n'" \
+                      | awk -v b="$pre" -v m="$LONGPATH_MAX" 'b + 1 + length($0) > m')
+  [ "${#LONG[@]}" -gt 0 ] || return 0
+  mapfile -t GDBS < <(printf '%s\n' "${LONG[@]}" | sed -n 's|^\(.*\.gdb\)/.*|\1|p' | sort -u)
+  for g in ${GDBS[@]+"${GDBS[@]}"}; do
+    TREE_EX+=(--exclude="/$g/")
+    if [ -e "$dst/$g.tar" ]; then echo "   long path: $g -> kept as $g.tar"; continue; fi
+    echo "   long path: $g -> streaming $g.tar"
+    [ -n "$DRY" ] && continue
+    mkdir -p "$(dirname "$dst/$g")"
+    ssh "$REMOTE" "tar -C '$src/$(dirname "$g")' -cf - '$(basename "$g")'" > "$dst/$g.tar.partial"
+    mv -f "$dst/$g.tar.partial" "$dst/$g.tar"
+  done
+  n=0; : > "$dst/.LONGPATHS.tsv.partial"
+  for f in "${LONG[@]}"; do
+    case "$f" in *.gdb/*) continue ;; esac
+    TREE_EX+=(--exclude="/$f"); n=$((n + 1)); printf '%s\t%s\n' "$((pre + 1 + ${#f}))" "$f" >> "$dst/.LONGPATHS.tsv.partial"
+  done
+  if [ "$n" -gt 0 ]; then mv -f "$dst/.LONGPATHS.tsv.partial" "$dst/LONGPATHS.tsv"
+    echo "!! $n file(s) over $LONGPATH_MAX chars NOT copied: $dst/LONGPATHS.tsv"
+  else rm -f "$dst/.LONGPATHS.tsv.partial"; fi
+}
 
 # Tier-2 filter. Order matters: directory excludes first, then the keep-list, then
 # everything else out. --prune-empty-dirs drops arms that contribute nothing.
@@ -173,6 +239,10 @@ if [ "$MANIFEST" = 1 ]; then  # ON AMAREL: md5 of exactly what --units will copy
   done
   rmdir "$EMPTY"; exit 0
 fi
+# Never fall back to WSL $HOME: bulk data there filled the desktop disk (11-30).
+if [ "$LIST" = 0 ] && [ ! -d "$DEST" ]; then
+  echo "DEST does not exist: $DEST (OneDrive not mounted? or set DEST=...; mkdir it first for a new place)" >&2; exit 2
+fi
 if [ "$ONLY" = units ]; then  # ON THE DESKTOP: copy each unit, then verify against Amarel's md5 list
   [ -n "$UNITS" ] || { echo "--units needs a list" >&2; exit 2; }
   A="$DEST/nj_bight_sfincs/experiments"; mkdir -p "$A"
@@ -184,29 +254,39 @@ if [ "$ONLY" = units ]; then  # ON THE DESKTOP: copy each unit, then verify agai
     "${RSYNC[@]}" "${ARCH_FILTER[@]}" "$REMOTE:$SCRATCH_R/experiments/$u/" "$A/$u/"
     [ -n "$DRY" ] && continue
     if rsync -a "$REMOTE:$SCRATCH_R/archive_manifests/$m" "$A/.$m" 2>/dev/null; then
-      if ( cd "$A" && md5sum -c --quiet ".$m" ); then RESULT+=("VERIFIED  $u ($(wc -l < "$A/.$m") files)")
-      else RESULT+=("FAILED    $u (see md5sum output above)"); fi
+      if ( cd "$A" && md5sum -c --quiet ".$m" ); then RESULT+=("VERIFIED  $u ($(wc -l < "$A/.$m") files)"); od_free "$A/$u"
+      else RESULT+=("FAILED    $u (see md5sum output above)")
+        [ "$ONEDRIVE" = 1 ] && echo "!! 'Input/output error' = a cloud-only file from an earlier pull: pin the unit (attrib -U +P, header) and re-check"; fi
     else RESULT+=("UNCHECKED $u (no manifest on Amarel: run --manifest there first)"); fi
   done
-  printf '%s\n' "${RESULT[@]}" | tee -a "$DEST/pull_log.txt"
-  date "+%F %T  archive done" | tee -a "$DEST/pull_log.txt"; exit 0
+  printf '%s\n' "${RESULT[@]}" | tee -a "$LOGF"
+  date "+%F %T  archive done" | tee -a "$LOGF"; exit 0
 fi
 if [ "$LIST" = 1 ]; then manifest; exit 0; fi
 manifest
+[ "$ONEDRIVE" = 1 ] && echo "ONEDRIVE MODE: no symlinks / hard links / deltas; long-path .gdb dirs as tars; log $LOGF"
 mkdir -p "$DEST/nj_bight_sfincs"
 
 if [ "$ONLY" = all ] || [ "$ONLY" = inputs ]; then
   echo "== tier 1: inputs"
-  "${RSYNC[@]}" "$REMOTE:$HOME_R/nj_bight_sfincs/data/" "$DEST/nj_bight_sfincs/data/"
-  "${RSYNC[@]}" ${DATA_FILTER[@]+"${DATA_FILTER[@]}"} "$REMOTE:$SCRATCH_DATA_R/" "$DEST/nj_bight_sfincs_data/"
-  "${RSYNC[@]}" "$REMOTE:$HOME_R/sfincs_data/" "$DEST/sfincs_data/"
+  od_prepare "$HOME_R/nj_bight_sfincs/data" "$DEST/nj_bight_sfincs/data"
+  "${RSYNC[@]}" ${TREE_EX[@]+"${TREE_EX[@]}"} "$REMOTE:$HOME_R/nj_bight_sfincs/data/" "$DEST/nj_bight_sfincs/data/"
+  od_prepare "$SCRATCH_DATA_R" "$DEST/nj_bight_sfincs_data"
+  "${RSYNC[@]}" ${DATA_FILTER[@]+"${DATA_FILTER[@]}"} ${TREE_EX[@]+"${TREE_EX[@]}"} "$REMOTE:$SCRATCH_DATA_R/" "$DEST/nj_bight_sfincs_data/"
+  od_prepare "$HOME_R/sfincs_data" "$DEST/sfincs_data"
+  "${RSYNC[@]}" ${TREE_EX[@]+"${TREE_EX[@]}"} "$REMOTE:$HOME_R/sfincs_data/" "$DEST/sfincs_data/"
 fi
 if [ "$ONLY" = all ] || [ "$ONLY" = archive ]; then
   echo "== tier 1: frozen archive"
-  "${RSYNC[@]}" "$REMOTE:$HOME_R/nj_coast_sfincs/" "$DEST/nj_coast_sfincs/"
+  od_prepare "$HOME_R/nj_coast_sfincs" "$DEST/nj_coast_sfincs"
+  "${RSYNC[@]}" ${TREE_EX[@]+"${TREE_EX[@]}"} "$REMOTE:$HOME_R/nj_coast_sfincs/" "$DEST/nj_coast_sfincs/"
 fi
 if [ "$ONLY" = all ] || [ "$ONLY" = runs ]; then
   echo "== tier 2: scored runs (scratch)"
   "${RSYNC[@]}" "${RUN_FILTER[@]}" "$REMOTE:$SCRATCH_R/experiments/" "$DEST/nj_bight_sfincs/experiments/"
 fi
-date "+%F %T  done" | tee -a "$DEST/pull_log.txt"
+if [ "$ONLY" = all ] || [ "$ONLY" = inputs ]; then
+  od_free "$DEST/nj_bight_sfincs/data"; od_free "$DEST/nj_bight_sfincs_data"; od_free "$DEST/sfincs_data"; fi
+if [ "$ONLY" = all ] || [ "$ONLY" = archive ]; then od_free "$DEST/nj_coast_sfincs"; fi
+if [ "$ONLY" = all ] || [ "$ONLY" = runs ]; then od_free "$DEST/nj_bight_sfincs/experiments"; fi
+date "+%F %T  done" | tee -a "$LOGF"
