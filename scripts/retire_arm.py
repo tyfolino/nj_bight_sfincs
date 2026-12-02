@@ -85,6 +85,7 @@ KEEP_FILES = {
     "boundary_point_offsets.json",  # an arm's per-support-point boundary offsets (record, KB)
     "cn_rewrite.json",  # a spin-lead arm's curve-number re-window record (bytes)
     "cold_start.json",  # a spin-lead arm's cold-start record (bytes)
+    "storm.json",  # a storm-* arm's storm record, read at scoring (config.py; KB)
 }
 KEEP_GLOBS = (
     "provenance*.txt",

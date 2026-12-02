@@ -40,3 +40,16 @@ runs (T4) and nothing in T0–T3.
   md5 lists on scratch `archive_manifests/` + a copy in `manifests/` (`manifest_2026-12-01.log`), ~228 G with maps
   (~165 G without Irene + 1.1.0, which the script skips if their folders already exist on OneDrive).
   Desktop: `desktop_pull_2026-12-01.sh`. Then retire per unit on VERIFIED, as each tier's condition clears.
+
+## Done 2026-12-01 evening (desktop pull: **all 24 units VERIFIED**, `pull_result_2026-12-01.txt`, `pull_2026-12-01.log`)
+
+- `retire_batch.sh --apply` (`retire_apply_2026-12-01_183236.log`; manifests `retire_manifest_*.log`), 13 runs, records in
+  `<domain>/_retired/<arm>/`: **T2** cooper ×3, `bed-final2026c`, `bed-final2026f2`, `bed-final2012f2`; **T5** Dec 2022 ×2,
+  Irene ×2; **T6** `v4_refreeze_swz_v11` rain-off / nowaves+weir / nowaves. `retire_arm.py` now KEEPs `storm.json`
+  (it refused the four storm runs on it).
+- **T2 tables** `_subgrid_nj2_2026_final_c`, `_final_cooper` removed (~28 G each, all nlink 1); records in `retired_tables/`.
+- Quota 1.294 T → **1.068 T** at 18:40 (paper runs still writing; `mmlsquota` lags ~10 min).
+- **Kept:** the 1.1.0 premier `v4_refreeze_swz_v11/p4-premier+weir-elizabeth-rahway` — no VERIFIED line for it in `logs/`
+  (the "yes (11-17)" above is unconfirmed); re-pull with `--units` before it goes.
+- **Still to go:** T3 (on OneDrive; after the paper SLR runs, job 64604378, are read), T4 (2026 waves-off on OneDrive, the
+  other four from earlier pulls; after the poster 12-02, `paper_sandy`'s paired reads, the site on 2.1.0), T7 (after T4).

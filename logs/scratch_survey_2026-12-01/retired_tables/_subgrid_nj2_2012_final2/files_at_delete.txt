@@ -1,0 +1,15 @@
+5492 1 provenance.txt
+1419 1 sfincs.inp
+2401762620 1 sfincs.nc
+1691527649 2 sfincs_subgrid.nc
+1110494479 2 subgrid/dep_subgrid_lev0.tif
+1817893607 2 subgrid/dep_subgrid_lev1.tif
+5623835625 2 subgrid/dep_subgrid_lev2.tif
+12383576739 2 subgrid/dep_subgrid_lev3.tif
+7259346546 2 subgrid/dep_subgrid_merged.tif
+3418 1 subgrid_diff.json
+395354617 2 subgrid/manning_subgrid_lev0.tif
+526505253 2 subgrid/manning_subgrid_lev1.tif
+1216580285 2 subgrid/manning_subgrid_lev2.tif
+2453295629 2 subgrid/manning_subgrid_lev3.tif
+96 1 .subgrid_sha256

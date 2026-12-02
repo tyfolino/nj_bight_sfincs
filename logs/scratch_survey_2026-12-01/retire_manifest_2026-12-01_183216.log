@@ -1,0 +1,478 @@
+===== nj2w_bed2026: bed-final2026cooper+p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright bed-final2026cooper+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright bed-final2026cooper+river-baseflow+tide-0ft-msl2026-noaacuts+weir-normalweather bed-final2026c+tide-0ft-msl2026-spring6d+weir-normalweather bed-final2026f2+tide-0ft-msl2026-spring6d+weir-normalweather200 p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright+wind-era5
+scratch quota before: scratch    root       USR          1.294T         1T         2T     895.6M   5 days |   149387       0        0      382     none DSSP.amarel
+== bed-final2026cooper+p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026cooper+p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright)
+  DELETE dir subgrid                                        24.50 G  nlink=4
+  DELETE     sfincs_map.nc                                  11.08 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.37 G  
+  DELETE     roughness.nc                                    1.87 G  nlink=23
+  DELETE     sfincs_subgrid.nc                               1.69 G  nlink=4
+  DELETE     floodmaps/bed-final2026cooper+p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright_hmax_lev3.tif    0.82 G  
+  KEEP       sfincs_netamuv.nc                               0.21 G  
+  KEEP       sfincs_netamp.nc                                0.11 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.04 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       snapwave.bds                                    0.00 G  
+  KEEP       snapwave.bhs                                    0.00 G  
+  KEEP       snapwave.btp                                    0.00 G  
+  KEEP       snapwave.bwd                                    0.00 G  
+  KEEP       sfincs.wvm                                      0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       snapwave.bnd                                    0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       cn_rewrite.json                                 0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 44.74 G   TRUE reclaim 16.67 G (nlink == 1 only)   keeps 32 (0.45 G)
+== bed-final2026cooper+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026cooper+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright)
+  DELETE dir subgrid                                        24.50 G  nlink=4
+  DELETE     sfincs_map.nc                                   2.70 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.34 G  
+  DELETE     roughness.nc                                    1.87 G  nlink=23
+  DELETE     sfincs_subgrid.nc                               1.69 G  nlink=4
+  DELETE     floodmaps/bed-final2026cooper+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright_hmax_lev3.tif    0.79 G  
+  KEEP       sfincs_netamuv.nc                               0.21 G  
+  KEEP       sfincs_netamp.nc                                0.11 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.04 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       cn_rewrite.json                                 0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 36.30 G   TRUE reclaim 8.23 G (nlink == 1 only)   keeps 26 (0.44 G)
+== bed-final2026cooper+river-baseflow+tide-0ft-msl2026-noaacuts+weir-normalweather   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026cooper+river-baseflow+tide-0ft-msl2026-noaacuts+weir-normalweather)
+  DELETE dir subgrid                                        24.50 G  nlink=4
+  DELETE     sfincs_map.nc                                   8.56 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     roughness.nc                                    1.87 G  nlink=23
+  DELETE     sfincs_subgrid.nc                               1.69 G  nlink=4
+  KEEP       sfincs_ini_sealevel.bin                         0.02 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.01 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       sfincs_ini_sealevel.json                        0.00 G  
+  KEEP       cn_rewrite.json                                 0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 39.03 G   TRUE reclaim 10.96 G (nlink == 1 only)   keeps 22 (0.03 G)
+== bed-final2026c+tide-0ft-msl2026-spring6d+weir-normalweather   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026c+tide-0ft-msl2026-spring6d+weir-normalweather)
+  DELETE dir subgrid                                        24.50 G  nlink=2
+  DELETE     sfincs_map.nc                                   2.59 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     roughness.nc                                    1.87 G  nlink=23
+  DELETE     sfincs_subgrid.nc                               1.69 G  nlink=2
+  KEEP       sfincs_ini_sealevel.bin                         0.02 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.01 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       cn_rewrite.json                                 0.00 G  
+  KEEP       sfincs_ini_sealevel.json                        0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 33.06 G   TRUE reclaim 4.99 G (nlink == 1 only)   keeps 21 (0.02 G)
+== bed-final2026f2+tide-0ft-msl2026-spring6d+weir-normalweather200   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/bed-final2026f2+tide-0ft-msl2026-spring6d+weir-normalweather200)
+  DELETE dir subgrid                                        24.50 G  nlink=10
+  DELETE     sfincs_map.nc                                   2.58 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     roughness.nc                                    1.87 G  nlink=23
+  DELETE     sfincs_subgrid.nc                               1.69 G  nlink=4
+  KEEP       sfincs_ini_sealevel.bin                         0.02 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.01 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       cn_rewrite.json                                 0.00 G  
+  KEEP       sfincs_ini_sealevel.json                        0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 33.05 G   TRUE reclaim 4.98 G (nlink == 1 only)   keeps 21 (0.02 G)
+== p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright)
+  DELETE dir subgrid                                        24.50 G  nlink=15
+  DELETE     sfincs_map.nc                                  14.84 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.07 G  
+  DELETE     roughness.nc                                    1.87 G  
+  DELETE     sfincs_subgrid.nc                               1.69 G  
+  DELETE     floodmaps/p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright_hmax_lev3.tif    0.59 G  
+  KEEP       sfincs_netamuv.nc                               0.27 G  
+  KEEP       sfincs_netamp.nc                                0.14 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.06 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP       snapwave.bds                                    0.00 G  
+  KEEP       snapwave.bhs                                    0.00 G  
+  KEEP       snapwave.btp                                    0.00 G  
+  KEEP       snapwave.bwd                                    0.00 G  
+  KEEP       sfincs.wvm                                      0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       storm.json                                      0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       snapwave.bnd                                    0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       cn_rewrite.json                                 0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 47.96 G   TRUE reclaim 23.46 G (nlink == 1 only)   keeps 34 (0.55 G)
+== p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright+wind-era5   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2026/p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright+wind-era5)
+  DELETE dir subgrid                                        24.50 G  nlink=15
+  DELETE     sfincs_map.nc                                  14.83 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.07 G  
+  DELETE     roughness.nc                                    1.87 G  
+  DELETE     sfincs_subgrid.nc                               1.69 G  
+  DELETE     floodmaps/p4-premier+storm-dec2022+struct-cohansey-checkvalve+weir-dikes-levees+weir-nwbulkhead+weir-seabright+wind-era5_hmax_lev3.tif    0.59 G  
+  KEEP       sfincs_netamuv.nc                               0.27 G  
+  KEEP       sfincs_netamp.nc                                0.14 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.06 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP       snapwave.bds                                    0.00 G  
+  KEEP       snapwave.bhs                                    0.00 G  
+  KEEP       snapwave.btp                                    0.00 G  
+  KEEP       snapwave.bwd                                    0.00 G  
+  KEEP       sfincs.wvm                                      0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       storm.json                                      0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       snapwave.bnd                                    0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       cn_rewrite.json                                 0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 47.95 G   TRUE reclaim 23.45 G (nlink == 1 only)   keeps 34 (0.55 G)
+
+7 arm(s) plannable, 0 refused; TRUE reclaim if applied 92.76 G (apparent 282.09 G)
+manifest only — nothing moved. Re-run with --apply --reason '…' to retire.
+rc=0
+===== nj2w_bed2012: bed-final2012f2+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright p4-premier+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees p4-nowaves+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees
+scratch quota before: scratch    root       USR          1.294T         1T         2T     871.6M   5 days |   149387       0        0      382     none DSSP.amarel
+== bed-final2012f2+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/bed-final2012f2+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright)
+  DELETE dir subgrid                                        32.79 G  
+  DELETE     sfincs_map.nc                                   2.69 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.47 G  
+  DELETE     sfincs.nc                                       2.40 G  nlink=4
+  DELETE     roughness.nc                                    1.87 G  nlink=23
+  DELETE     sfincs_subgrid.nc                               1.69 G  
+  DELETE     floodmaps/bed-final2012f2+p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright_hmax_lev3.tif    0.84 G  
+  KEEP       sfincs_netamuv.nc                               0.21 G  
+  KEEP       sfincs_netamp.nc                                0.11 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.04 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 44.75 G   TRUE reclaim 40.47 G (nlink == 1 only)   keeps 25 (0.44 G)
+== p4-premier+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-premier+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees)
+  DELETE dir subgrid                                        32.79 G  nlink=9
+  DELETE     sfincs_map.nc                                  14.70 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.48 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     roughness.nc                                    1.87 G  
+  DELETE     sfincs_subgrid.nc                               1.69 G  
+  DELETE     floodmaps/p4-premier+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees_hmax_lev3.tif    0.84 G  
+  KEEP       sfincs_netamuv.nc                               0.43 G  
+  KEEP       sfincs_netamp.nc                                0.21 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.06 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       snapwave.bds                                    0.00 G  
+  KEEP       snapwave.bhs                                    0.00 G  
+  KEEP       snapwave.btp                                    0.00 G  
+  KEEP       snapwave.bwd                                    0.00 G  
+  KEEP       sfincs.wvm                                      0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       storm.json                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       snapwave.bnd                                    0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 56.77 G   TRUE reclaim 23.98 G (nlink == 1 only)   keeps 33 (0.78 G)
+== p4-nowaves+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees   (/cache/home/tpj8/nj_bight_sfincs/experiments/nj2w_bed2012/p4-nowaves+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees)
+  DELETE dir subgrid                                        32.79 G  nlink=9
+  DELETE     sfincs_map.nc                                   3.75 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.45 G  
+  DELETE     sfincs.nc                                       2.40 G  
+  DELETE     roughness.nc                                    1.87 G  
+  DELETE     sfincs_subgrid.nc                               1.69 G  
+  DELETE     floodmaps/p4-nowaves+storm-irene2011+struct-cohansey-checkvalve+weir-dikes-levees_hmax_lev3.tif    0.82 G  
+  KEEP       sfincs_netamuv.nc                               0.43 G  
+  KEEP       sfincs_netamp.nc                                0.21 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.06 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       storm.json                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       sfincs.drn                                      0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  KEEP       .window                                         0.00 G  
+  apparent reclaim 45.78 G   TRUE reclaim 12.99 G (nlink == 1 only)   keeps 27 (0.78 G)
+
+3 arm(s) plannable, 0 refused; TRUE reclaim if applied 77.45 G (apparent 147.30 G)
+manifest only — nothing moved. Re-run with --apply --reason '…' to retire.
+rc=0
+===== v4_refreeze_swz_v11: p4-premier+rain-off+weir-elizabeth-rahway p4-nowaves+weir-elizabeth-rahway p4-nowaves
+scratch quota before: scratch    root       USR          1.294T         1T         2T     871.6M   5 days |   149387       0        0      382     none DSSP.amarel
+== p4-premier+rain-off+weir-elizabeth-rahway   (/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/p4-premier+rain-off+weir-elizabeth-rahway)
+  DELETE dir subgrid                                        31.99 G  nlink=6
+  DELETE     sfincs_map.nc                                  10.10 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.32 G  
+  DELETE     sfincs.nc                                       2.26 G  nlink=7
+  DELETE     roughness.nc                                    1.76 G  nlink=6
+  DELETE     sfincs_subgrid.nc                               1.59 G  nlink=6
+  DELETE     floodmaps/p4-premier+rain-off+weir-elizabeth-rahway_hmax_lev3.tif    0.76 G  
+  KEEP       sfincs_netamuv.nc                               0.21 G  
+  KEEP       sfincs_netamp.nc                                0.11 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP   dir gallery                                         0.00 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       snapwave.bds                                    0.00 G  
+  KEEP       snapwave.bhs                                    0.00 G  
+  KEEP       snapwave.btp                                    0.00 G  
+  KEEP       snapwave.bwd                                    0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs.wvm                                      0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       snapwave.bnd                                    0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  apparent reclaim 50.79 G   TRUE reclaim 13.18 G (nlink == 1 only)   keeps 28 (0.34 G)
+== p4-nowaves+weir-elizabeth-rahway   (/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/p4-nowaves+weir-elizabeth-rahway)
+  DELETE dir subgrid                                        31.99 G  nlink=6
+  DELETE     sfincs_map.nc                                   2.55 G  
+  DELETE     floodmap_hmax_lev3.tif                          2.43 G  
+  DELETE     sfincs.nc                                       2.26 G  nlink=7
+  DELETE     roughness.nc                                    1.76 G  nlink=6
+  DELETE     sfincs_subgrid.nc                               1.59 G  nlink=6
+  DELETE     floodmaps/p4-nowaves+weir-elizabeth-rahway_hmax_lev3.tif    0.83 G  
+  KEEP       sfincs_netamuv.nc                               0.21 G  
+  KEEP       sfincs_netamp.nc                                0.11 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.04 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  apparent reclaim 43.42 G   TRUE reclaim 5.81 G (nlink == 1 only)   keeps 24 (0.44 G)
+== p4-nowaves   (/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/p4-nowaves)
+  DELETE dir subgrid                                        31.99 G  nlink=6
+  DELETE     sfincs_map.nc                                   2.55 G  
+  DELETE     sfincs.nc                                       2.26 G  nlink=7
+  DELETE     roughness.nc                                    1.76 G  nlink=6
+  DELETE     sfincs_subgrid.nc                               1.59 G  nlink=6
+  KEEP       sfincs_netamuv.nc                               0.21 G  
+  KEEP       sfincs_netamp.nc                                0.11 G  
+  KEEP       sfincs_cnb.nc                                   0.06 G  
+  KEEP       sfincs_netampr.nc                               0.04 G  
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  apparent reclaim 40.15 G   TRUE reclaim 2.55 G (nlink == 1 only)   keeps 24 (0.44 G)
+
+3 arm(s) plannable, 0 refused; TRUE reclaim if applied 21.53 G (apparent 134.36 G)
+manifest only — nothing moved. Re-run with --apply --reason '…' to retire.
+rc=0

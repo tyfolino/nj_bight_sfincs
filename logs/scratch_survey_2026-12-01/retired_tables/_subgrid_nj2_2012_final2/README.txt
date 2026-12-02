@@ -1,0 +1,1 @@
+deleted 2026-12-01 16:02:27 (scratch survey 2026-12-01 T1, user go). Core (sfincs_subgrid.nc, sfincs.nc, provenance, diff) on OneDrive: amarel_archive/paper_2026-11-30 group A3, VERIFIED 12-01. tifs rebuildable from provenance.txt; superseded by _subgrid_nj2_2012_final3.
