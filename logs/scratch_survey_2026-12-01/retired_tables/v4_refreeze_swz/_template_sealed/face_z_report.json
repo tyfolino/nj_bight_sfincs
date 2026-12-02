@@ -1,0 +1,17 @@
+{
+ "source_domain": "v4_refreeze",
+ "source_fingerprint": "faces=4881654 boundary_edges=4388 sha(z,mask)=378014e154b4ff41",
+ "target_domain": "v4_refreeze_swz",
+ "target_fingerprint": "faces=4881654 boundary_edges=4388 sha(z,mask)=90cc7468614a5814",
+ "sha": "90cc7468614a5814",
+ "bed": "_subgrid_refreeze_lakes_min_creeks_cohansey",
+ "faces_set": 3936632,
+ "faces_changed": 3936632,
+ "delta_p1_p5_p50_p95_p99": [
+  -1.3908261946926097,
+  -0.26613205161809833,
+  0.0003360403060913564,
+  1.373814811439517,
+  4.29653370443344
+ ]
+}

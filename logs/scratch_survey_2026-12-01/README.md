@@ -53,3 +53,19 @@ runs (T4) and nothing in T0–T3.
   (the "yes (11-17)" above is unconfirmed); re-pull with `--units` before it goes.
 - **Still to go:** T3 (on OneDrive; after the paper SLR runs, job 64604378, are read), T4 (2026 waves-off on OneDrive, the
   other four from earlier pulls; after the poster 12-02, `paper_sandy`'s paired reads, the site on 2.1.0), T7 (after T4).
+
+## Done 2026-12-01 20:18: T8, Model 1.x retired (user: "we're not going back to Model 1.x")
+
+`retire_T8.sh --apply` (`retire_T8_apply_2026-12-01_201847.log`): `v4_refreeze_swz_v11` runs `p4-premier+weir-elizabeth-rahway`
+(the 1.1.0 premier; its `sfincs_map.nc` / floodmap were NOT on OneDrive — user accepted; his / inp / provenance / gallery kept in
+`_retired/`) and `BRACKET+inlet-setup+p4-nowaves`; then the bulk dirs of both 1.x domains (`_template_sealed`, `_subgrid_v1_1c`,
+`_subgrid_modern2026b`, `floodmaps`), every file < 5 MB copied first to `retired_tables/v4_refreeze_swz*/`. Left on scratch:
+each domain's `metrics.csv`, `report.html`, `_retired/`. **`v1_monmouth` KEPT** (port-verification fixture, ~3 G).
+`scripts/retire_arm.py` now keeps dated `gallery_*` dirs and deletes `floodmap_hmax_lev3.*.tif` variants.
+Quota 1.095 T → **1017 G, under the 1 T soft limit, grace cleared** (20:20). Still to retire as conditions clear: T3, T4, T7.
+
+## 12-01 ~20:30: 2.1.0 paper arrays + Port Monmouth CANCELLED (user: 3.0.0 replaces them)
+
+`scancel 64604376 64604378 64634425` (user). Partial run dirs (no `engine.txt`: lane 2's `p4-nowaves+…+tide-epoch0115+…`, any SLR
+rung that had started) are not to be scored; retire them with the rest of the 2.1.0 set when 3.0.0 lands (no OneDrive pull: user).
+Only `sw_t0t3` (64635812) kept. The upw sweeper stops on its own (no paper job left) or with the VS Code node.

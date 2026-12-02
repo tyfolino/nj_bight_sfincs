@@ -1,0 +1,49 @@
+layer,year,collected,title,km2,status
+topo,1996,"Oct 9 - 16, 1996  ","1996 NOAA/NASA/USGS Airborne Lidar Assessment of Coastal Erosion (ALACE) Lidar: Fall 1996 East Coast (DE, MD, VA, NC, SC)",481,Complete
+topo,1997,"Sep 15 - Oct 2, 1997  ","1997 NOAA/NASA/USGS Airborne Lidar Assessment of Coastal Erosion (ALACE) Lidar: Fall 1997 East Coast (DE, MD, VA, NC, SC)",989,Complete
+topo,1998,"Feb 9 -10, 1998  ","1998 NOAA/NASA/USGS Airborne Lidar Assessment of Coastal Erosion (ALACE) Lidar: Winter 1998 Mid Atlantic (DE, MD, VA)",103,Complete
+topo,2000,2000,2000 Westchester NY Lidar (ASI Sanborn),1231,Complete
+topo,2001,"Sep 20 - Nov 2, 2000   ","2000 NOAA/NASA/USGS Airborne Lidar Assessment of Coastal Erosion (ALACE) Lidar: Fall 2000 East Coast (MD, DE, NJ, NY, CT  MA, NH, ME)",1242,Complete
+topo,2004,"Jun 20, 2004 - Sep 21, 2004","2004 FEMA Hazard Mitigation Technical  Assistance Program (HMTAP) Lidar: Burlington & Camden Counties, New Jersey",2834,Complete
+topo,2005,"Mar 1 - 31, 2005",2005 Delaware Coastal Program Lidar: Sussex County,2792,Complete
+topo,2005,"Nov 1, 2005",2005 Nassau Coastal Lidar,437,Complete
+topobathy,2005,"Aug 24 - 26, 2005","2005 USACE NCMP Topobathy Lidar: NC, VA, MD, DE, NJ, NY",754,Complete
+topo,2006,"Nov 10, 2006 - Feb 8, 2007",2006 - 2007 New Jersey Highlands Water Protection and Planning Council Lidar,4630,Complete
+topo,2006,"Jul 17, 2006",2006 USGS/NJDEP New Jersey Statewide Lidar: Hunterdon County,1232,Complete
+topo,2006,"Oct 8 -11, 2006",2006 USGS/NJDEP New Jersey Statewide Lidar: Middlesex County,893,Complete
+topo,2007,"Dec 5, 2006 - Feb 10, 2007",2006 - 2007 NGA Lidar: Metro New Jersey,3740,Complete
+topo,2007,"Mar 31 - Apr 5, 2007",2007 Delaware Coastal Program Lidar: New Castle and Kent Counties,3140,Complete
+topo,2007,"Mar 29 - Apr 6, 2007",2007 USGS/NJDEP New Jersey Statewide Lidar: Gloucester County,915,Complete
+topobathy,2007,"Apr 26, 29 - 30, May 15 - 16, 2007",2007 USGS/NPS/NASA Experimental Advanced Airborne Research Lidar (EAARL): New York/New Jersey Barrier Islands,386,Complete
+topo,2008,2008,2008 NGA Allentown PA Lidar,1282,Complete
+topo,2008,2008,2008 NGA Trenton NJ Lidar,163,Complete
+topo,2008,April 2008,2008 Pennsylvania City of Philadelphia Lidar,552,Complete
+topo,2008,2008,2008 Pennsylvania Department of Conservation and Natural Resources (PA DCNR) Statewide Lidar,32737,Complete
+topo,2008,2008,2008 Pennsylvania Department of Conservation and Natural Resources (PA DCNR) Statewide Lidar (ARRA),2778,Complete
+topo,2008,Apr 2008,2008 USGS/NJDEP New Jersey Statewide Lidar: Cape May County,874,Complete
+topo,2008,Apr 2008,2008 USGS/NJDEP New Jersey Statewide Lidar: Cumberland County,1488,Complete
+topo,2008,Apr 2008,"2008 USGS/NJDEP New Jersey Statewide Lidar: Salem County (Bay Side, CAFRA portion)",309,Complete
+topo,2008,"Feb 1, 2008",2008 USGS/NJDEP New Jersey Statewide Lidar: Somerset County,757,Complete
+topo,2008,Apr 2008,2008 Warren and Sussex Counties (Northwest Portion) Lidar,1161,Complete
+topo,2009,2009,2009 NGA Dover DE Lidar,228,Complete
+topo,2009,"May 16 - Jun 2, 2009",2009 New York City Watershed Lidar - East of Hudson (NYCW_ EOHWest2009),1082,Complete
+topo,2009,"Mar 25 - 31, 2009",2009 Salem County Lidar (Non-CAFRA),714,Complete
+topo,2009,"Mar 31 - Apr 25, 2009",2009 USGS/NJDEP New Jersey Statewide Lidar: Mercer County,713,Complete
+topo,2010,"Apr 7 - 8, 2010",2010 NSF Christina River Basin Critical Zone Observatory April 2010 LiDAR Survey,133,Complete
+topo,2010,"Jul 1 - 31, 2010",2010 NSF Christina River Basin Critical Zone Observatory July 2010 LiDAR Survey,133,Complete
+topo,2010,"Apr 14 - May 1, 2010",2010 New York City Lidar,791,Complete
+topo,2010,4/1/2010-4/8/2010,2010 Pennsylvania City of Philadelphia Lidar,552,Complete
+topo,2010,"Sep 11 - 25, 2010",2010 USACE NCMP Topobathy Lidar: Atlantic Coast (DE),30,Complete
+topo,2010,"Aug 28 - Sep 11, 2010",2010 USACE NCMP Topobathy Lidar: Atlantic Coast (NJ),150,Complete
+topobathy,2010,"Aug 19 - 27, 2010",2010 USACE NCMP Topobathy Lidar: Atlantic Coast (NY),155,Complete
+topo,2010,"Apr 1 - 10, 2010","2010 USGS/FEMA New Jersey Lidar: Atlantic, Ocean and southern portion of Monmouth Counties",4251,Complete
+topo,2011,"Dec 20, 2010 - Dec 11, 2011",2010 - 2011 USGS ARRA Lidar for the Northeast: New York,1465,Complete
+topo,2011,"Apr 18 - 20, 2011",2011 Delaware Dept of Natural Resources and Environmental Control (DNREC) Lidar: Bombay Hook National Wildlife Refuge,194,Complete
+topo,2011,Mar 2011,2011 FEMA Burlington & Camden New Jersey,2834,Complete
+topo,2011,"Jul 16, Nov 25, 2011   ","2011 NOAA NGS Coastal Mapping Program Lidar: Fire Island, NY and Cape May to Absecon Inlet, NJ",537,Complete
+topo,2012,"Nov 26, 2011 -  Apr 7, 2012",2011 - 2012 New York Coastal Lidar,2658,Complete
+topobathy,2012,"Nov 16, 2012",2012 USACE NCMP Topobathy Lidar: Post Sandy (New Jersey and New York),1349,Complete
+topo,2012,"Nov 5, 8 -12,16, 26, 28 - 29, 2012","2012 USGS CMGP Lidar: Post Sandy (Delaware, Maryland, Virginia, and North Carolina)",1279,Complete
+topo,2012,"Nov 1, 5, 2012","2012 USGS EAARL-B Coastal Topography Lidar: Post-Sandy, NJ (First Surface)",109,Complete
+topo,2012,"Oct 26, 2012","2012 USGS EAARL-B Coastal Topography Lidar: Pre-Sandy, NJ (First Surface)",107,Complete
+bathy,2012,"Nov 1, 5, 16, 20, 30, Dec 5, 6, 21, 2012; Jan 10, 2013","2012 USGS EAARL-B Lidar: Post-Sandy, Barnegat Bay (NJ)",240,Complete

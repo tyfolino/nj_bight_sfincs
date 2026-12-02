@@ -1,0 +1,98 @@
+RUN PROVENANCE — _template_inflows
+==============================================================================
+
+[domain]
+  name                         v4_refreeze   <- NJ_DOMAIN
+  region                       region_v4_hot_plus.geojson   <- domain registry
+  CRS                          EPSG:32618   <- domain registry
+  faces                        4,881,654   <- sfincs.nc
+  boundary edges               4,388   <- sfincs.nc
+  sha(z,mask)                  378014e154b4ff41   <- sfincs.nc
+  identity                     v4_refreeze STAGED 2026-10-06 — THE re-frozen v4: v4_hot_plus_walls + the Lewes ring edit; bed _subgrid_refreeze, Keansburg + Overpeck weirs, Overpeck pool start   <- premier.KNOWN
+
+[time]
+  reference                    20121028 000000   <- sfincs.inp
+  start                        20121028 000000   <- sfincs.inp
+  stop                         20121031 000000   <- sfincs.inp
+  his output (s)               600.0   <- sfincs.inp
+  map output (s)               3600.0   <- sfincs.inp
+
+[elevation]
+  tier 0 (top wins)            ehydro_passaic_v4   <- elevation_v4/ehydro/ehydro_passaic_v4.tif
+  tier 1 (top wins)            ehydro_hackensack_v4   <- elevation_v4/ehydro/ehydro_hackensack_v4.tif
+  tier 2 (top wins)            ehydro_south_v3   <- elevation_v3/ehydro_south_v3.tif
+  tier 3 (top wins)            ehydro_raritan_ak   <- elevation_v1_5/ehydro_raritan_ak.tif
+  tier 4 (top wins)            ehydro_nj   <- elevation/ehydro_nj.tif
+  tier 5 (top wins)            ehydro_south   <- elevation/ehydro_south.tif
+  tier 6 (top wins)            shrewsbury_ehydro_2015   <- elevation/shrewsbury_ehydro_2015.tif
+  tier 7 (top wins)            riverbeds_v4   <- elevation_v4/riverbeds/riverbeds_v4.vrt
+  tier 8 (top wins)            usace_nj_2010_v3   <- elevation_v3/usace_nj_2010_topobathy_v3.tif
+  tier 9 (top wins)            coned_sw_raritan   <- elevation_v1_5/coned_sw_raritan.tif
+  tier 10 (top wins)           cudem_nj_v3   <- elevation_v3/cudem_nj_v3.vrt
+  tier 11 (top wins)           cudem_delaware_v4   <- elevation_v4/cudem_delaware_v4.vrt
+  tier 12 (top wins)           nj_10ft_dem_v4   {'zmin': 0.001}   <- elevation_v4/nj_10ft_dem_v4.tif
+  tier 13 (top wins)           cudem13_v3   <- elevation_v3/cudem13_v3.vrt
+  tier 14 (top wins)           dep3_v4   <- elevation_v4/dep3_v4.vrt
+  tier 15 (top wins)           gmrt_v4   <- elevation_v4/gmrt_v4.tif
+
+[forcing]
+  water-level boundary         sfincs_netbndbzsbzifile.nc (0.0 MB)   <- gtsm/noaa_sandy_nj.nc
+  wave boundary (Hs)           snapwave.bhs (0.1 MB)   <- cora_waves_nj
+  wind field                   sfincs_netamuv.nc (0.1 MB)   <- era5/era5_nj_sandy_2012_10_28_31.nc
+  pressure field               sfincs_netamp.nc (0.1 MB)   <- era5/era5_nj_sandy_2012_10_28_31.nc
+  precipitation                sfincs_netampr.nc (42.7 MB)   <- precip/aorc_sandy_nj.nc
+  river discharge              sfincs_netsrcdisfile.nc (0.0 MB)   <- discharge_v4/usgs_sandy_discharge_v4_refreeze.nc
+  manningfile                  roughness.nc   <- sfincs.inp
+  sbgfile                      sfincs_subgrid.nc   <- sfincs.inp
+  qtrfile                      sfincs.nc   <- sfincs.inp
+  obsfile                      sfincs.obs   <- sfincs.inp
+
+[physics]
+  advection                    1   <- sfincs.inp
+  Coriolis                     1   <- sfincs.inp
+  viscosity                    1   <- sfincs.inp
+  viscosity coefficient        0.01   <- sfincs.inp
+  CFL alpha                    0.5   <- sfincs.inp
+  wetting threshold            0.01   <- sfincs.inp
+  domain latitude              39.86   <- sfincs.inp
+  air density                  1.25   <- sfincs.inp
+  water density                1024.0   <- sfincs.inp
+  atmospheric pressure         1   <- sfincs.inp
+  wind drag breakpoints        3   <- sfincs.inp
+  wind drag wind speeds        0.0 28.0 50.0   <- sfincs.inp
+  wind drag coefficients       0.001 0.0025 0.0025   <- sfincs.inp
+  boundary filter              60.0   <- sfincs.inp
+  initial water level          0.0   <- sfincs.inp
+  spin-up ramp (s)             3600.0   <- sfincs.inp
+
+[waves]
+  SnapWave enabled             1   <- sfincs.inp
+  wind-wave growth             1   <- sfincs.inp
+  infragravity                 1   <- sfincs.inp
+  breaking gamma               0.78   <- sfincs.inp
+  alpha                        1   <- sfincs.inp
+  friction                     0.01   <- sfincs.inp
+  iterations                   200   <- sfincs.inp
+  directional bin              5.0   <- sfincs.inp
+  sector                       360   <- sfincs.inp
+  wave update (s)              3600.0   <- sfincs.inp
+  min wave depth (m)           0.01   <- sfincs.inp
+  store wave forces            1   <- sfincs.inp
+  store wave direction         1   <- sfincs.inp
+  support points               snapwave.bnd   <- sfincs.inp
+
+[engine]
+  engine                       unknown (not run)   <- engine.txt / sfincs.log
+  SnapWave direction           wind   <- sfincs.inp + Build-Revision (FINDINGS §43)
+  subgrid                      template@92ff5eb2   <- sfincs_subgrid.nc
+
+[validation]
+  USGS high-water marks        validation_v4/sandy_hwms_v4.geojson (193 marks)   <- data/
+  FEMA MOTF surge extent       validation/sandy_motf_extent.tif   <- data/
+  NOAA gauge water level       gtsm/noaa_sandy_validation.nc   <- data/
+  USGS tidal + interior bay gauges gtsm/usgs_sandy_tidal_nj.nc   <- data/
+  USGS storm-tide sensors      gtsm/sandy_storm_tide_nj.nc   <- data/
+  observed 10 m wind (NDBC + CO-OPS) wind/sandy_wind_obs.nc   <- data/
+# setup_face_z.py: face z = subgrid mean ground of _subgrid_refreeze_lakes_min_creeks_cohansey on 3,936,632 active faces (3,936,632 changed); source v4_refreeze faces=4881654 boundary_edges=4388 sha(z,mask)=378014e154b4ff41; → v4_refreeze_swz faces=4881654 boundary_edges=4388 sha(z,mask)=90cc7468614a5814; snapwave.upw dropped
+
+# setup_face_z.py: face z = subgrid mean ground of _subgrid_v1_1c on 3,936,632 active faces (15,746 changed); source v4_refreeze_swz faces=4881654 boundary_edges=4388 sha(z,mask)=90cc7468614a5814; → v4_refreeze_swz_v11 faces=4881654 boundary_edges=4388 sha(z,mask)=4bc97aae885f0aa4; snapwave.upw dropped

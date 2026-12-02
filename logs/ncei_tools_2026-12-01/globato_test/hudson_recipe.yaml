@@ -1,0 +1,65 @@
+# Tiny globato test: two LOCAL rasters (our CUDEM 1/9" crop + our eHydro overlay in UTM 18N),
+# eHydro given the higher weight, supercede stacking, provenance + source masks on.
+project:
+  name: hudson
+region: -74.04/-74.01/40.70/40.72
+region_srs: EPSG:4326
+modules:
+- module: local_fs
+  id: cudem_local
+  args:
+    path: /scratch/tpj8/ncei_tools_scratch/globato_test/in/cudem_hudson.tif
+    data_type: raster
+    weight: 1.0
+- module: local_fs
+  id: ehydro_local
+  args:
+    path: /scratch/tpj8/ncei_tools_scratch/globato_test/in/ehydro_hudson_utm.tif
+    data_type: raster
+    weight: 3.0
+global_hooks:
+- preset: mr-globato
+  args:
+  - name: provenance
+    args:
+      res: 0.33333333s
+  - name: source_masks
+    args:
+      res: 0.33333333s
+  - name: multi_stack
+    args:
+      res: 0.33333333s
+      crs: EPSG:4269+5703
+      nodata: -9999.0
+      strategy: supercede
+      weight_threshold: 4.0/3.0/2.0/1.0/0.75/0.5/0.4/0.3/0.25/0.2/0.1
+  - name: side_stack
+    args:
+      res: 0.33333333s
+      crs: EPSG:4269+5703
+  - name: stack_combine
+    args:
+      res: 0.33333333s
+      crs: EPSG:4269+5703
+      strategy: supercede
+      weight_threshold: 4.0/3.0/2.0/1.0/0.75/0.5/0.4/0.3/0.25/0.2/0.1
+  - name: ms_binary_cudem
+    args:
+      resolutions: 0.33333333s/1s/3s
+      steps: 2
+      weights: [1.0, 0.5]
+      previous_tier_mode: points
+      previous_tier_resampling: bilinear
+      algos: raster_fill
+      blend_dists: 0/0/0
+modifiers:
+- name: ensure-spatial-claim
+  args:
+    res: 0.33333333s
+- name: globatize_sources
+  args:
+    dst_srs: EPSG:4269+5703
+    res: 0.33333333s
+execution:
+  threads: 1
+  discover_only: false

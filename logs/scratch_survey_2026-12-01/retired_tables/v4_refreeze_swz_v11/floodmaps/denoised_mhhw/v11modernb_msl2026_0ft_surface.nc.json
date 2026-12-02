@@ -1,0 +1,72 @@
+{
+ "run_dir": "/scratch/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/bed-modernb+tide-0ft-msl2026+weir-normalweather",
+ "out": "experiments/v4_refreeze_swz_v11/floodmaps/denoised_mhhw/v11modernb_msl2026_0ft_surface.nc",
+ "tidal_days": 28,
+ "analysis_start": "2012-10-14 12:00:00",
+ "snapshots": 118,
+ "active": 3965303,
+ "drawn": 2886130,
+ "ref_from_submerged": 2571922,
+ "flagged": 40900,
+ "classes": {
+  "not_drawn": 1995524,
+  "ok": 2844820,
+  "no_ref": 410,
+  "noise": 3528,
+  "held_mild": 7980,
+  "held_strong": 663,
+  "untested": 28729
+ },
+ "flagged_film": 37865,
+ "classes_deep": {
+  "noise": 1535,
+  "held_mild": 1315,
+  "held_strong": 113,
+  "untested": 72
+ },
+ "classes_gt025": {
+  "noise": 240,
+  "held_mild": 0,
+  "held_strong": 663,
+  "untested": 2490
+ },
+ "replaced": 3528,
+ "replaced_deep": 1535,
+ "km2_replaced": 6.915,
+ "mhh_lowered_m_p50_p90_max": [
+  0.125,
+  0.218,
+  1.202
+ ],
+ "max_lowered_m_p50_p90_max": [
+  0.013,
+  0.231,
+  1.087
+ ],
+ "check": {
+  "tide_stats": "experiments/v4_refreeze_swz_v11/floodmaps/mhhw_v2/msl2026_plus0ft_tidal_v11modernb_tide_stats.nc",
+  "mhh_absdiff_max": 0.0,
+  "max_absdiff_max": 0.0,
+  "days_equal": true,
+  "ndays_equal": true
+ },
+ "params": {
+  "q": 0.2,
+  "ref_tol_m": 0.05,
+  "high_m": 0.1,
+  "mild_top_m": 0.25,
+  "film_m": 0.1,
+  "held_frac": 0.5,
+  "min_snaps": 8,
+  "min_hw_snaps": 4,
+  "hw_q": 0.75,
+  "dry_h": 0.01,
+  "radius_m": 150.0,
+  "radius_dx": 1.5,
+  "k_nb": 128,
+  "min_nb": 4,
+  "spinup_d": 2.5,
+  "day_h": 24.84
+ },
+ "minutes": 7.2
+}

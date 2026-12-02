@@ -1,0 +1,38 @@
+{
+ "faces_active": 3965303,
+ "faces_reached": 3081933,
+ "faces_wet_in_start_not_at_level": 1454,
+ "staged_wet_cells": 3081933,
+ "staged_pool_faces_kept": 1454,
+ "staged_boundary_offset_m": 0.61,
+ "mhhw_off_raster": {
+  "points": 3965303,
+  "off_raster": 178988,
+  "fill_max_km": 7.27
+ },
+ "offset_m": 0.61,
+ "bed": "/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/bed-modernb+still-2ft+weir-normalweather/subgrid/dep_subgrid_merged.tif",
+ "bed_px_m": 3.125,
+ "lattice_window": [
+  0,
+  0,
+  59920,
+  80336
+ ],
+ "km2_pixels_on_a_drawn_face": 5541.07,
+ "km2_pixels_off_mesh": 10.95,
+ "km2_wet_before_land_rule": 5226.68,
+ "km2_normally_wet_dropped": 4652.9,
+ "km2_land": 573.739,
+ "km2_land_ge_015": 503.296,
+ "km2_land_ge_030": 416.116,
+ "depth_p50_p99_max": [
+  0.438,
+  0.78,
+  1.846
+ ],
+ "km2_above_s_by_5cm": 8.759,
+ "mb": 445.0,
+ "minutes": 22.1,
+ "bbox": null
+}

@@ -1,0 +1,17 @@
+{
+ "source_domain": "v4_refreeze_swz",
+ "source_fingerprint": "faces=4881654 boundary_edges=4388 sha(z,mask)=90cc7468614a5814",
+ "target_domain": "v4_refreeze_swz_v11",
+ "target_fingerprint": "faces=4881654 boundary_edges=4388 sha(z,mask)=4bc97aae885f0aa4",
+ "sha": "4bc97aae885f0aa4",
+ "bed": "_subgrid_v1_1c",
+ "faces_set": 3936632,
+ "faces_changed": 15746,
+ "delta_p1_p5_p50_p95_p99": [
+  -6.069275649971962,
+  -3.606690841911381,
+  -0.3042467285156252,
+  0.027319772958755595,
+  1.4247491464843698
+ ]
+}

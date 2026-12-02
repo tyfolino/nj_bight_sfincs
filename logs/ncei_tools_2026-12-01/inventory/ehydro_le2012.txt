@@ -1,0 +1,14 @@
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/ER_01_EAS_20120820_CS_3843_75X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/HD_01_HUD_20120213_CS_3748_30X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NY_06_NJP_20120911_CS_3867_40X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NY_03_SHC_20120621_CS_3840_45X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/RR_01_RAR_20120726_CS_3844_15X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NB_05_PHD_20121217_CS_3909_15X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NJ_01_RRR_20120419_CS_3822_30X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NB_04_PNE_20120605_CS_3834_15X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NJ_04_AKS_20120620_CS_3825_15X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NB_05_PHD_20120605_CS_3834_15X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NB_02_SEL_20121217_CS_3910_15X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NJ_06_KVK_20121227_CS_3916_15X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/NB_03_PEL_20121217_CS_3908_15X.ZIP
+https://ehydroprod.blob.core.usgovcloudapi.net/ehydro-surveys/CENAN/BT_01_BUT_20121212_CS_3913_30X.ZIP

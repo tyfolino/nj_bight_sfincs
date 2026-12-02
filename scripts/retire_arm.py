@@ -100,6 +100,8 @@ KEEP_GLOBS = (
     "sfincs_inlets.w*",  # inlet wavemaker forcing (.wvm/.wfp/.whi/.wst/.wti; KB-sized inputs)
 )
 KEEP_DIRS = {"gis", "gallery"}  # gallery: the PNG figures (nj_sfincs/gallery.py), small
+# a dated gallery (e.g. gallery_6p25m_2026-11-09: PNGs + manifest, MB)
+KEEP_DIR_GLOBS = ("gallery_*",)
 DELETE_FILES = {
     "sfincs_map.nc",
     "snapwave.upw",
@@ -109,7 +111,11 @@ DELETE_FILES = {
     "sfincs_subgrid.nc",
     "roughness.nc",
 }
-DELETE_GLOBS = ("*.rst", "sfincs.*.rst")
+DELETE_GLOBS = (
+    "*.rst",
+    "sfincs.*.rst",
+    "floodmap_hmax_lev3.*.tif",  # a superseded floodmap variant (e.g. .pre_native.tif): re-makeable
+)
 DELETE_DIRS = {"subgrid"}
 GALLERY = "floodmaps"
 RETIRED = "_retired"
@@ -157,7 +163,7 @@ class Plan:
 
 def _classify(name: str, is_dir: bool) -> str | None:
     if is_dir:
-        if name in KEEP_DIRS:
+        if name in KEEP_DIRS or any(fnmatch.fnmatch(name, g) for g in KEEP_DIR_GLOBS):
             return "KEEP"
         if name in DELETE_DIRS:
             return "DELETE"

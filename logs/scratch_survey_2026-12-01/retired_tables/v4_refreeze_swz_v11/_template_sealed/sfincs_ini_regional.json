@@ -1,0 +1,12 @@
+{
+ "base_level_zsini": 0.0,
+ "active_points": 3965303,
+ "regions": [
+  {
+   "name": "overpeck_pool_behind_NJ00799",
+   "geojson": "data/structures_v4/overpeck_pool.geojson",
+   "level": -1.005,
+   "active_faces": 3313
+  }
+ ]
+}

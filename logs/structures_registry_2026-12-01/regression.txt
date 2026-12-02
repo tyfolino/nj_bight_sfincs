@@ -1,0 +1,105 @@
+REGRESSION + DATED COMPOSITION, compose_weirs.py (run 2026-12-01)
+
+A. Pure reproduction (--legacy): the geometry store reproduces today's files byte for byte
+  vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_seabright_nj2.weir: 52 composed / 52 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
+    drn: 1 line(s), identical to the Cohansey valve file all three use = True
+  vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_nwbulkhead_seabright_nj2_bed2026.weir: 53 composed / 53 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
+    drn: 1 line(s), identical to the Cohansey valve file all three use = True
+  vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 61 composed / 61 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
+    drn: 1 line(s), identical to the Cohansey valve file all three use = True
+
+B1. 2012 storm, dates + today's variant choices: must equal the 2012 premier
+  date 2012-10-29 gates=shut bed=2012 policy=legacy -> composed/B1_2012-10-29_shut_legacy_bed2012.weir (52 polylines, md5 bd4cec78b98d811f89918fe14138c637); drn: cohansey_bacons_neck_gate_checkvalve
+  vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_seabright_nj2.weir: 52 composed / 52 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
+
+B2. 2026 storm, dates + today's variant choices: differences are DATE-DRIVEN only
+  date 2026-11-27 gates=shut bed=2026 policy=legacy -> composed/B2_2026-11-27_shut_legacy_bed2026.weir (58 polylines, md5 0289befa24fa0a024845ff512ad99a45); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve
+  vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_nwbulkhead_seabright_nj2_bed2026.weir: 58 composed / 53 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
+    + ADDED   portmonmouth_c2_pews_pumpstation_levee (3 rows)
+    + ADDED   portmonmouth_c2_pews_tide_gate (2 rows)
+    + ADDED   portmonmouth_c2c3_east_wall (13 rows)
+    + ADDED   portmonmouth_c3_old_pm_rd_closure_gate (2 rows)
+    + ADDED   portmonmouth_c3_floodwall_east (7 rows)
+    TODO (stands on 2026-11-27, NO GEOMETRY, not written): pvsc_newark_bay_plant_perimeter_floodwall
+
+B3. same, against the 12-01 Port Monmouth side run (P26 + the 5 PM lines appended)
+  date 2026-11-27 gates=shut bed=2026 policy=legacy -> composed/B3_2026-11-27_shut_legacy_bed2026.weir (58 polylines, md5 0289befa24fa0a024845ff512ad99a45); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve
+  vs sfincs.weir: 58 composed / 58 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=False
+    TODO (stands on 2026-11-27, NO GEOMETRY, not written): pvsc_newark_bay_plant_perimeter_floodwall
+
+B4. 2026 normal weather, dates + today's choices: must equal the normal-weather file
+  date 2026-11-27 gates=open bed=2026 policy=legacy -> composed/B4_2026-11-27_open_legacy_bed2026.weir (61 polylines, md5 5e535d1af8dfa1a1a2830877f553cf65); drn: cohansey_bacons_neck_gate_checkvalve
+  vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 61 composed / 61 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
+    TODO (stands on 2026-11-27, NO GEOMETRY, not written): pvsc_newark_bay_plant_perimeter_floodwall
+
+C1. 2012 storm, era variants (PROPOSED 2012 set)
+  date 2012-10-29 gates=shut bed=2012 policy=era -> composed/C1_2012-10-29_shut_era_bed2012.weir (52 polylines, md5 cd517d2ead45f05c7bd77a294e44e715); drn: cohansey_bacons_neck_gate_checkvalve
+  vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_seabright_nj2.weir: 52 composed / 52 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
+    ~ CHANGED keansburg_levee_waackaack_gate_fixed: 12 crests differ, 0 positions differ (of 172), crest change -1.83..-0.49 m
+    ~ CHANGED east_keansburg_bayfront_dune: 3 crests differ, 0 positions differ (of 229), crest change -0.93..-0.40 m
+
+C2. Dec 2026 storm, era variants (PROPOSED Dec 2026 storm set)
+  date 2026-12-31 gates=shut bed=2026 policy=era -> composed/C2_2026-12-31_shut_era_bed2026.weir (61 polylines, md5 68a9aae18031f9add238982147868242); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve
+  vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_nwbulkhead_seabright_nj2_bed2026.weir: 61 composed / 53 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
+    + ADDED   elizabeth_rb_mesh_guard_m1 (31 rows)
+    + ADDED   elizabeth_rb_mesh_guard_m2 (21 rows)
+    + ADDED   elizabeth_rb_mesh_guard_a1 (11 rows)
+    + ADDED   portmonmouth_c2_pews_pumpstation_levee (3 rows)
+    + ADDED   portmonmouth_c2_pews_tide_gate (2 rows)
+    + ADDED   portmonmouth_c2c3_east_wall (13 rows)
+    + ADDED   portmonmouth_c3_old_pm_rd_closure_gate (2 rows)
+    + ADDED   portmonmouth_c3_floodwall_east (7 rows)
+    ~ CHANGED bayway_elizabeth_river_wall_nld1205000013: 29 crests differ, 0 positions differ (of 29), crest change -1.24..+1.13 m
+    ~ CHANGED elizabeth_rb_south_upstream_tie: 10 crests differ, 0 positions differ (of 10), crest change -0.14..+2.96 m
+    ~ CHANGED elizabeth_lb_south_east_tie: 13 crests differ, 0 positions differ (of 13), crest change -0.29..+0.04 m
+    ~ CHANGED rahway_sb_rb_upstream_tie: 8 crests differ, 0 positions differ (of 9), crest change -0.02..+0.08 m
+    ~ CHANGED rahway_sb_west_flank_lidar_sill: 56 crests differ, 0 positions differ (of 61), crest change -0.19..+0.32 m
+    ~ CHANGED elizabeth_rb_south_bayway_gap_lidar_sill: 36 crests differ, 0 positions differ (of 39), crest change -2.99..+0.40 m
+    ~ CHANGED elizabeth_rb_upstream_strip_lidar_sill: 9 crests differ, 0 positions differ (of 9), crest change -0.14..+0.15 m
+    ~ CHANGED elizabeth_rb_south_rail_corridor_lidar_sill: 41 crests differ, 0 positions differ (of 41), crest change -1.02..+0.18 m
+    ~ CHANGED elizabeth_rb_mesh_guard_1: 32 crests differ, 0 positions differ (of 32), crest change -0.71..+0.18 m
+    ~ CHANGED elizabeth_rb_mesh_guard_2: 21 -> 19 rows
+    ~ CHANGED elizabeth_rb_mesh_guard_3: 16 crests differ, 0 positions differ (of 16), crest change -0.15..+0.05 m
+    ~ CHANGED elizabeth_rb_mesh_guard_4: 21 crests differ, 0 positions differ (of 21), crest change -0.28..+0.26 m
+    ~ CHANGED elizabeth_rb_mesh_guard_5: 11 crests differ, 0 positions differ (of 11), crest change -0.21..+0.37 m
+    ~ CHANGED rahway_sb_mesh_guard_9: 16 crests differ, 0 positions differ (of 16), crest change +0.04..+0.17 m
+    ~ CHANGED rahway_sb_mesh_guard_10: 10 crests differ, 0 positions differ (of 11), crest change -0.20..+0.12 m
+    TODO (stands on 2026-12-31, NO GEOMETRY, not written): pvsc_newark_bay_plant_perimeter_floodwall
+
+C3. Dec 2026 inundation, era variants (PROPOSED Dec 2026 inundation set)
+  date 2026-12-31 gates=open bed=2026 policy=era -> composed/C3_2026-12-31_open_era_bed2026.weir (61 polylines, md5 5e535d1af8dfa1a1a2830877f553cf65); drn: cohansey_bacons_neck_gate_checkvalve
+  vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 61 composed / 61 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
+    TODO (stands on 2026-12-31, NO GEOMETRY, not written): pvsc_newark_bay_plant_perimeter_floodwall
+
+C4. 2012 inundation, era variants (no such file today; compared with NW for orientation)
+  date 2012-10-29 gates=open bed=2012 policy=era -> composed/C4_2012-10-29_open_era_bed2012.weir (54 polylines, md5 7c2f63a9c406542325b4d21c706e7409); drn: cohansey_bacons_neck_gate_checkvalve
+  vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 54 composed / 61 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
+    - DROPPED elizabeth_rb_mesh_guard_m1 (31 rows)
+    - DROPPED elizabeth_rb_mesh_guard_m2 (21 rows)
+    - DROPPED elizabeth_rb_mesh_guard_a1 (11 rows)
+    - DROPPED portmonmouth_c2_pews_pumpstation_levee (3 rows)
+    - DROPPED portmonmouth_c2c3_east_wall (13 rows)
+    - DROPPED portmonmouth_c3_floodwall_east (7 rows)
+    - DROPPED north_wildwood_beachfront_bulkhead_2nd_16th_ave_2026bed (18 rows)
+    ~ CHANGED keansburg_levee_waackaack_gate_fixed_east: 12 crests differ, 0 positions differ (of 156), crest change -1.83..-0.49 m
+    ~ CHANGED east_keansburg_bayfront_dune: 3 crests differ, 0 positions differ (of 229), crest change -0.93..-0.40 m
+    ~ CHANGED bayway_elizabeth_river_wall_nld1205000013: 29 crests differ, 0 positions differ (of 29), crest change -1.13..+1.24 m
+    ~ CHANGED elizabeth_rb_south_upstream_tie: 10 crests differ, 0 positions differ (of 10), crest change -2.96..+0.14 m
+    ~ CHANGED elizabeth_lb_south_east_tie: 13 crests differ, 0 positions differ (of 13), crest change -0.04..+0.29 m
+    ~ CHANGED rahway_sb_rb_upstream_tie: 8 crests differ, 0 positions differ (of 9), crest change -0.08..+0.02 m
+    ~ CHANGED rahway_sb_west_flank_lidar_sill: 56 crests differ, 0 positions differ (of 61), crest change -0.32..+0.19 m
+    ~ CHANGED elizabeth_rb_south_bayway_gap_lidar_sill: 36 crests differ, 0 positions differ (of 39), crest change -0.40..+2.99 m
+    ~ CHANGED elizabeth_rb_upstream_strip_lidar_sill: 9 crests differ, 0 positions differ (of 9), crest change -0.15..+0.14 m
+    ~ CHANGED elizabeth_rb_south_rail_corridor_lidar_sill: 41 crests differ, 0 positions differ (of 41), crest change -0.18..+1.02 m
+    ~ CHANGED elizabeth_rb_mesh_guard_1: 32 crests differ, 0 positions differ (of 32), crest change -0.18..+0.71 m
+    ~ CHANGED elizabeth_rb_mesh_guard_2: 19 -> 21 rows
+    ~ CHANGED elizabeth_rb_mesh_guard_3: 16 crests differ, 0 positions differ (of 16), crest change -0.05..+0.15 m
+    ~ CHANGED elizabeth_rb_mesh_guard_4: 21 crests differ, 0 positions differ (of 21), crest change -0.26..+0.28 m
+    ~ CHANGED elizabeth_rb_mesh_guard_5: 11 crests differ, 0 positions differ (of 11), crest change -0.37..+0.21 m
+    ~ CHANGED rahway_sb_mesh_guard_9: 16 crests differ, 0 positions differ (of 16), crest change -0.17..-0.04 m
+    ~ CHANGED rahway_sb_mesh_guard_10: 10 crests differ, 0 positions differ (of 11), crest change -0.12..+0.20 m
+    FALLBACK bed: elizabeth_rb_south_nld4505000007 has no 2012-bed variant for gates=open; used open_ground2026 (2026 bed)
+    FALLBACK bed: elizabeth_lb_south_nld4505000009 has no 2012-bed variant for gates=open; used open_ground2026 (2026 bed)
+    FALLBACK bed: rahway_south_branch_rb_nld4505000027 has no 2012-bed variant for gates=open; used open_ground2026 (2026 bed)
+
+REQUIRED CHECKS (A, B1, B4) PASS = True

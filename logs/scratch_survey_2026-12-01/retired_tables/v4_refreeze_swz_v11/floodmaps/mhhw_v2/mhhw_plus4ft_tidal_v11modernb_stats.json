@@ -1,0 +1,72 @@
+{
+ "mhh": {
+  "ndays": 28,
+  "days_needed": 14,
+  "faces_drawn": 3304339,
+  "faces_noisy_blanked": 370,
+  "faces_wet_but_under_half": 733,
+  "noisy_list": "/scratch/tpj8/engine_gate/ak_noise_metrics/fT.npy",
+  "tide_stats": "experiments/v4_refreeze_swz_v11/floodmaps/mhhw_v2/mhhw_plus4ft_tidal_v11modernb_tide_stats.nc",
+  "kind": "mhh",
+  "offset_m": 1.22,
+  "bed": "/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/bed-modernb+tide-4ft+weir-normalweather/subgrid/dep_subgrid_merged.tif",
+  "bed_px_m": 3.125,
+  "lattice_window": [
+   0,
+   0,
+   59920,
+   80336
+  ],
+  "km2_pixels_on_a_drawn_face": 5860.54,
+  "km2_pixels_off_mesh": 10.95,
+  "km2_wet_before_land_rule": 5420.55,
+  "km2_normally_wet_dropped": 4662.2,
+  "km2_land": 758.305,
+  "km2_land_ge_015": 681.2,
+  "km2_land_ge_030": 608.85,
+  "depth_p50_p99_max": [
+   0.727,
+   1.227,
+   1.964
+  ],
+  "km2_above_s_by_5cm": 3.69,
+  "mb": 525.5,
+  "minutes": 22.1,
+  "bbox": null
+ },
+ "max": {
+  "ndays": 28,
+  "days_needed": 1,
+  "faces_drawn": 3305072,
+  "faces_noisy_blanked": 370,
+  "faces_wet_but_under_half": 0,
+  "noisy_list": "/scratch/tpj8/engine_gate/ak_noise_metrics/fT.npy",
+  "tide_stats": "experiments/v4_refreeze_swz_v11/floodmaps/mhhw_v2/mhhw_plus4ft_tidal_v11modernb_tide_stats.nc",
+  "kind": "max",
+  "offset_m": 1.22,
+  "bed": "/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/bed-modernb+tide-4ft+weir-normalweather/subgrid/dep_subgrid_merged.tif",
+  "bed_px_m": 3.125,
+  "lattice_window": [
+   0,
+   0,
+   59920,
+   80336
+  ],
+  "km2_pixels_on_a_drawn_face": 5861.75,
+  "km2_pixels_off_mesh": 10.95,
+  "km2_wet_before_land_rule": 5516.37,
+  "km2_normally_wet_dropped": 4663.5,
+  "km2_land": 852.863,
+  "km2_land_ge_015": 782.826,
+  "km2_land_ge_030": 711.48,
+  "depth_p50_p99_max": [
+   0.872,
+   1.453,
+   2.31
+  ],
+  "km2_above_s_by_5cm": 113.351,
+  "mb": 562.8,
+  "minutes": 22.3,
+  "bbox": null
+ }
+}

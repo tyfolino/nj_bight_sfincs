@@ -1,0 +1,9 @@
+DEM (216, 324) eHydro-covered px 33428
+stack weight values [1. 3.]
+provenance bitmask values (array([1], dtype=uint32), array([69984]))
+DEM - eHydro on eHydro px: n 33428 median -0.000 p5 -0.044 p95 +0.043
+DEM - CUDEM on eHydro px: n 33428 median +0.194 p5 -0.372 p95 +1.343
+DEM - CUDEM off eHydro px: n 36556 median +0.000 p5 -0.000 p95 +0.000
+px where stack weight==3: 33228  of which eHydro-covered: 33228
+1a6648e4a104_mask.tif ehydro_hudson_utm.tif|1154433B px 33228
+2600575b0e27_mask.tif cudem_hudson.tif|11463144B px 69984

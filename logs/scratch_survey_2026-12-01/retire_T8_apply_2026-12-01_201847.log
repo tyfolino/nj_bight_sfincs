@@ -1,0 +1,164 @@
+== quota before
+scratch    root       USR          1.095T         1T         2T     946.6M   5 days |   219622       0        0      486     none DSSP.amarel
+== 1. runs
+scratch quota before: scratch    root       USR          1.095T         1T         2T     946.6M   5 days |   219622       0        0      486     none DSSP.amarel
+== p4-premier+weir-elizabeth-rahway   (/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/p4-premier+weir-elizabeth-rahway)
+  DELETE dir subgrid                                        31.99 G  nlink=3
+  DELETE     sfincs_map.nc                                  10.55 G  
+  DELETE     sfincs.nc                                       2.26 G  nlink=4
+  DELETE     roughness.nc                                    1.76 G  nlink=3
+  DELETE     sfincs_subgrid.nc                               1.59 G  nlink=3
+  KEEP       sfincs_netamuv.nc                               0.21 G  nlink=2
+  KEEP       sfincs_netamp.nc                                0.11 G  nlink=2
+  KEEP       sfincs_cnb.nc                                   0.06 G  nlink=2
+  KEEP       sfincs_netampr.nc                               0.04 G  nlink=2
+  KEEP       sfincs_ini_regional.bin                         0.02 G  
+  KEEP   dir gallery                                         0.00 G  
+  KEEP   dir gallery_6p25m_2026-11-09                        0.00 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  nlink=3
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       snapwave.bds                                    0.00 G  nlink=3
+  KEEP       snapwave.bhs                                    0.00 G  nlink=3
+  KEEP       snapwave.btp                                    0.00 G  nlink=3
+  KEEP       snapwave.bwd                                    0.00 G  nlink=3
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs.wvm                                      0.00 G  nlink=3
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  nlink=3
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  nlink=3
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       snapwave.bnd                                    0.00 G  nlink=3
+  KEEP       engine.txt                                      0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       restart_history.txt                             0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  apparent reclaim 48.16 G   TRUE reclaim 10.55 G (nlink == 1 only)   keeps 32 (0.45 G)
+== BRACKET+inlet-setup+p4-nowaves   (/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/BRACKET+inlet-setup+p4-nowaves)
+  KEEP       sfincs_netbndbzsbzifile.nc                      0.00 G  
+  KEEP       sfincs_his.nc                                   0.00 G  
+  KEEP   dir gis                                             0.00 G  
+  KEEP       sfincs.weir                                     0.00 G  
+  KEEP       sfincs_netsrcdisfile.nc                         0.00 G  
+  KEEP       sfincs.log                                      0.00 G  
+  KEEP       sfincs_inlets.whi                               0.00 G  
+  KEEP       sfincs_inlets.wst                               0.00 G  
+  KEEP       sfincs_inlets.wti                               0.00 G  
+  KEEP       provenance.txt                                  0.00 G  
+  KEEP       subgrid_provenance.txt                          0.00 G  
+  KEEP       subgrid_subgrid_diff.json                       0.00 G  
+  KEEP       sfincs.obs                                      0.00 G  
+  KEEP       sfincs.crs                                      0.00 G  
+  KEEP       sfincs.inp                                      0.00 G  
+  KEEP       face_z_report.json                              0.00 G  
+  KEEP       sfincs_cnb.json                                 0.00 G  
+  KEEP       sfincs_inlets.wvm                               0.00 G  
+  KEEP       sfincs_ini_regional.json                        0.00 G  
+  KEEP       sfincs_inlets.wfp                               0.00 G  
+  KEEP       .subgrid_sha256                                 0.00 G  
+  KEEP       .staged_ok                                      0.00 G  
+  apparent reclaim 0.00 G   TRUE reclaim 0.00 G (nlink == 1 only)   keeps 22 (0.00 G)
+
+2 arm(s) plannable, 0 refused; TRUE reclaim if applied 10.55 G (apparent 48.16 G)
+  retired p4-premier+weir-elizabeth-rahway: kept 32, deleted 5, true reclaim 10.55 G → /cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/_retired/p4-premier+weir-elizabeth-rahway
+  retired BRACKET+inlet-setup+p4-nowaves: kept 22, deleted 0, true reclaim 0.00 G → /cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz_v11/_retired/BRACKET+inlet-setup+p4-nowaves
+scratch quota after:  scratch    root       USR          1.086T         1T         2T      1.48G   5 days |   219623       0        0      485     none DSSP.amarel
+rc=0
+== 2. bulk dirs
+-- v4_refreeze_swz/_template_sealed: 39 G apparent, 35 files
+   record sfincs.obs (2259 B)
+   record sfincs.inp (1953 B)
+   record face_z_report.json (529 B)
+   record sfincs_ini_regional.json (227 B)
+   record .subgrid_sha256 (97 B)
+   record sfincs.weir (25493 B)
+   record sfincs_netbndbzsbzifile.nc (15372 B)
+   record sfincs.crs (1886 B)
+   record snapwave.bhs (81480 B)
+   record snapwave.bnd (1587 B)
+   record snapwave.bds (81480 B)
+   record provenance.txt (5841 B)
+   record gis/bnd.geojson (555 B)
+   record gis/region.geojson (214374 B)
+   record gis/dis.geojson (10774 B)
+   record gis/obs.geojson (7470 B)
+   record sfincs_netamp.nc (944102 B)
+   record snapwave.btp (81480 B)
+   record sfincs_netsrcdisfile.nc (16085 B)
+   record snapwave.bwd (81480 B)
+   record sfincs_netamuv.nc (1874882 B)
+   removed v4_refreeze_swz/_template_sealed
+-- v4_refreeze_swz/_subgrid_v1_1c: 34 G apparent, 14 files
+   record sfincs.inp (1953 B)
+   record subgrid_diff.json (3400 B)
+   record provenance.txt (3665 B)
+   removed v4_refreeze_swz/_subgrid_v1_1c
+-- v4_refreeze_swz/_subgrid_modern2026b: 30 G apparent, 15 files
+   record sfincs.inp (1953 B)
+   record .subgrid_sha256 (97 B)
+   record subgrid_diff.json (3442 B)
+   record provenance.txt (5019 B)
+   removed v4_refreeze_swz/_subgrid_modern2026b
+-- v4_refreeze_swz/floodmaps: 1 G apparent, 6 files
+   removed v4_refreeze_swz/floodmaps
+-- v4_refreeze_swz_v11/_template_sealed: 39 G apparent, 35 files
+   record sfincs.obs (2259 B)
+   record sfincs.inp (1953 B)
+   record face_z_report.json (506 B)
+   record sfincs_ini_regional.json (227 B)
+   record .subgrid_sha256 (97 B)
+   record sfincs.weir (25493 B)
+   record sfincs_netbndbzsbzifile.nc (15372 B)
+   record sfincs.crs (1886 B)
+   record snapwave.bhs (81480 B)
+   record snapwave.bnd (1587 B)
+   record snapwave.bds (81480 B)
+   record provenance.txt (6148 B)
+   record gis/bnd.geojson (555 B)
+   record gis/region.geojson (214374 B)
+   record gis/dis.geojson (10774 B)
+   record gis/obs.geojson (7470 B)
+   record sfincs_netamp.nc (944102 B)
+   record snapwave.btp (81480 B)
+   record sfincs_netsrcdisfile.nc (16085 B)
+   record snapwave.bwd (81480 B)
+   record sfincs_netamuv.nc (1874882 B)
+   removed v4_refreeze_swz_v11/_template_sealed
+-- v4_refreeze_swz_v11/_subgrid_v1_1c: 34 G apparent, 15 files
+   record sfincs.inp (1953 B)
+   record .subgrid_sha256 (97 B)
+   record subgrid_diff.json (3400 B)
+   record provenance.txt (3972 B)
+   removed v4_refreeze_swz_v11/_subgrid_v1_1c
+-- v4_refreeze_swz_v11/_subgrid_modern2026b: 30 G apparent, 15 files
+   record sfincs.inp (1953 B)
+   record .subgrid_sha256 (97 B)
+   record subgrid_diff.json (3442 B)
+   record provenance.txt (5301 B)
+   removed v4_refreeze_swz_v11/_subgrid_modern2026b
+-- v4_refreeze_swz_v11/floodmaps: 6 G apparent, 44 files
+   record denoised_mhhw/v11modernb_tidal0ft_surface.nc.json (1507 B)
+   record denoised_mhhw/v11modernb_stap2050_surface.nc.json (1299 B)
+   record denoised_mhhw/v11modernb_tidal2ft_surface.nc.json (1505 B)
+   record denoised_mhhw/v11modernb_msl2026_0ft_surface.nc.json (1519 B)
+   record denoised_mhhw/v11modernb_stap2100ssp245_surface.nc.json (1310 B)
+   record denoised_mhhw/v11modernb_tidal4ft_surface.nc.json (1506 B)
+   record mhhw_v2/mhhw_plus2ft_tidal_v11modernb_stats.json (1918 B)
+   record mhhw_v2/mhhw_plus4ft_stillwater_v11modernb_depth.json (883 B)
+   record mhhw_v2/mhhw_plus2ft_stillwater_v11modernb_depth.json (884 B)
+   record mhhw_v2/mhhw_plus0ft_tidal_v11modernb_stats.json (1908 B)
+   record mhhw_v2/mhhw_plus0ft_tidal_v11v11c_stats.json (1902 B)
+   record mhhw_v2/msl2026_plus0ft_tidal_v11modernb_stats.json (1932 B)
+   record mhhw_v2/mhhw_plus4ft_tidal_v11modernb_stats.json (1914 B)
+   record slr_stap/stap2050_tidal_v11modernb_stats.json (1923 B)
+   record slr_stap/stap2100ssp245_tidal_v11modernb_stats.json (1945 B)
+   removed v4_refreeze_swz_v11/floodmaps
+== quota after (mmlsquota lags ~10 min)
+scratch    root       USR           1017G         1T         2T     1.493G     none |   219490       0        0      454     none DSSP.amarel

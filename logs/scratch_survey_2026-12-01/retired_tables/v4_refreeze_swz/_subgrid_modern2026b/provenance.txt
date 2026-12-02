@@ -1,0 +1,229 @@
+{
+  "built": "2026-11-07T08:18:27",
+  "domain": "v4_refreeze_swz",
+  "template": "/cache/home/tpj8/nj_bight_sfincs/experiments/v4_refreeze_swz/_template_sealed",
+  "fingerprint": "faces=4881654 boundary_edges=4388 sha(z,mask)=90cc7468614a5814",
+  "prepended_tiers": [],
+  "overlay_tiers": [
+    "modern_land_paint_2026b",
+    "modern_land_lower_2026b:min",
+    "riverbeds_v4",
+    "shrewsbury_ehydro_2015",
+    "ehydro_south",
+    "ehydro_nj",
+    "ehydro_raritan_ak",
+    "ehydro_south_v3",
+    "ehydro_hackensack_v4",
+    "ehydro_passaic_v4",
+    "bed_buildings_v4_cap10",
+    "inland_water_bed_v4",
+    "alloway_pool_v4",
+    "silver_pool_v4",
+    "usace_unpave_v4",
+    "ehydro_harbour_v4",
+    "ehydro_refreeze_cenan_v4",
+    "usace_unpave_backbay_v4",
+    "riverbed_sayreville_v4",
+    "littleegg_channel_v4",
+    "riverbeds_hierarchy_v4e",
+    "bluetopo_newer_2026",
+    "ehydro_latest_2026",
+    "lake_fix_v4:min",
+    "creek_bed_nj10ft_v4:min",
+    "deck_fix_v4b_modern:min",
+    "nbi_open_v4:min",
+    "deck_fix_modern_b:min"
+  ],
+  "reproj_method": "nearest",
+  "elevation_list": [
+    {
+      "elevation": "ehydro_passaic_v4"
+    },
+    {
+      "elevation": "ehydro_hackensack_v4"
+    },
+    {
+      "elevation": "ehydro_south_v3"
+    },
+    {
+      "elevation": "ehydro_raritan_ak"
+    },
+    {
+      "elevation": "ehydro_nj"
+    },
+    {
+      "elevation": "ehydro_south"
+    },
+    {
+      "elevation": "shrewsbury_ehydro_2015"
+    },
+    {
+      "elevation": "riverbeds_v4"
+    },
+    {
+      "elevation": "usace_nj_2010_v3"
+    },
+    {
+      "elevation": "coned_sw_raritan"
+    },
+    {
+      "elevation": "cudem_nj_v3"
+    },
+    {
+      "elevation": "cudem_delaware_v4"
+    },
+    {
+      "elevation": "nj_10ft_dem_v4",
+      "zmin": 0.001
+    },
+    {
+      "elevation": "cudem13_v3"
+    },
+    {
+      "elevation": "dep3_v4"
+    },
+    {
+      "elevation": "gmrt_v4"
+    },
+    {
+      "elevation": "modern_land_paint_2026b",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "modern_land_lower_2026b",
+      "merge_method": "overlay_min"
+    },
+    {
+      "elevation": "riverbeds_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "shrewsbury_ehydro_2015",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_south",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_nj",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_raritan_ak",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_south_v3",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_hackensack_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_passaic_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "bed_buildings_v4_cap10",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "inland_water_bed_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "alloway_pool_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "silver_pool_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "usace_unpave_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_harbour_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_refreeze_cenan_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "usace_unpave_backbay_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "riverbed_sayreville_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "littleegg_channel_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "riverbeds_hierarchy_v4e",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "bluetopo_newer_2026",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "ehydro_latest_2026",
+      "merge_method": "overlay"
+    },
+    {
+      "elevation": "lake_fix_v4",
+      "merge_method": "overlay_min"
+    },
+    {
+      "elevation": "creek_bed_nj10ft_v4",
+      "merge_method": "overlay_min"
+    },
+    {
+      "elevation": "deck_fix_v4b_modern",
+      "merge_method": "overlay_min"
+    },
+    {
+      "elevation": "nbi_open_v4",
+      "merge_method": "overlay_min"
+    },
+    {
+      "elevation": "deck_fix_modern_b",
+      "merge_method": "overlay_min"
+    }
+  ],
+  "roughness_list": [
+    {
+      "lulc": "nlcd_2012_v4",
+      "reclass_table": "/cache/home/tpj8/nj_bight_sfincs/data/roughness/NLCD_CONUS_mapping.csv"
+    },
+    {
+      "manning": "manning_developed_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "manning": "manning_water_v4",
+      "merge_method": "overlay"
+    },
+    {
+      "manning": "manning_channel_v4e",
+      "merge_method": "overlay"
+    }
+  ],
+  "nr_subgrid_pixels": 16,
+  "nr_levels": 10,
+  "seconds": 1536,
+  "manning_overlay_tiers": [
+    "manning_developed_v4",
+    "manning_water_v4",
+    "manning_channel_v4e"
+  ],
+  "builder": "nj_sfincs.subgrid_parallel (scripts/rebuild_subgrid_parallel.py)",
+  "workers": 16
+}

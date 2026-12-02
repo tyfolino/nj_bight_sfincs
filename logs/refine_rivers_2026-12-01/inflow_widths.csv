@@ -1,0 +1,62 @@
+site,river,Qpeak_m3s,DA_km2,w_nhd_area,w_lidar_edge,w_lidar_range,w_lidar_bank,w_curve,dem,cell_now_m,bed_m,width_m,method,cells_25m,cells_now
+01410150,E Br Bass River,1.0,10.0,,75.5,54-inf,87.0,4.0,cudem_nj_1/9,100.0,5.8,4.0,Bieger curve (lidar: pond / flat),0.2,0.04
+01483165,Spring Mill Branch,1.8,3.0,,15.0,7-23,15.0,4.0,cudem_nj_1/9,100.0,4.5,4.0,Bieger curve (lidar: pond / flat),0.2,0.04
+01483200,Blackbird Creek,5.5,10.0,,34.0,6-91,43.0,5.0,cudem_nj_1/9,200.0,8.5,5.0,Bieger curve (lidar: pond / flat),0.2,0.02
+01483170,Dove Nest Branch,3.2,9.0,,23.0,8-34,40.0,5.0,cudem_nj_1/9,100.0,4.9,5.0,Bieger curve (lidar: pond / flat),0.2,0.05
+01407705,Shark River,15.4,23.0,,5.0,3-14,6.0,7.0,cudem_nj_1/9,100.0,5.1,5.0,lidar x-section,0.2,0.05
+01410500,Absecon Creek,2.3,31.0,,,inf-inf,inf,7.0,cudem_nj_1/9,100.0,6.4,7.0,Bieger curve (lidar: pond / flat),0.3,0.07
+01477800,Shellpot Creek,30.4,17.0,,,,,7.0,,200.0,,7.0,Bieger curve (lidar: pond / flat),0.3,0.04
+01408900,Cedar Creek,5.8,118.0,7.0,23.0,10-inf,inf,13.0,cudem_nj_1/9,100.0,5.2,7.0,NHD area,0.3,0.07
+01408120,N Br Metedeconk,7.2,76.0,7.0,9.0,8-18,137.0,10.0,cudem_nj_1/9,100.0,6.2,7.0,NHD area,0.3,0.07
+01407760,Jumping Brook (Shark R. trib.),2.5,13.0,,7.0,2-17,8.0,6.0,cudem_nj_1/9,200.0,10.4,7.0,lidar x-section,0.3,0.04
+01409810,W Br Wading River,19.2,217.0,7.0,13.0,12-32,inf,15.0,nj_10ft_2014-19 (water=0),100.0,6.3,7.0,NHD area,0.3,0.07
+01477120,Raccoon Creek,3.9,60.0,8.0,9.0,8-12,12.0,8.0,nj_10ft_2014-19 (water=0),200.0,5.6,8.0,NHD area,0.3,0.04
+01484100,Beaverdam Branch (Mispillion trib.),12.2,25.0,,,17-inf,inf,8.0,cudem_nj_1/9,100.0,5.7,8.0,Bieger curve (lidar: pond / flat),0.3,0.08
+01409400,Mullica,7.3,108.0,8.0,85.0,41-inf,inf,15.0,nj_10ft_2014-19 (water=0),100.0,6.3,8.0,NHD area,0.3,0.08
+01467081,S Br Pennsauken Creek,7.1,14.0,8.0,3.0,3-7,6.0,6.0,nj_10ft_2014-19 (water=0),100.0,9.1,8.0,NHD area,0.3,0.08
+01467150,Cooper River,7.2,37.0,8.0,12.0,7-55,29.0,8.0,cudem_nj_1/9,100.0,5.2,8.0,NHD area,0.3,0.08
+01482500,Salem River,6.1,45.0,8.0,5.0,3-7,7.0,10.0,cudem_nj_1/9,25.0,-0.2,8.0,NHD area,0.3,0.32
+01409280,Westecunk Creek,3.9,40.0,,36.5,3-inf,inf,9.0,cudem_nj_1/9,100.0,5.5,9.0,Bieger curve (lidar: pond / flat),0.4,0.09
+01411300,Tuckahoe,4.3,48.0,,,inf-inf,inf,9.0,nj_10ft_2014-19 (water=0),100.0,6.4,9.0,Bieger curve (lidar: pond / flat),0.4,0.09
+01483155,Silver Lake trib. (Appoquinimink),2.9,4.0,,9.0,8-13,12.0,4.0,cudem_nj_1/9,100.0,6.2,9.0,lidar x-section,0.4,0.09
+01406050,Deep Run (South River),10.9,35.0,9.0,8.0,8-22,13.0,8.0,nj_10ft_2014-19 (water=0),200.0,7.9,9.0,NHD area,0.4,0.04
+01409210,Mill Creek (Manahawkin),5.1,51.0,,,6-inf,inf,9.0,cudem_nj_1/9,100.0,6.4,9.0,Bieger curve (lidar: pond / flat),0.4,0.09
+01409095,Oyster Creek,4.2,24.0,,10.0,4-53,inf,7.0,cudem_nj_1/9,100.0,5.6,10.0,lidar x-section,0.4,0.1
+01408151,S Br Metedeconk,3.7,75.0,,,5-inf,inf,10.0,cudem_nj_1/9,100.0,7.1,10.0,Bieger curve (lidar: pond / flat),0.4,0.1
+01465850,S Br Rancocas,21.3,165.0,11.0,18.0,13-39,46.0,14.0,nj_10ft_2014-19 (water=0),100.0,5.0,11.0,NHD area,0.4,0.11
+01407500,Swimming River (Navesink),9.9,127.0,,,inf-inf,inf,11.0,cudem_nj_1/9,200.0,10.1,11.0,Bieger curve (lidar: pond / flat),0.4,0.06
+01475001,Mantua Creek,15.8,28.0,11.0,12.0,9-62,20.0,9.0,cudem_nj_1/9,25.0,-0.1,11.0,NHD area,0.4,0.44
+01405030,Lawrence Brook,3.6,116.0,,115.0,29-inf,inf,12.0,nj_10ft_2014-19 (water=0),200.0,5.5,12.0,Bieger curve (lidar: pond / flat),0.5,0.06
+01412800,Cohansey,36.7,87.0,,12.0,8-58,inf,11.0,cudem_nj_1/9,100.0,5.2,12.0,lidar x-section,0.5,0.12
+01392500,Second River,3.9,30.0,12.0,8.0,4-9,9.0,13.0,cudem_nj_1/9,200.0,7.4,12.0,NHD area,0.5,0.06
+01408029,Manasquan,19.2,152.0,13.0,10.0,7-18,16.0,12.0,cudem_nj_1/9,100.0,6.4,13.0,NHD area,0.5,0.13
+01483700,St Jones,28.0,83.0,,13.0,13-inf,inf,11.0,cudem_de_1/9,100.0,3.9,13.0,lidar x-section,0.5,0.13
+01480015,Red Clay Creek,95.7,134.0,14.0,8.0,4-20,18.0,13.0,cudem_nj_1/9,25.0,-0.2,14.0,NHD area,0.6,0.56
+01410000,Oswego River,13.1,183.0,,38.0,10-inf,inf,15.0,nj_10ft_2014-19 (water=0),100.0,5.5,15.0,Bieger curve (lidar: pond / flat),0.6,0.15
+01393450,Elizabeth River,8.8,44.0,15.0,17.0,11-24,17.0,13.0,cudem_nj_1/9,200.0,10.3,15.0,NHD area,0.6,0.08
+01391500,Saddle River,6.2,138.0,15.0,19.0,8-32,19.0,25.0,cudem_nj_1/9,100.0,8.4,15.0,NHD area,0.6,0.15
+01464500,Crosswicks Creek,32.4,252.0,15.0,7.0,7-12,15.0,16.0,cudem_nj_1/9,25.0,-0.1,15.0,NHD area,0.6,0.6
+01475548,Cobbs Creek,36.0,52.0,16.0,14.0,13-19,21.0,9.0,cudem_nj_1/9,200.0,5.5,16.0,NHD area,0.6,0.08
+01411000,Great Egg Harbor,22.9,328.0,16.0,25.0,11-34,111.0,19.0,nj_10ft_2014-19 (water=0),100.0,7.6,16.0,NHD area,0.6,0.16
+01478000,Christina,61.5,63.0,16.0,13.0,4-46,16.0,12.0,cudem_nj_1/9,25.0,-0.2,16.0,NHD area,0.6,0.64
+01408500,Toms River,15.0,315.0,16.0,18.0,8-28,inf,18.0,cudem_nj_1/9,100.0,4.2,16.0,NHD area,0.6,0.16
+01395000,Rahway,4.5,97.0,17.0,14.0,13-17,19.0,21.0,nj_10ft_2014-19 (water=0),200.0,13.3,17.0,NHD area,0.7,0.08
+01479000,White Clay Creek,188.8,228.0,18.0,13.0,12-18,21.0,17.0,cudem_nj_1/9,25.0,-0.2,18.0,NHD area,0.7,0.72
+01465500,Neshaminy,91.8,567.0,18.0,55.0,7-59,inf,22.0,cudem_nj_1/9,200.0,6.3,18.0,NHD area,0.7,0.09
+01377000,Hackensack,2.6,150.0,21.0,13.0,7-16,27.0,33.0,cudem_nj_1/9,25.0,0.1,21.0,NHD area,0.8,0.84
+01377500,Pascack Brook,1.7,79.0,21.0,13.0,7-16,27.0,33.0,cudem_nj_1/9,25.0,0.1,21.0,NHD area,0.8,0.84
+01477000,Chester Creek,112.8,164.0,21.0,25.0,16-27,28.0,14.0,cudem_nj_1/9,25.0,-0.2,21.0,NHD area,0.8,0.84
+01467000,N Br Rancocas,23.2,358.0,24.0,27.0,16-44,inf,19.0,nj_10ft_2014-19 (water=0),100.0,5.4,24.0,NHD area,1.0,0.24
+01467048,Pennypack Creek,59.3,141.0,26.0,23.0,19-33,27.0,13.0,cudem_nj_1/9,25.0,-0.1,26.0,NHD area,1.0,1.04
+01411500,Maurice,20.4,423.0,36.0,73.0,22-120,inf,22.0,cudem_nj_1/9,25.0,0.0,36.0,NHD area,1.4,1.44
+01467087,Frankford Creek,88.6,79.0,38.0,40.0,11-51,46.0,11.0,cudem_nj_1/9,25.0,-0.0,38.0,NHD area,1.5,1.52
+01476480,Ridley Creek,85.2,91.0,38.0,18.0,13-41,25.0,12.0,cudem_nj_1/9,25.0,-0.1,38.0,NHD area,1.5,1.52
+01481500,Brandywine,272.3,819.0,59.0,61.0,24-90,70.0,26.0,cudem_de_1/9,50.0,-0.1,59.0,NHD area,2.4,1.18
+01389890,Passaic,48.1,2085.0,,,94-inf,inf,74.0,cudem_nj_1/9,25.0,7.6,74.0,Bieger curve (lidar: pond / flat),3.0,2.96
+01402000,Millstone,52.3,740.0,85.0,78.0,69-88,inf,188.0,nj_10ft_2014-19 (water=0),50.0,2.9,85.0,NHD area,3.4,1.7
+01403150,Middle Brook (W Br),9.7,31.0,85.0,78.0,69-88,inf,188.0,nj_10ft_2014-19 (water=0),50.0,2.9,85.0,NHD area,3.4,1.7
+01400500,Raritan,113.5,1272.0,85.0,78.0,69-88,inf,188.0,nj_10ft_2014-19 (water=0),50.0,2.9,85.0,NHD area,3.4,1.7
+01465798,Poquessing Creek,29.6,54.0,110.0,28.0,21-inf,54.0,10.0,cudem_nj_1/9,50.0,-0.2,110.0,NHD area,4.4,2.2
+01463500,Delaware,861.9,17525.0,559.0,,139-inf,inf,180.0,cudem_nj_1/9,50.0,-0.0,559.0,NHD area,22.4,11.18
+01474500,Schuylkill,809.4,4883.0,999.0,,98-inf,inf,77.0,cudem_nj_1/9,50.0,-0.0,999.0,NHD area,40.0,19.98
+01464000,Assunpink Creek,17.5,229.0,999.0,,17-inf,inf,77.0,cudem_nj_1/9,50.0,-1.8,999.0,NHD area,40.0,19.98
