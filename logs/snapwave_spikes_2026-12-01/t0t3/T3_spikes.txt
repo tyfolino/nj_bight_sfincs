@@ -1,0 +1,13 @@
+== production: /scratch/tpj8/engine_gate/snapwave_t0t3_2026-12-01/prod
+   map vars: average_dt, beta, crs, fwx, fwy, hm0, hm0ig, inp, mesh2d, mesh2d_face_nodes, mesh2d_node_x, mesh2d_node_y, msk, snapwavedepth, snapwavemsk, status, total_runtime, tp, tpig, u, v, wavdir, zb, zs, zsm, zsmax
+   hm0 max over faces 20.24 m; faces with hm0 > 3 m at any hour: 275003
+   faces ever steeper than 0.14 with hm0 > 1 m: 26705
+   by output hour (index:count): 0:13232 3:111 4:3447 5:1477 6:202 7:385 8:1936 10:1598 11:112 12:164 13:530 14:2714 15:2890 16:188 17:599 18:1136
+   top faces by hm0 max: 3401335:20.24, 3401336:18.01, 3401341:17.74, 3401337:17.49, 3401338:17.09, 3401018:17.05, 3401339:15.42, 3401020:14.89, 3401340:14.61, 3401019:14.18, 3401343:13.97, 3401342:13.30, 3330706:12.92, 3401016:12.51, 3400702:11.96
+== fluxform: /scratch/tpj8/engine_gate/snapwave_t0t3_2026-12-01/flux
+   map vars: average_dt, beta, crs, fwx, fwy, hm0, hm0ig, inp, mesh2d, mesh2d_face_nodes, mesh2d_node_x, mesh2d_node_y, msk, snapwavedepth, snapwavemsk, status, total_runtime, tp, tpig, u, v, wavdir, zb, zs, zsm, zsmax
+   hm0 max over faces 7.33 m; faces with hm0 > 3 m at any hour: 300131
+   faces ever steeper than 0.14 with hm0 > 1 m: 3267
+   by output hour (index:count): 0:2250 3:3 4:4 9:188 10:286 11:3 12:3 13:595 14:102 15:3 17:9 18:42
+   top faces by hm0 max: 3393213:7.33, 3393718:6.84, 2031950:6.78, 2033346:6.78, 2034743:6.77, 2031951:6.77, 2030558:6.77, 2030557:6.76, 2036162:6.76, 2034742:6.76, 2036161:6.76, 2033347:6.76, 2033345:6.75, 2029162:6.75, 2037596:6.75
+== spikes: production 26705, fluxform 3267, in both 1453 (PATCH.md T3: B1 holds if the fluxform count drops to ~0)

@@ -1,0 +1,14 @@
+engine gate: prod  vs  off
+field                    n         max         p99         p90         p50  only-a/only-b
+zs                50942800   0.000e+00   0.000e+00   0.000e+00   0.000e+00  0/0
+zsmax              8317313   0.000e+00   0.000e+00   0.000e+00   0.000e+00  0/0
+hm0               64333820   0.000e+00   0.000e+00   0.000e+00   0.000e+00  0/0
+tp                64334760   0.000e+00   0.000e+00   0.000e+00   0.000e+00  0/0
+hm0ig             64334760   0.000e+00   0.000e+00   0.000e+00   0.000e+00  0/0
+wavdir            64334433   0.000e+00   0.000e+00   0.000e+00   0.000e+00  0/0
+wavdir_boundary      29279   0.000e+00   0.000e+00   0.000e+00   0.000e+00  0/0
+time steps      [19, 19]
+SnapWave calls  [19, 19]  max |Δiter| 0
+wall s          {'a': 2467.2, 'b': 2465.7}
+VERDICT         STRICT
+wrote logs/snapwave_spikes_2026-12-01/t0t3/T0_compare.json

@@ -1,0 +1,126 @@
+{
+ "arm": "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright",
+ "domain": "nj2w_bed2012",
+ "rule": "median of flooded pixels (depth >= 0.15 m, ground <= obs + 0.5 m) in the scorer's '50 m' window (a +-16 px square, ~100 x 100 m) on the native 3.125 m floodmap; dry mark -> lowest ground in the window; quality <= 2; model - observed, m NAVD88",
+ "all": {
+  "n": 163,
+  "rmse_m": 0.3179631197704509,
+  "bias_m": -0.04305730719069029,
+  "median_resid_m": 0.0070574340820313,
+  "median_abs_err_m": 0.10465432739257796,
+  "mae_m": 0.176744319459412,
+  "within_0.25m": 0.8466257668711656,
+  "within_0.5m": 0.9447852760736196,
+  "within_0.5m_strict": 0.9447852760736196
+ },
+ "excl_lake_outlet_blocked": {
+  "n": 158,
+  "rmse_m": 0.23717128983668936,
+  "bias_m": -0.015255804384811004,
+  "median_resid_m": 0.017265666007995506,
+  "median_abs_err_m": 0.1032460098266601,
+  "mae_m": 0.1531734183076062,
+  "within_0.25m": 0.8670886075949367,
+  "within_0.5m": 0.9556962025316456,
+  "within_0.5m_strict": 0.9556962025316456
+ },
+ "lake_outlet_blocked": {
+  "n": 5,
+  "rmse_m": 1.2322218994860903,
+  "bias_m": -0.9215847958564758,
+  "median_resid_m": -0.42559940719604494,
+  "median_abs_err_m": 0.42559940719604494,
+  "mae_m": 0.9215847958564758,
+  "within_0.25m": 0.2,
+  "within_0.5m": 0.6,
+  "within_0.5m_strict": 0.6
+ },
+ "lake_ids": [
+  "6121",
+  "6122",
+  "6124",
+  "6129",
+  "6130"
+ ],
+ "n_dry_scored": 0,
+ "by_region": {
+  "Cape May to Barnegat Bay": {
+   "n": 36,
+   "rmse_m": 0.27312744494071717,
+   "bias_m": -0.059520536528693296,
+   "median_resid_m": -0.07350229072570802,
+   "median_abs_err_m": 0.11608495092391957,
+   "mae_m": 0.18488809050454033,
+   "within_0.25m": 0.8055555555555556,
+   "within_0.5m": 0.9166666666666666,
+   "within_0.5m_strict": 0.9166666666666666
+  },
+  "Delaware Bay & River": {
+   "n": 3,
+   "rmse_m": 0.20152279646622337,
+   "bias_m": -0.13269778378804511,
+   "median_resid_m": -0.19383913993835433,
+   "median_abs_err_m": 0.19383913993835433,
+   "mae_m": 0.18331042925516763,
+   "within_0.25m": 0.6666666666666666,
+   "within_0.5m": 1.0,
+   "within_0.5m_strict": 1.0
+  },
+  "Monmouth shore": {
+   "n": 32,
+   "rmse_m": 0.5235304677727878,
+   "bias_m": -0.18424170102179052,
+   "median_resid_m": -0.02975031661987315,
+   "median_abs_err_m": 0.09037058258056652,
+   "mae_m": 0.2486615487486124,
+   "within_0.25m": 0.78125,
+   "within_0.5m": 0.90625,
+   "within_0.5m_strict": 0.90625
+  },
+  "New York Harbor": {
+   "n": 41,
+   "rmse_m": 0.16444010061264178,
+   "bias_m": 0.0691593919614466,
+   "median_resid_m": 0.0818750114440916,
+   "median_abs_err_m": 0.09697698402404775,
+   "mae_m": 0.12444389561909,
+   "within_0.25m": 0.8780487804878049,
+   "within_0.5m": 1.0,
+   "within_0.5m_strict": 1.0
+  },
+  "Newark Bay & Arthur Kill": {
+   "n": 12,
+   "rmse_m": 0.1142842599575388,
+   "bias_m": 0.0459752898216248,
+   "median_resid_m": 0.08228953361511238,
+   "median_abs_err_m": 0.1145461540222168,
+   "mae_m": 0.10815069500605268,
+   "within_0.25m": 1.0,
+   "within_0.5m": 1.0,
+   "within_0.5m_strict": 1.0
+  },
+  "Raritan & Lower Bay": {
+   "n": 39,
+   "rmse_m": 0.30533374031370086,
+   "bias_m": -0.05048750054530604,
+   "median_resid_m": 0.035996530532837134,
+   "median_abs_err_m": 0.12762533378601093,
+   "mae_m": 0.18580112578318672,
+   "within_0.25m": 0.8717948717948718,
+   "within_0.5m": 0.9230769230769231,
+   "within_0.5m_strict": 0.9230769230769231
+  }
+ },
+ "row": {
+  "hwm_n_scored": 163.0,
+  "hwm_rmse_scored_m": 0.3179631197704509,
+  "hwm_bias_scored_m": -0.0430573071906902,
+  "hwm_within0.5_scored": 0.9447852760736196
+ },
+ "selfcheck": {
+  "n": true,
+  "d_rmse": 0.0,
+  "d_bias": -9.020562075079397e-17,
+  "d_within0.5": 0.0
+ }
+}

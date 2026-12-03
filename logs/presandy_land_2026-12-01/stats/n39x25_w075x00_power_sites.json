@@ -1,0 +1,30 @@
+[
+ {
+  "kind": "plant",
+  "name": "LTMUA",
+  "operator": "Goldman Sachs Renewable Power Group",
+  "lon": -74.92978,
+  "lat": 39.00624,
+  "n_px": 3574,
+  "cur_median": 4.88,
+  "pre_median": 4.86,
+  "d_median": -0.014,
+  "d_p5": -1.55,
+  "d_p95": 2.15,
+  "cur_src": 3
+ },
+ {
+  "kind": "substation",
+  "name": "Middle Substation",
+  "operator": "Atlantic City Electric",
+  "lon": -74.87714,
+  "lat": 39.02718,
+  "n_px": 3022,
+  "cur_median": 4.44,
+  "pre_median": 4.39,
+  "d_median": -0.068,
+  "d_p5": -0.2,
+  "d_p95": 0.06,
+  "cur_src": 3
+ }
+]

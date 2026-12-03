@@ -1,0 +1,41 @@
+{
+ "arm": "p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright",
+ "domain": "nj2w_bed2012",
+ "rule": "NJ_DOMAIN=nj2w_bed2012 python reports/agu_2026-12/scores/gauge_table.py",
+ "all": {
+  "n": 47,
+  "rmse_m": 0.2801963606761156,
+  "bias_m": -0.1865330026179208,
+  "median_err_m": -0.1726339845886233,
+  "median_abs_err_m": 0.2084360179901128,
+  "within_0.25m": 0.6382978723404256,
+  "within_0.5m": 0.8936170212765957
+ },
+ "by_basis": {
+  "full": 29,
+  "published": 15,
+  "prefail": 3
+ },
+ "not_scored": [
+  "sandy_hook",
+  "noaa_brandywine_shoal",
+  "usgs_tidal_new_castle",
+  "sss_gowanus",
+  "sss_hoboken",
+  "sss_hackensack_hud002",
+  "bc_hudson_cut",
+  "bc_hell_gate"
+ ],
+ "timing_n": 29,
+ "timing_within_60min": 20,
+ "timing_basis": "full-record gauges (observed crest time); published crests separately",
+ "timing_published_n": 15,
+ "timing_published_within_60min": 11,
+ "timing_other_tide_gt180min": [
+  "noaa_cape_may",
+  "noaa_reedy_point",
+  "noaa_delaware_city",
+  "usgs_tidal_murderkill_frederica",
+  "usgs_tidal_christina_newport"
+ ]
+}

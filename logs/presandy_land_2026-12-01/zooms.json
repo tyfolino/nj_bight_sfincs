@@ -1,0 +1,9 @@
+{
+ "n40x75_w074x25": [
+  {"name": "Kearny-Newark-Jersey City waterfront", "box": [-74.15, -74.07, 40.70, 40.76]},
+  {"name": "Linden-Tremley Point", "box": [-74.235, -74.195, 40.60, 40.63]}
+ ],
+ "n40x25_w074x25": [
+  {"name": "Mantoloking: Sandy breach area", "box": [-74.075, -74.035, 40.025, 40.065], "profile_lat": 40.0430}
+ ]
+}

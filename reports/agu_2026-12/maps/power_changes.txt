@@ -1,0 +1,25 @@
+2.0.1, 2012 ground: of 253 NJ records near the model, computed 186: wet 62 (34 plants, 28 substations), dry 122, on_water 2; not computed 67
+2.0.1, 2026 ground: of 253 NJ records near the model, computed 186: wet 52 (25 plants, 27 substations), dry 132, on_water 2; not computed 67
+1.1.0, 2026 ground: of 253 NJ records near the model, computed 182: wet 52 (25 plants, 27 substations), dry 128, on_water 2; not computed 71
+
+182 -> 186: computed in 2.0.1, NOT COMPUTED in 1.1.0 (4):
+  p161   plant      Jersey City DWP                Hudson   1.1.0 dist to mesh 0.86 km -> 2.0.1 0.05 km; Sandy 2012 ground dry, 2026 ground dry
+  s2023  substation South Waterfront Substation    Hudson   1.1.0 dist to mesh 2.09 km -> 2.0.1 0.01 km; Sandy 2012 ground wet, 2026 ground wet
+  s2139  substation Hoboken Substation             Hudson   1.1.0 dist to mesh 0.76 km -> 2.0.1 0.01 km; Sandy 2012 ground wet, 2026 ground wet
+  s3261  substation Newport Substation             Hudson   1.1.0 dist to mesh 1.47 km -> 2.0.1 0.01 km; Sandy 2012 ground wet, 2026 ground wet
+
+Sandy, 2012 ground -> today's ground, sites that change (12): wet -> dry 11, dry -> wet 1; wet on both 51
+  p530   plant      Delilah Road Landfill              Atlantic      8.5 MW  wet -> dry  wet px    1 ->    0  max depth 0.20 ->   -   m  dlevel -0.09 dground -0.12
+  p129   plant      CCMUA                              Camden        1.5 MW  wet -> dry  wet px   34 ->    0  max depth 0.96 ->   -   m  dlevel +0.90 dground +0.81
+  p177   plant      Salvation Army Solar               Camden        1.1 MW  wet -> dry  wet px   46 ->    0  max depth 0.90 ->   -   m  dlevel +0.59 dground +2.34
+  p954   plant      DG Camden LLC Holtec               Camden        2.2 MW  wet -> dry  wet px  859 ->    0  max depth 0.87 ->   -   m  dlevel +10.85 dground +11.38
+  p273   plant      Lower Cape May HS                  Cape May      1.5 MW  wet -> dry  wet px    8 ->    0  max depth 0.25 ->   -   m  dlevel -0.06 dground -0.02
+  p938   plant      KDC Solar ASGM                     Cumberland    3.8 MW  wet -> dry  wet px   94 ->    0  max depth 0.22 ->   -   m  dlevel -0.19 dground -0.15
+  p984   plant      Millville City Sewer Auth WTP      Cumberland    1.2 MW  wet -> dry  wet px   36 ->    0  max depth 0.51 ->   -   m  dlevel -0.56 dground -0.03
+  p54    plant      Paradise Solar Energy Center       Gloucester    5.0 MW  wet -> dry  wet px    1 ->    0  max depth 0.15 ->   -   m  dlevel +0.07 dground -0.18
+  p226   plant      (unnamed)                          Gloucester            wet -> dry  wet px    8 ->    0  max depth 0.29 ->   -   m  dlevel -0.07 dground -0.14
+  p238   plant      Solvay Solar                       Gloucester    6.5 MW  wet -> dry  wet px   15 ->    0  max depth 0.18 ->   -   m  dlevel -0.13 dground -0.13
+  s2290  substation New Milford Substation             Bergen        230 kV  wet -> dry  wet px   22 ->    0  max depth 0.51 ->   -   m  dlevel +0.02 dground +0.17
+  p146   plant      IGS Solar I - EWR6                 Middlesex     1.9 MW  dry -> wet  wet px    0 ->    3  max depth   -   -> 0.20 m  dlevel +0.34 dground +0.28
+
+dlevel / dground = change in the median water level / median ground over the footprint (m), 2026 minus 2012.

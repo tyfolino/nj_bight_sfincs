@@ -1,0 +1,254 @@
+asset,klass,name,county,kv_max,mw,x,y,sandy2026_state,sandy2012_state,dist_to_model_km,n_px,covered_frac,n_land,n_water,n_wet,wet_share,depth_max,depth_median,level_median,ground_median,state
+p45,plant,Trenton Solar Farm,Mercer,,1.0,520884.8,4453520.3,dry,dry,0.1,1872,1.0,1872,0,0,0.0,,,,18.912,dry
+p52,plant,Old Bridge Solar Farm,Middlesex,,8.8,564178.4,4477301.2,dry,dry,0.05,9124,1.0,9124,0,0,0.0,,,,12.544,dry
+p53,plant,Pennsauken Brownfield Solar,Camden,,12.0,493226.5,4423893.6,wet,wet,0.02,12056,1.0,12056,0,0,0.0,,,,4.862,dry
+p54,plant,Paradise Solar Energy Center,Gloucester,,5.0,481436.7,4409658.8,dry,wet,0.03,9372,1.0,9372,0,0,0.0,,,1.663,4.26,dry
+p56,plant,Parkland Landfill Solar,Burlington,,7.8,524745.7,4441999.3,dry,dry,0.05,14388,1.0,14388,0,0,0.0,,,,31.413,dry
+p57,plant,Ben Moreell Solar Farm,Monmouth,,20.0,576518.5,4458866.0,not_computed,not_computed,2.13,32195,0.0,0,0,0,,,,,,not_computed
+p69,plant,Seabrook Solar Plant,Cumberland,,6.8,480861.7,4371036.9,not_computed,not_computed,2.93,17377,0.0,0,0,0,,,,,,not_computed
+p97,plant,LTMUA,Cape May,,1.0,506080.2,4317471.6,wet,wet,0.05,3664,1.0,3134,530,0,0.0,,,,4.862,dry
+p106,plant,Toms River Solar Farm,Ocean,,28.0,564831.3,4426845.7,not_computed,not_computed,1.02,34303,0.3142,10777,0,0,0.0,,,,15.859,not_computed
+p123,plant,,Ocean,,,568067.2,4415844.8,dry,dry,0.07,2831,1.0,2831,0,0,0.0,,,,18.408,dry
+p125,plant,Parlin Solar LLC,Middlesex,,1.3,556999.4,4478681.9,dry,dry,0.01,2197,1.0,2197,0,0,0.0,,,,31.515,dry
+p129,plant,CCMUA,Camden,,1.5,489090.4,4419290.3,dry,wet,0.03,1217,1.0,1217,0,0,0.0,,,1.703,12.867,dry
+p136,plant,CES Cherry Hill Solar,Camden,,1.2,498030.8,4421310.4,dry,dry,0.07,2640,1.0,2640,0,0,0.0,,,,24.797,dry
+p137,plant,Westside Avenue,Hudson,,1.0,582565.7,4518729.5,dry,dry,0.01,1532,1.0,1532,0,0,0.0,,,,12.912,dry
+p138,plant,L'Oreal Franklin,Somerset,,1.0,540377.5,4481907.3,not_computed,not_computed,3.86,2815,0.0,0,0,0,,,,,,not_computed
+p139,plant,North Bergen Solar,Hudson,,1.6,582904.0,4519052.4,dry,dry,0.01,2121,1.0,2121,0,0,0.0,,,1.464,13.431,dry
+p140,plant,US Foods Solar,Middlesex,,6.0,561231.3,4487344.2,dry,dry,0.02,9127,1.0,9127,0,0,0.0,,,,25.08,dry
+p141,plant,"Goya Foods, Inc- Jersey City Solar",Hudson,,2.5,578936.9,4512498.1,dry,dry,0.01,4515,1.0,4515,0,0,0.0,,,,13.196,dry
+p146,plant,IGS Solar I - EWR6,Middlesex,,1.9,562856.8,4492751.4,wet,dry,0.01,2939,1.0,2939,0,0,0.0,,,,14.269,dry
+p153,plant,Lakewood Cheddar School,Ocean,,1.0,569878.4,4435934.7,dry,dry,0.05,1452,0.938,1362,0,0,0.0,,,,21.82,dry
+p158,plant,Burlington Coat Factory Solar,Burlington,,2.6,516403.8,4437884.3,wet,wet,0.07,3716,1.0,3716,0,0,0.0,,,,12.112,dry
+p161,plant,Jersey City DWP,Hudson,,1.0,576865.3,4504578.2,dry,dry,0.05,897,1.0,897,0,0,0.0,,,,7.005,dry
+p170,plant,Hudson County Solar,Hudson,,1.2,575492.2,4508762.8,wet,wet,0.01,810,1.0,810,0,21,0.0259,0.308,0.234,1.439,1.802,wet
+p172,plant,Absegami,Atlantic,,2.1,541628.0,4370118.7,dry,dry,0.13,1791,1.0,1791,0,0,0.0,,,,25.44,dry
+p173,plant,Cedar Creek,Atlantic,,1.6,531934.1,4378169.0,not_computed,not_computed,0.29,1422,0.0014,2,0,0,0.0,,,,16.258,not_computed
+p174,plant,DRPA Lindenwold Station Solar Project,Camden,,6.0,499725.7,4409387.3,not_computed,not_computed,1.83,3841,0.0,0,0,0,,,,,,not_computed
+p175,plant,DRPA Ashland Station Solar Project,Camden,,2.7,499142.3,4412057.9,not_computed,not_computed,1.29,1661,0.0,0,0,0,,,,,,not_computed
+p176,plant,DRPA Ferry Ave Station Solar Project,Camden,,3.2,492236.0,4419057.6,wet,wet,0.05,1872,1.0,1872,0,0,0.0,,,,3.598,dry
+p177,plant,Salvation Army Solar,Camden,,1.1,491258.6,4422750.4,dry,wet,0.01,895,1.0,468,427,0,0.0,,,,13.441,dry
+p178,plant,Patriots Stadium,Somerset,,1.0,537656.3,4490014.9,not_computed,not_computed,2.99,675,0.0,0,0,0,,,,,,not_computed
+p179,plant,Community Foodbank of NJ,Union,,1.0,566304.6,4505369.6,dry,dry,0.09,1905,1.0,1905,0,0,0.0,,,,19.499,dry
+p182,plant,Manheim New Jersey,Burlington,,2.2,525470.4,4440297.7,not_computed,not_computed,1.26,483,0.0,0,0,0,,,,,,not_computed
+p185,plant,Samuel Mickle School,Gloucester,,1.1,479005.5,4404351.2,dry,dry,0.07,1638,1.0,1638,0,0,0.0,,,,21.208,dry
+p188,plant,,Essex,,,573261.4,4507672.3,dry,dry,0.01,2266,1.0,2266,0,0,0.0,,,,13.87,dry
+p189,plant,,Hudson,,,581546.1,4516454.7,dry,dry,0.01,2335,1.0,2335,0,0,0.0,,,1.438,11.847,dry
+p191,plant,DRPA Woodcrest Station Solar Project,Camden,,4.4,498857.5,4413229.5,not_computed,not_computed,1.03,2688,0.0,0,0,0,,,,,,not_computed
+p192,plant,GSPP Onyx New Brunswick LLC,Middlesex,,1.1,544003.1,4481240.8,not_computed,not_computed,1.96,1186,0.0,0,0,0,,,,,,not_computed
+p209,plant,,Somerset,,,536995.3,4487444.9,not_computed,not_computed,3.76,1957,0.0,0,0,0,,,,,,not_computed
+p219,plant,,Gloucester,,,491135.3,4404977.4,dry,dry,0.05,4723,1.0,4723,0,0,0.0,,,,40.938,dry
+p224,plant,River Terminal Development Solar,Hudson,,2.9,574687.4,4508888.6,dry,dry,0.0,1668,1.0,1668,0,0,0.0,,,,12.112,dry
+p225,plant,Bridgeport Disposal Solar Farm,Gloucester,,1.2,470152.5,4404228.6,dry,dry,0.03,2556,1.0,2556,0,0,0.0,,,1.586,12.265,dry
+p226,plant,,Gloucester,,,481005.0,4408593.8,dry,wet,0.05,6138,1.0,6138,0,0,0.0,,,,5.547,dry
+p228,plant,Pennsauken Solar,Camden,,3.9,496797.3,4426339.9,dry,dry,0.04,9446,1.0,9446,0,0,0.0,,,,28.646,dry
+p230,plant,"Florence Solar W3-080, LLC",Burlington,,7.9,518393.3,4438451.0,dry,dry,0.04,20683,1.0,20680,3,0,0.0,,,,14.26,dry
+p231,plant,Silver Lake Solar Farm,Middlesex,,1.7,551110.2,4482871.5,dry,dry,0.08,3167,1.0,3167,0,0,0.0,,,,18.184,dry
+p233,plant,McKee City Solar Phase 2,Atlantic,,2.4,530957.4,4363770.7,not_computed,not_computed,2.38,6208,0.0,0,0,0,,,,,,not_computed
+p238,plant,Solvay Solar,Gloucester,,6.5,481781.4,4410335.8,dry,wet,0.02,9008,1.0,9008,0,0,0.0,,,1.663,2.786,dry
+p246,plant,DG Amaze ACY1,Gloucester,,3.8,481516.9,4407505.5,dry,dry,0.04,3262,1.0,3262,0,0,0.0,,,,5.174,dry
+p264,plant,Burlington Generating Station,Burlington,,242.0,510468.2,4436229.9,wet,wet,0.07,35895,1.0,34836,1059,115,0.0033,0.572,0.29,1.946,3.165,wet
+p265,plant,Kearny Generating Station,Hudson,,450.0,576017.1,4509992.1,wet,wet,0.01,26269,1.0,25899,370,42,0.0016,0.603,0.38,1.421,2.135,wet
+p267,plant,IFF Solar Farm,Monmouth,,5.5,571687.3,4477577.8,wet,wet,0.03,15872,1.0,15680,192,0,0.0,,,1.381,4.075,dry
+p268,plant,Sayreville Generating Station,Middlesex,,212.0,554767.3,4480957.3,wet,wet,0.02,10636,1.0,10300,336,393,0.0382,0.587,0.236,1.485,2.04,wet
+p270,plant,Covanta Camden Energy Recovery Center,Camden,,35.0,490056.4,4417716.2,dry,dry,0.02,3518,1.0,3518,0,0,0.0,,,1.704,5.134,dry
+p272,plant,Owens Corning,Camden,,2.8,495513.6,4409755.1,dry,dry,0.04,9330,1.0,9330,0,0,0.0,,,,15.457,dry
+p273,plant,Lower Cape May HS,Cape May,,1.5,508061.1,4314253.2,dry,wet,0.04,2632,1.0,2632,0,0,0.0,,,,3.839,dry
+p274,plant,PSE&G Yardville Solar Farm,Mercer,,3.6,529195.2,4446444.6,dry,dry,0.09,12266,1.0,12266,0,0,0.0,,,,19.51,dry
+p285,plant,PSEG Salem and Hope Creek Nuclear Generating Stations,Salem,,3470.0,454277.6,4368629.3,wet,wet,0.04,168808,1.0,168633,175,382,0.0023,0.609,0.305,1.615,3.837,wet
+p291,plant,Bergen Generating Station,Bergen,,1229.0,582313.5,4521119.1,wet,wet,0.01,28244,1.0,28054,190,26,0.0009,0.581,0.373,1.496,2.693,wet
+p292,plant,Red Oak Power,Middlesex,,821.1,555278.2,4477859.2,dry,dry,0.08,6754,1.0,6754,0,0,0.0,,,,15.864,dry
+p331,plant,Livingston Solar Array Farm,Middlesex,,1.2,548314.5,4486019.3,not_computed,not_computed,1.09,3226,0.0,0,0,0,,,,,,not_computed
+p343,plant,S.U.M. Hydroelectric Plant,Passaic,,12.3,568969.8,4529671.4,not_computed,not_computed,4.96,53,0.0,0,0,0,,,,,,not_computed
+p348,plant,Kearney Solar Farm,Hudson,,2.5,575162.6,4511501.5,dry,dry,0.05,5210,1.0,5210,0,0,0.0,,,,22.504,dry
+p357,plant,MCUA Electric Power Generating Facility,Middlesex,,22.5,558072.9,4482486.2,dry,dry,0.03,631,1.0,631,0,0,0.0,,,,6.244,dry
+p361,plant,Mount Laurel Solar,Burlington,,2.5,509489.1,4425036.6,dry,dry,0.02,5508,1.0,5508,0,0,0.0,,,,11.384,dry
+p362,plant,RCSJ Solar Field,Gloucester,,2.3,489512.7,4403034.9,dry,dry,0.1,4020,1.0,4020,0,0,0.0,,,,22.663,dry
+p366,plant,ILR Landfill,Middlesex,,6.6,552248.0,4480189.4,dry,dry,0.04,9818,1.0,9818,0,0,0.0,,,1.494,16.759,dry
+p368,plant,Camden Cogeneration Plant,Camden,,172.9,489845.6,4418631.7,dry,dry,0.05,1748,1.0,1748,0,0,0.0,,,,3.298,dry
+p369,plant,Linden Generating Station,Union,,1740.0,566804.7,4497268.2,wet,wet,0.01,30047,1.0,29808,239,367,0.0123,0.608,0.261,1.395,2.459,wet
+p370,plant,Rutgers Health Sciences Power Plant,Essex,,10.5,568621.9,4510142.5,not_computed,not_computed,0.27,611,0.0,0,0,0,,,,,,not_computed
+p386,plant,Linden Solar Farm,Union,,2.7,566354.9,4496821.5,wet,wet,0.0,5970,1.0,5944,26,119,0.02,0.583,0.344,1.395,2.057,wet
+p421,plant,Tinton Falls Solar Farm,Monmouth,,16.0,577918.2,4457300.4,not_computed,not_computed,3.42,32575,0.0,0,0,0,,,,,,not_computed
+p430,plant,"Summit Water Nexus Mt. Holly, LLC Solar",Burlington,,1.0,516926.1,4426354.7,dry,dry,0.12,2691,1.0,2691,0,0,0.0,,,,13.918,dry
+p436,plant,BNB Camden Solar,Camden,,3.7,491193.4,4420926.5,dry,dry,0.02,1720,1.0,1720,0,0,0.0,,,1.761,5.317,dry
+p445,plant,L&D Landfill Solar Farm,Burlington,,10.0,520019.1,4425751.0,dry,dry,0.07,21797,1.0,21797,0,0,0.0,,,,22.88,dry
+p463,plant,PSEG Sewaren Generating Station,Middlesex,,609.5,563771.5,4489836.4,wet,wet,0.02,24129,1.0,23597,532,87,0.0037,0.605,0.346,1.382,2.552,wet
+p471,plant,"10 Finderne Avenue Solar, LLC",Somerset,,2.3,536021.9,4489603.7,not_computed,not_computed,4.64,3878,0.0,0,0,0,,,,,,not_computed
+p488,plant,Seabrook Village,Monmouth,,3.1,577484.2,4454031.6,not_computed,not_computed,2.09,4567,0.0,0,0,0,,,,,,not_computed
+p489,plant,NJ Oak Solar Plant,Cumberland,,10.0,483644.5,4359001.7,dry,dry,0.1,20156,0.9917,19988,0,0,0.0,,,,24.048,dry
+p491,plant,Pilesgrove,Salem,,18.0,473434.4,4384816.0,not_computed,not_computed,3.22,34555,0.0,0,0,0,,,,,,not_computed
+p515,plant,Sayreville Floating Solar Array,Middlesex,,3.1,556334.2,4476470.3,on_water,on_water,0.06,4164,1.0,0,4164,0,,,,,,on_water
+p519,plant,Highland Park Solar Storage System,Middlesex,,0.605,549349.3,4482784.4,dry,dry,0.03,1099,1.0,1099,0,0,0.0,,,,13.78,dry
+p530,plant,Delilah Road Landfill,Atlantic,,8.5,539151.4,4363079.0,dry,wet,0.14,15268,1.0,15268,0,0,0.0,,,,15.418,dry
+p539,plant,Covanta Essex Company,Essex,,60.0,573801.9,4510080.7,wet,wet,0.01,7570,1.0,7570,0,21,0.0028,0.424,0.204,1.472,2.899,wet
+p540,plant,Cinnaminson Landfill Solar,Burlington,,10.0,501398.7,4429497.1,wet,wet,0.09,44895,1.0,44000,895,0,0.0,,,,19.803,dry
+p552,plant,Bordentown Solar,Burlington,,6.8,519022.6,4432104.0,dry,dry,0.1,15423,0.5413,8349,0,0,0.0,,,,12.322,dry
+p565,plant,Medford WWTP,Burlington,,1.3,516527.9,4419121.7,dry,dry,0.06,2548,1.0,2548,0,0,0.0,,,,11.649,dry
+p566,plant,Reeves Station,Burlington,,6.5,515868.8,4419779.3,dry,dry,0.07,13500,1.0,13500,0,0,0.0,,,,12.461,dry
+p602,plant,Newark Energy Center,Essex,,735.0,573695.6,4506596.2,wet,wet,0.0,9131,1.0,9110,21,0,0.0,,,,4.152,dry
+p613,plant,Forked River Power Plant,Ocean,,85.0,567646.2,4407600.1,wet,wet,0.03,3491,1.0,3491,0,0,0.0,,,0.736,6.647,dry
+p630,plant,Howell Solar,Monmouth,,7.0,570359.6,4443107.6,not_computed,not_computed,1.4,14632,0.0,0,0,0,,,,,,not_computed
+p635,plant,Brickyard Solar,Monmouth,,1.5,571898.6,4449596.3,not_computed,not_computed,2.92,3175,0.0,0,0,0,,,,,,not_computed
+p640,plant,Sayreville Energy Center,Middlesex,,430.2,555568.9,4476699.6,dry,dry,0.01,6008,1.0,6002,6,0,0.0,,,,8.96,dry
+p646,plant,ACUA Solar Farm,Atlantic,,3.1,540267.2,4362284.3,wet,wet,0.06,7722,1.0,7722,0,0,0.0,,,,8.512,dry
+p655,plant,Seaside Heights Power Plant,Ocean,,6.0,578721.0,4421958.4,wet,wet,0.01,140,1.0,140,0,0,0.0,,,,1.153,dry
+p658,plant,NAEA Ocean Peaking Power LLC Plant,Ocean,,383.0,571009.7,4435118.2,dry,dry,0.05,1943,1.0,1925,18,0,0.0,,,,10.019,dry
+p662,plant,Eagle Point Generation Power Plant,Gloucester,,251.8,486705.9,4413515.4,dry,dry,0.04,5443,1.0,5443,0,0,0.0,,,,5.463,dry
+p663,plant,Cumberland Energy Center,Cumberland,,231.2,502938.5,4358488.7,dry,dry,0.09,3677,1.0,3677,0,0,0.0,,,,18.008,dry
+p667,plant,West Deptford Energy Station,Gloucester,,754.6,481056.6,4410083.7,dry,dry,0.03,14957,1.0,14957,0,0,0.0,,,1.663,4.037,dry
+p678,plant,Clayville Generating Station,Cumberland,,73.0,498340.0,4363913.0,not_computed,not_computed,2.64,2076,0.0,0,0,0,,,,,,not_computed
+p684,plant,French's Landfill PV,Ocean,,5.1,574114.7,4440253.9,dry,dry,0.14,16582,1.0,16582,0,0,0.0,,,,23.562,dry
+p729,plant,Vineland Mays Landing Solar,Cumberland,,4.0,502268.0,4363563.9,not_computed,not_computed,4.0,11398,0.0,0,0,0,,,,,,not_computed
+p730,plant,Hamilton Solar-Crosswicks,Mercer,,7.5,531457.6,4446580.1,not_computed,not_computed,1.45,14445,0.0,0,0,0,,,,,,not_computed
+p733,plant,Rotor Clip,Somerset,,2.8,539666.5,4487644.9,not_computed,not_computed,1.14,4303,0.0,0,0,0,,,,,,not_computed
+p750,plant,NAEA Lakewood LLC,Ocean,,236.8,570987.6,4434853.7,dry,dry,0.06,8327,1.0,8327,0,0,0.0,,,,10.56,dry
+p751,plant,Constellation New Energy Inc,Burlington,,3.9,515565.3,4419858.8,dry,dry,0.06,11103,0.9774,10724,128,0,0.0,,,,12.765,dry
+p755,plant,CPV Woodbridge Energy Center,Middlesex,,772.9,557609.8,4485168.1,wet,wet,0.03,10534,1.0,8212,2322,0,0.0,,,,6.215,dry
+p758,plant,,Burlington,,,525744.2,4425726.6,not_computed,not_computed,3.68,33595,0.0,0,0,0,,,,,,not_computed
+p807,plant,Kinsley II Landfill Solar System,Gloucester,,2.0,490932.5,4404839.8,dry,dry,0.05,19438,1.0,19438,0,0,0.0,,,,44.868,dry
+p808,plant,Alethea I,Burlington,,2.8,522605.7,4427826.4,not_computed,not_computed,1.35,4653,0.0,0,0,0,,,,,,not_computed
+p809,plant,West Pemberton,Burlington,,7.0,522976.2,4428489.2,not_computed,not_computed,2.09,14387,0.0,0,0,0,,,,,,not_computed
+p840,plant,Cornerstone Power Vineland I LLC,Cumberland,,3.1,496178.0,4365568.8,not_computed,not_computed,3.95,10205,0.0,0,0,0,,,,,,not_computed
+p869,plant,Wheelabrator Gloucester LP,Gloucester,,14.0,488205.6,4413697.6,dry,dry,0.03,2721,1.0,2721,0,0,0.0,,,1.695,4.87,dry
+p875,plant,Paulsboro Refinery Power Plant,Gloucester,,78.5,478156.8,4410127.5,dry,dry,0.04,779,1.0,779,0,0,0.0,,,,6.623,dry
+p888,plant,Colonial Pipeline Allentown Chesterfield,Burlington,,1.9,529148.0,4444738.4,not_computed,not_computed,0.54,2682,0.0,0,0,0,,,,,,not_computed
+p889,plant,AC Power,Burlington,,1.3,505550.1,4433091.9,dry,dry,0.02,2540,1.0,2540,0,0,0.0,,,,7.481,dry
+p895,plant,"Wilzig Associates, LLC",Bergen,,1.2,576223.1,4519339.7,wet,wet,0.0,2398,1.0,2398,0,267,0.1113,0.326,0.203,1.389,1.574,wet
+p902,plant,,Atlantic,,,545307.2,4369889.4,dry,dry,0.03,3808,1.0,3808,0,0,0.0,,,,19.111,dry
+p905,plant,Union County Resource Recovery Facility,Union,,45.0,562076.9,4494768.0,wet,wet,0.02,4840,1.0,4840,0,0,0.0,,,1.431,3.557,dry
+p923,plant,DG Iron Mountain,Middlesex,,5.4,555295.4,4485778.8,dry,dry,0.08,6253,1.0,6253,0,0,0.0,,,,39.423,dry
+p924,plant,IOS - ERW9,Middlesex,,5.3,565555.2,4494113.5,dry,dry,0.05,9055,1.0,9055,0,0,0.0,,,,17.675,dry
+p933,plant,Amazon,Middlesex,,4.2,565925.1,4490638.5,dry,dry,0.05,6467,1.0,6467,0,0,0.0,,,,14.729,dry
+p934,plant,Garfield Solar,Bergen,,4.2,573927.8,4526767.1,dry,dry,0.08,3678,1.0,3678,0,0,0.0,,,,21.647,dry
+p937,plant,"American Goldfinch SCS ACY2 NJ, LLC",Burlington,,3.9,513753.0,4437408.4,dry,dry,0.02,5886,1.0,5886,0,0,0.0,,,,13.0,dry
+p938,plant,KDC Solar ASGM,Cumberland,,3.8,480861.8,4362170.1,dry,wet,0.05,6684,1.0,6684,0,0,0.0,,,1.578,7.35,dry
+p941,plant,Campus Drive Solar,Burlington,,3.7,510148.0,4434027.1,dry,dry,0.11,4511,1.0,4511,0,0,0.0,,,,26.134,dry
+p942,plant,Colonial Pipeline Woodbury West Deptford,Gloucester,,3.7,483170.5,4407486.8,dry,dry,0.05,5687,1.0,5687,0,0,0.0,,,,20.029,dry
+p943,plant,Mill Creek Solar,Burlington,,3.5,514994.0,4431053.3,dry,dry,0.07,9966,1.0,9966,0,0,0.0,,,,22.558,dry
+p946,plant,Williams-Sonoma Solar Facility,Middlesex,,3.0,546252.0,4470912.2,not_computed,not_computed,3.31,5032,0.0,0,0,0,,,,,,not_computed
+p954,plant,DG Camden LLC Holtec,Camden,,2.2,489690.3,4417868.1,dry,wet,0.01,3180,1.0,3180,0,0,0.0,,,,13.521,dry
+p981,plant,CCUA Solar,Cumberland,,1.5,479752.5,4362793.7,wet,wet,0.02,2341,1.0,2341,0,129,0.0551,0.368,0.224,1.578,2.018,wet
+p984,plant,Millville City Sewer Auth WTP,Cumberland,,1.2,497194.0,4358465.8,dry,wet,0.03,2832,1.0,2832,0,0,0.0,,,,4.671,dry
+p1000,plant,Cherry Hill,Camden,,1.1,499296.7,4414067.2,not_computed,not_computed,1.04,1056,0.0,0,0,0,,,,,,not_computed
+p1025,plant,Linden Hawk Rise Solar CSG,Union,,4.0,563869.2,4494921.0,dry,dry,0.03,8825,1.0,8825,0,0,0.0,,,,32.091,dry
+p1030,plant,Delanco,Burlington,,2.4,505537.7,4433278.1,dry,dry,0.03,3900,1.0,3900,0,0,0.0,,,,7.689,dry
+p1081,plant,Love Lane Solar,Cumberland,,,481011.1,4368886.3,not_computed,not_computed,1.42,6437,0.0,0,0,0,,,,,,not_computed
+p1083,plant,Kinsley Landfill Solar,Gloucester,,8.6,490888.4,4404906.6,dry,dry,0.13,12857,1.0,12857,0,0,0.0,,,,45.648,dry
+p1089,plant,Kenilworth Energy Facility,Union,,28.8,561276.6,4503144.4,not_computed,not_computed,0.78,782,0.0,0,0,0,,,,,,not_computed
+s2,substation,Scull Substation,Atlantic,138.0,,530285.7,4352710.8,wet,wet,0.01,267,1.0,267,0,0,0.0,,,1.254,2.08,dry
+s75,substation,Kearny Substation,Hudson,230.0,,576118.1,4510050.1,wet,wet,0.01,1963,1.0,1963,0,0,0.0,,,,3.054,dry
+s80,substation,Mickleton Peaking Plant Substation,Gloucester,230.0,,478655.3,4406901.3,dry,dry,0.05,4289,1.0,4289,0,0,0.0,,,,4.829,dry
+s94,substation,Larrabee Substation,Monmouth,230.0,,568839.6,4440694.9,not_computed,not_computed,1.55,4825,0.0,0,0,0,,,,,,not_computed
+s97,substation,Brunswick Substation,Middlesex,230.0,,545695.5,4477427.4,not_computed,not_computed,3.52,5098,0.0,0,0,0,,,,,,not_computed
+s159,substation,Merion Substation,Cape May,138.0,,533286.8,4344789.0,wet,wet,0.01,211,1.0,211,0,14,0.0664,0.197,0.164,1.235,1.221,wet
+s193,substation,Turnpike Substation,Hudson,230.0,,574519.6,4512554.4,wet,wet,0.01,319,1.0,317,2,0,0.0,,,1.403,2.494,dry
+s669,substation,Bennetts Lane Substation,Somerset,230.0,,539843.0,4481746.9,not_computed,not_computed,4.35,1214,0.0,0,0,0,,,,,,not_computed
+s676,substation,Hope Creek Substation,Salem,500.0,,454076.0,4368794.8,wet,wet,0.04,5515,1.0,5515,0,0,0.0,,,,3.205,dry
+s679,substation,Ward Ave Substation,Burlington,230.0,,528827.6,4444669.3,not_computed,not_computed,0.46,497,0.0,0,0,0,,,,,,not_computed
+s680,substation,Coxs Corner Substation,Burlington,230.0,,511078.1,4418444.5,not_computed,not_computed,4.33,1873,0.0,0,0,0,,,,,,not_computed
+s681,substation,Marlton Substation,Burlington,230.0,,505825.4,4416810.9,not_computed,not_computed,4.16,689,0.0,0,0,0,,,,,,not_computed
+s682,substation,Lumberton Substation,Burlington,230.0,,516214.9,4422289.0,dry,dry,0.1,1577,1.0,1577,0,0,0.0,,,,14.285,dry
+s685,substation,Trenton Substation,Mercer,230.0,,525455.0,4452852.4,not_computed,not_computed,1.79,7313,0.0,0,0,0,,,,,,not_computed
+s689,substation,Athenia Switching Station,Passaic,230.0,,570944.5,4523739.9,not_computed,not_computed,2.0,4832,0.0,0,0,0,,,,,,not_computed
+s694,substation,Cardiff Substation,Atlantic,230.0,,532659.1,4364380.4,not_computed,not_computed,3.55,6224,0.0,0,0,0,,,,,,not_computed
+s695,substation,Thorofare Substation,Gloucester,230.0,,483813.2,4409699.4,dry,dry,0.05,624,1.0,624,0,0,0.0,,,,8.047,dry
+s696,substation,Deptford Substation,Gloucester,230.0,,488271.7,4412094.6,dry,dry,0.04,670,1.0,670,0,0,0.0,,,,9.831,dry
+s697,substation,Hilltop Substation,Camden,230.0,,494130.3,4408635.5,dry,dry,0.03,1065,1.0,1065,0,0,0.0,,,,22.887,dry
+s698,substation,Beaver Brook Substation,Camden,230.0,,493168.8,4412360.7,dry,dry,0.05,753,1.0,753,0,0,0.0,,,,4.867,dry
+s699,substation,Dorothy Substation,Atlantic,138.0,,519921.1,4364528.2,dry,dry,0.11,383,1.0,383,0,0,0.0,,,,15.892,dry
+s700,substation,Mill Substation,Atlantic,138.0,,533009.2,4360914.0,not_computed,not_computed,0.36,1486,0.0,0,0,0,,,,,,not_computed
+s701,substation,Lewis Substation,Atlantic,138.0,,540515.2,4363112.7,dry,dry,0.04,1605,1.0,1605,0,0,0.0,,,,10.605,dry
+s710,substation,Levittown Substation,Burlington,230.0,,510206.5,4430841.7,dry,dry,0.1,798,1.0,798,0,0,0.0,,,,11.288,dry
+s711,substation,Burlington Substation,Burlington,230.0,,510731.1,4436053.4,wet,wet,0.01,6827,1.0,6827,0,51,0.0075,0.41,0.266,1.946,2.984,wet
+s712,substation,Mount Laurel Substation,Burlington,230.0,,510220.0,4421931.2,not_computed,not_computed,1.76,210,0.0,0,0,0,,,,,,not_computed
+s713,substation,Camden Substation,Camden,230.0,,496180.2,4423950.3,dry,dry,0.1,6887,1.0,6887,0,0,0.0,,,,15.201,dry
+s714,substation,Cinnaminson Substation,Burlington,230.0,,502695.9,4427495.9,dry,dry,0.06,1008,1.0,1008,0,0,0.0,,,,11.341,dry
+s715,substation,Eagle Point Substation,Gloucester,230.0,,488264.4,4413304.1,dry,dry,0.02,579,1.0,579,0,0,0.0,,,,5.988,dry
+s716,substation,Gloucester Substation,Camden,230.0,,491603.2,4415456.2,dry,dry,0.05,5498,1.0,5498,0,0,0.0,,,1.704,6.724,dry
+s723,substation,Bustleton Substation,Burlington,230.0,,518481.2,4436564.2,dry,dry,0.1,587,1.0,587,0,0,0.0,,,,12.764,dry
+s724,substation,Yardville Substation,Mercer,230.0,,529228.2,4446544.0,dry,dry,0.11,610,1.0,610,0,0,0.0,,,,20.128,dry
+s725,substation,Cook Road Substation,Essex,230.0,,569324.1,4518164.3,not_computed,not_computed,2.03,591,0.0,0,0,0,,,,,,not_computed
+s726,substation,Kingsland Landfill Substation,Bergen,230.0,,574490.5,4516033.8,wet,wet,0.01,725,1.0,725,0,0,0.0,,,1.403,2.421,dry
+s728,substation,Homestead Substation,Hudson,230.0,,580816.7,4514647.2,wet,wet,0.01,650,1.0,650,0,0,0.0,,,,2.218,dry
+s729,substation,Penhorn Substation,Hudson,230.0,,579733.2,4512909.6,dry,dry,0.01,798,1.0,798,0,0,0.0,,,,2.576,dry
+s730,substation,North Bergen Substation,Hudson,230.0,,582193.6,4517492.5,wet,wet,0.01,652,1.0,652,0,0,0.0,,,,2.179,dry
+s734,substation,Freneau Substation,Monmouth,230.0,,564247.7,4472163.2,dry,dry,0.06,2204,1.0,2204,0,0,0.0,,,,19.692,dry
+s738,substation,Minue Street Substation,Middlesex,230.0,,564484.5,4493634.0,dry,dry,0.03,339,1.0,339,0,0,0.0,,,,9.192,dry
+s739,substation,Woodbridge Substation,Middlesex,230.0,,559697.7,4490597.2,dry,dry,0.12,587,1.0,587,0,0,0.0,,,,22.454,dry
+s740,substation,Lafayette Road Station,Middlesex,230.0,,557285.9,4488876.7,not_computed,not_computed,0.34,867,0.0,0,0,0,,,,,,not_computed
+s741,substation,Linden Substation,Union,26.0,,565418.5,4496006.3,dry,dry,0.0,380,1.0,380,0,0,0.0,,,,4.985,dry
+s743,substation,New Dover Substation,Middlesex,230.0,,555068.5,4493096.2,not_computed,not_computed,2.89,416,0.0,0,0,0,,,,,,not_computed
+s744,substation,Lake Nelson Substation,Middlesex,230.0,,546369.9,4489259.4,not_computed,not_computed,3.19,965,0.0,0,0,0,,,,,,not_computed
+s746,substation,Greenbrook Substation,Somerset,230.0,,543456.6,4494162.3,not_computed,not_computed,4.27,940,0.0,0,0,0,,,,,,not_computed
+s747,substation,Kilmer Substation,Middlesex,230.0,,548673.0,4487141.1,not_computed,not_computed,2.24,474,0.0,0,0,0,,,,,,not_computed
+s748,substation,NJT Aberdeen Substation,Monmouth,230.0,,566558.4,4474581.7,dry,dry,0.05,428,1.0,428,0,0,0.0,,,,12.534,dry
+s749,substation,Manitou Substation,Ocean,230.0,,566637.1,4422773.7,dry,dry,0.03,2787,1.0,2787,0,0,0.0,,,,4.12,dry
+s750,substation,Oyster Creek Substation,Ocean,230.0,,567691.4,4407352.1,dry,dry,0.05,3350,1.0,3350,0,0,0.0,,,,6.844,dry
+s751,substation,Leisure Village Substation,Ocean,230.0,,569466.5,4431409.6,not_computed,not_computed,1.05,1215,0.0,0,0,0,,,,,,not_computed
+s752,substation,Lakewood Substation,Ocean,230.0,,571018.0,4434856.6,dry,dry,0.03,1469,1.0,1469,0,0,0.0,,,,10.135,dry
+s755,substation,Meadow Road Substation,Middlesex,230.0,,551583.2,4483099.4,dry,dry,0.12,384,1.0,384,0,0,0.0,,,,15.691,dry
+s756,substation,Churchtown Substation,Salem,230.0,,456989.0,4391772.4,dry,dry,0.04,2980,1.0,2980,0,0,0.0,,,,3.731,dry
+s764,substation,Deep Run Substation,Middlesex,115.0,,555879.1,4472098.9,dry,dry,0.04,1415,1.0,1415,0,0,0.0,,,,8.973,dry
+s864,substation,Bridgeport Co Generation Substation,Gloucester,230.0,,465304.3,4404879.7,dry,dry,0.02,943,1.0,943,0,0,0.0,,,,4.298,dry
+s865,substation,Pedricktown Co Generation Substation,Salem,230.0,,463664.1,4402040.1,dry,dry,0.02,900,1.0,900,0,0,0.0,,,,3.892,dry
+s1395,substation,Atlantic Substation,Monmouth,230.0,,574991.5,4456352.1,not_computed,not_computed,4.88,2783,0.0,0,0,0,,,,,,not_computed
+s1396,substation,Oceanview Substation,Monmouth,230.0,,581172.4,4452730.8,dry,dry,0.07,1202,1.0,1202,0,0,0.0,,,,29.99,dry
+s1439,substation,Red Bank Substation,Monmouth,230.0,,578916.0,4465804.0,dry,dry,0.09,783,1.0,782,1,0,0.0,,,,12.575,dry
+s1590,substation,Metuchen Sub,Middlesex,138.0,,553895.6,4487824.3,not_computed,not_computed,2.12,567,0.0,0,0,0,,,,,,not_computed
+s1735,substation,Polhemus/Bridgewater Substation,Somerset,230.0,,536871.9,4490001.6,not_computed,not_computed,3.78,3430,0.0,0,0,0,,,,,,not_computed
+s2023,substation,South Waterfront Substation,Hudson,230.0,,579894.6,4507676.7,wet,wet,0.01,2244,1.0,2244,0,0,0.0,,,,1.75,dry
+s2139,substation,Hoboken Substation,Hudson,230.0,,581860.5,4512245.8,wet,wet,0.01,745,1.0,745,0,0,0.0,,,,1.584,dry
+s2162,substation,Cuthbert Boulevard,Camden,230.0,,495424.4,4420402.0,dry,dry,0.05,1826,1.0,1826,0,0,0.0,,,,8.435,dry
+s2290,substation,New Milford Substation,Bergen,230.0,,581883.8,4531462.0,dry,wet,0.01,3409,1.0,3409,0,0,0.0,,,,3.043,dry
+s2291,substation,Maywood Substation,Bergen,230.0,,578320.5,4527962.1,dry,dry,0.1,1034,1.0,1034,0,0,0.0,,,,16.475,dry
+s2339,substation,Crown Point Substation,Gloucester,230.0,,481087.5,4410011.7,dry,dry,0.03,668,1.0,668,0,0,0.0,,,,4.103,dry
+s2356,substation,Cedar Substation,Ocean,230.0,,563394.8,4393576.5,dry,dry,0.05,3217,1.0,3217,0,0,0.0,,,,7.393,dry
+s2503,substation,Marion Substation,Hudson,230.0,,578321.0,4511351.1,wet,wet,0.01,3238,1.0,3238,0,0,0.0,,,1.396,2.286,dry
+s2504,substation,Essex Substation,Essex,230.0,,574218.1,4510110.1,wet,wet,0.01,3693,1.0,3693,0,0,0.0,,,,2.65,dry
+s2505,substation,Bergen Substation,Bergen,345.0,,582926.4,4520811.3,wet,wet,0.01,6566,1.0,6566,0,0,0.0,,,1.492,2.423,dry
+s2534,substation,Nejesco Substation,Middlesex,230.0,,557458.8,4480948.9,dry,dry,0.04,559,1.0,559,0,0,0.0,,,,6.165,dry
+s2553,substation,Warinanco Substation,Union,230.0,,564763.3,4499247.5,dry,dry,0.04,605,1.0,605,0,0,0.0,,,,7.554,dry
+s2569,substation,Bayonne Switching Station,Hudson,345.0,,575567.2,4505185.2,wet,wet,0.01,4675,1.0,4672,3,0,0.0,,,,2.752,dry
+s2607,substation,Mercer Switching Station,Mercer,230.0,,522765.3,4447801.4,dry,dry,0.04,862,1.0,862,0,0,0.0,,,2.088,4.92,dry
+s2608,substation,Metuchen/Pierson Ave,Middlesex,230.0,,555312.9,4486938.5,not_computed,not_computed,0.69,7889,0.0,0,0,0,,,,,,not_computed
+s2666,substation,Parlin Substation,Middlesex,230.0,,557130.3,4479109.1,dry,dry,0.05,1057,1.0,1057,0,0,0.0,,,,31.618,dry
+s2667,substation,Eaton Crest Substation,Monmouth,230.0,,579383.5,4461407.0,dry,dry,0.04,1100,1.0,1100,0,0,0.0,,,,9.307,dry
+s2719,substation,Foundry Street Substation,Essex,138.0,,573220.2,4509054.7,wet,wet,0.01,1008,1.0,1008,0,0,0.0,,,,3.033,dry
+s2753,substation,Bayway Substation,Union,345.0,,567129.6,4499622.4,wet,wet,0.01,4349,1.0,4349,0,0,0.0,,,,2.929,dry
+s2860,substation,Leonia Substation,Bergen,230.0,,584969.5,4524607.8,wet,wet,0.01,845,1.0,844,1,0,0.0,,,,2.261,dry
+s2887,substation,Aldene Substation,Union,230.0,,560390.1,4500840.9,dry,dry,0.11,3223,1.0,3223,0,0,0.0,,,,24.449,dry
+s2971,substation,Middle Substation,Cape May,138.0,,510634.6,4319799.9,wet,wet,0.05,2673,1.0,2673,0,0,0.0,,,,4.365,dry
+s2976,substation,McCarter Switching Station,Essex,230.0,,568077.8,4510911.2,not_computed,not_computed,1.02,1737,0.0,0,0,0,,,,,,not_computed
+s3006,substation,North Ave Substation,Union,345.0,,569764.6,4502387.7,wet,wet,0.01,1507,1.0,1056,451,0,0.0,,,,2.983,dry
+s3144,substation,Cumberland Peaking Generation Substation,Cumberland,230.0,,502923.1,4358527.2,dry,dry,0.07,2171,1.0,2171,0,0,0.0,,,,18.009,dry
+s3145,substation,Dennis Substation,Cape May,230.0,,522379.4,4338465.1,dry,dry,0.02,2387,1.0,2387,0,0,0.0,,,,6.556,dry
+s3147,substation,Lincoln 3/Clayville Substation,Cumberland,138.0,,498430.4,4364062.9,not_computed,not_computed,2.81,1248,0.0,0,0,0,,,,,,not_computed
+s3222,substation,Westfield Substation,Union,230.0,,557152.0,4497558.5,not_computed,not_computed,1.33,741,0.0,0,0,0,,,,,,not_computed
+s3236,substation,Williams Substation,Burlington,230.0,,527314.1,4443274.3,not_computed,not_computed,0.81,570,0.0,0,0,0,,,,,,not_computed
+s3241,substation,Springfield Road Substation,Union,230.0,,559086.4,4505250.7,not_computed,not_computed,3.82,873,0.0,0,0,0,,,,,,not_computed
+s3242,substation,Stanley Terrace Substation,Union,230.0,,561972.2,4507131.9,not_computed,not_computed,3.05,1121,0.0,0,0,0,,,,,,not_computed
+s3243,substation,Metuchen High Tension Switching Station,Middlesex,138.0,,555357.8,4488887.0,not_computed,not_computed,2.16,182,0.0,0,0,0,,,,,,not_computed
+s3249,substation,Union Substation,Cumberland,138.0,,504445.0,4358730.7,not_computed,not_computed,0.59,2072,0.0,0,0,0,,,,,,not_computed
+s3253,substation,B.L. England Generation,Cape May,138.0,,531371.8,4349026.5,dry,dry,0.02,1023,1.0,1023,0,0,0.0,,,,2.666,dry
+s3254,substation,Chambers Co Generation Substation,Salem,230.0,,458436.6,4393929.0,dry,dry,0.03,245,1.0,245,0,0,0.0,,,1.589,2.914,dry
+s3258,substation,Bergenfield Substation,Bergen,230.0,,584299.0,4529525.8,dry,dry,0.07,484,1.0,484,0,0,0.0,,,,28.855,dry
+s3259,substation,Saddle Brook Substation,Bergen,230.0,,575728.8,4526848.4,dry,dry,0.1,1142,1.0,1142,0,0,0.0,,,,14.693,dry
+s3260,substation,Kuller Road Substation,Passaic,138.0,,570467.1,4526379.5,not_computed,not_computed,2.35,774,0.0,0,0,0,,,,,,not_computed
+s3261,substation,Newport Substation,Hudson,230.0,,580382.3,4509568.9,wet,wet,0.01,1267,1.0,1267,0,0,0.0,,,,1.812,dry
+s3262,substation,East Rutherford Substation,Bergen,138.0,,575286.9,4521533.5,dry,dry,0.05,2004,1.0,2004,0,0,0.0,,,,19.058,dry
+s3264,substation,Newark Energy Center,Essex,230.0,,573646.0,4506681.8,wet,wet,0.01,457,1.0,457,0,0,0.0,,,,3.546,dry
+s3265,substation,Werner Substation,Middlesex,230.0,,560909.4,4482393.6,wet,wet,0.02,1862,1.0,1862,0,0,0.0,,,,3.019,dry
+s3268,substation,Red Oak A/B Substation,Middlesex,230.0,,555347.8,4477849.4,dry,dry,0.05,1673,1.0,1673,0,0,0.0,,,,15.36,dry
+s3269,substation,Woodbridge Energy Center,Middlesex,230.0,,557613.1,4485292.1,on_water,on_water,0.05,332,1.0,121,211,0,0.0,,,,7.613,on_water
+s3277,substation,Sewaren 7,Middlesex,230.0,,563589.8,4489854.0,wet,wet,0.0,1559,1.0,1559,0,0,0.0,,,,2.153,dry
+s3278,substation,White Horse/Clinton Ave,Mercer,230.0,,524071.3,4449530.1,dry,dry,0.03,986,1.0,986,0,0,0.0,,,,18.622,dry
+s3280,substation,Williams Substation,Middlesex,230.0,,557951.2,4476931.4,dry,dry,0.07,308,1.0,308,0,0,0.0,,,,18.292,dry
+s3310,substation,,Middlesex,230.0,,556390.8,4482609.4,wet,wet,0.01,39,1.0,39,0,0,0.0,,,1.457,11.668,dry
+s3311,substation,Camden Co Generation,Camden,230.0,,489849.6,4418606.9,dry,dry,0.06,86,1.0,86,0,0,0.0,,,,3.207,dry
+s3313,substation,,Middlesex,26.0,,550556.8,4486441.9,not_computed,not_computed,2.33,38,0.0,0,0,0,,,,,,not_computed
+s3323,substation,Mansfield Substation,Burlington,230.0,,521528.2,4439143.2,dry,dry,0.1,1659,1.0,1659,0,0,0.0,,,,14.921,dry
+s3343,substation,Newark Airport Substation,Union,345.0,,568315.6,4503736.8,wet,wet,0.01,1304,1.0,1304,0,0,0.0,,,,3.315,dry
+s3442,substation,Future Rancocas Substation,Burlington,230.0,,505964.7,4428582.2,dry,dry,0.08,696,1.0,696,0,0,0.0,,,,21.807,dry
+s3480,substation,New Washington Substation,Essex,230.0,,571833.6,4517474.0,dry,dry,0.09,1681,1.0,1681,0,0,0.0,,,,22.895,dry
+s3608,substation,Raritan River (Sayreville) Substation,Middlesex,230.0,,554776.1,4481237.1,wet,wet,0.02,2280,1.0,2280,0,8,0.0035,0.362,0.206,1.484,2.373,wet

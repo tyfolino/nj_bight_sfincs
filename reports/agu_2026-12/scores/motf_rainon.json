@@ -1,0 +1,89 @@
+{
+ "arm": "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright",
+ "domain": "nj2w_bed2012",
+ "run_dir": "experiments/nj2w_bed2012/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright",
+ "hmax_raster": "experiments/nj2w_bed2012/floodmaps/p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright_hmax_lev3.tif",
+ "motf_raster": "/cache/home/tpj8/nj_bight_sfincs/data/validation_v4/sandy_motf_extent_v4.tif",
+ "model_wet_rule": "peak depth >= 0.15 m on the native 3.125 m floodmap",
+ "motf_wet_rule": "MOTF pixel == 1 (any depth)",
+ "lattice": "MOTF 15 m, model sampled at the pixel centre (nearest)",
+ "km2_excluded_boxes": 2534.191425,
+ "row": {
+  "motf_csi": 0.7943641732429879,
+  "motf_pod": 0.8579185651215546,
+  "motf_far": 0.0853017068905978,
+  "motf_km2_excluded_boxes": 2534.191425
+ },
+ "all_land_gt0": {
+  "csi": 0.7943641732429879,
+  "pod": 0.8579185651215546,
+  "far": 0.08530170689059785,
+  "hit_km2": 1201.49865,
+  "miss_km2": 198.98235,
+  "fa_km2": 112.04775,
+  "both_dry_km2": 3378.98115,
+  "scored_km2": 4891.5099
+ },
+ "selfcheck": {
+  "ok_3dp": true,
+  "d_csi": 0.0,
+  "d_pod": 0.0,
+  "d_far": 5.551115123125783e-17,
+  "d_km2_excluded": 0.0
+ },
+ "mhhw_finite_frac_on_scored_land": 0.6807698733268434,
+ "dry_rule": {
+  "csi": 0.7166340373612048,
+  "pod": 0.7898009983851458,
+  "far": 0.11447268489527829,
+  "hit_km2": 723.5401499999999,
+  "miss_km2": 192.564225,
+  "fa_km2": 93.5325,
+  "both_dry_km2": 3357.23265,
+  "scored_km2": 4366.869525,
+  "definition": "nj_sfincs.normal_surface.normally_dry: not NHD mapped water, not a lake pool, ground >= MHHW (VDatum, data/normal_surface_v4) where defined, else ground >= 0"
+ },
+ "wet_part_rule": {
+  "csi": 0.9504200082771271,
+  "pod": 0.9867497218719008,
+  "far": 0.03729351249688428,
+  "hit_km2": 477.9585,
+  "miss_km2": 6.418125,
+  "fa_km2": 18.515249999999998,
+  "both_dry_km2": 21.7485,
+  "scored_km2": 524.640375
+ },
+ "dry_mhhw": {
+  "csi": 0.7084287682891625,
+  "pod": 0.791057154991816,
+  "far": 0.1284972886525067,
+  "hit_km2": 745.9578,
+  "miss_km2": 197.0307,
+  "fa_km2": 109.986525,
+  "both_dry_km2": 3378.965625,
+  "scored_km2": 4431.94065,
+  "definition": "ground >= MHHW (gaps 0.6 m) \u2014 the a4 audit's a5 rule"
+ },
+ "dry_mhhw_plus0.3": {
+  "csi": 0.56416366513959,
+  "pod": 0.6685694155959778,
+  "far": 0.21679460570164039,
+  "hit_km2": 391.154175,
+  "miss_km2": 193.90725,
+  "fa_km2": 108.27315,
+  "both_dry_km2": 3378.943575,
+  "scored_km2": 4072.27815
+ },
+ "check_partition": true,
+ "dry_rule_wet0.05": {
+  "csi": 0.7025165225592932,
+  "pod": 0.8224745952119266,
+  "far": 0.17191879936933854,
+  "hit_km2": 753.472575,
+  "miss_km2": 162.6318,
+  "fa_km2": 156.429225,
+  "both_dry_km2": 3294.335925,
+  "scored_km2": 4366.869525
+ },
+ "class_raster": "reports/agu_2026-12/scores/motf_class_rainon.tif"
+}

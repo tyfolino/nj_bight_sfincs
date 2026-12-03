@@ -1,0 +1,14 @@
+engine gate: prod  vs  flux
+field                    n         max         p99         p90         p50  only-a/only-b
+zs                50825302   5.800e+00   1.928e-01   2.064e-02   1.835e-03  117498/38472
+zsmax              8297681   5.884e+00   1.474e-01   1.541e-02   1.850e-03  19632/5137
+hm0               64333635   1.993e+01   7.325e-01   1.845e-01   1.520e-03  185/146
+tp                64334760   2.500e+01   7.645e+00   1.743e+00   9.868e-03  0/0
+hm0ig             64334760   2.568e+00   1.166e-01   2.624e-02   2.898e-04  0/0
+wavdir            64334367   1.800e+02   1.353e+02   0.000e+00   0.000e+00  0/0
+wavdir_boundary      29279   2.441e-04   0.000e+00   0.000e+00   0.000e+00  0/0
+time steps      [19, 19]
+SnapWave calls  [19, 19]  max |Δiter| 40
+wall s          {'a': 2467.2, 'b': 2889.9}
+VERDICT         FAIL
+wrote logs/snapwave_spikes_2026-12-01/t0t3/T3_compare.json

@@ -1,0 +1,31 @@
+SLR site re-count on the 186 basis (reports/agu_2026-12/maps/slr_recount.py)
+
+universe: 253 NJ records not out_of_model; the 186 = Sandy 2.0.1 wet/dry/on_water (identical set on both beds): 186
+
+== plus2ft_still: still water at VDatum MHHW + 0.61 m, no storm; arm still-2ft+weir-normalweather
+  WET: 15 of 186  (12 plants, 3 substations); >= half their land wet: 0
+  states of the 186: {'dry': 169, 'wet': 15, 'on_water': 2}
+  states of all 253: {'dry': 169, 'not_computed': 67, 'wet': 15, 'on_water': 2}
+  old count (product read, 1.1.0's 182): 15 of 182
+  wet here, not in the old 182-count: []
+  wet in the old 182-count, not here: []
+  old product read, any of the 253 wet: 15; differs from here on []
+  per-site state differences vs the product read (all 253):
+    s2290   here dry           product not_computed  (New Milford Substation, Bergen)
+  wet-pixel count vs product read: identical at 242 of 253
+
+== plus4ft_still: still water at VDatum MHHW + 1.22 m, no storm; arm still-4ft+weir-normalweather
+  WET: 31 of 186  (19 plants, 12 substations); >= half their land wet: 7
+  states of the 186: {'dry': 153, 'wet': 31, 'on_water': 2}
+  states of all 253: {'dry': 153, 'not_computed': 67, 'wet': 31, 'on_water': 2}
+  old count (product read, 1.1.0's 182): 28 of 182
+  wet here, not in the old 182-count: ['s2023', 's2139', 's3006']
+  wet in the old 182-count, not here: []
+  old product read, any of the 253 wet: 30; differs from here on ['s3006']
+  per-site state differences vs the product read (all 253):
+    s2290   here dry           product not_computed  (New Milford Substation, Bergen)
+    s3006   here wet           product dry           (North Ave Substation, Union)
+  wet-pixel count vs product read: identical at 225 of 253
+
+SUMMARY (wet of 186): plus2ft_still 15, plus4ft_still 31, sandy_2012ground 62, sandy_2026ground 52
+seconds 81

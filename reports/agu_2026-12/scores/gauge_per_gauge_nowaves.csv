@@ -1,0 +1,56 @@
+gauge,label,lon,lat,stormtide_sensor,creek_unresolved,obs_offset_m,record_ends,survives_crest,basis,obs_peak_m,model_peak_m,peak_err_m,peak_lag_min
+sss_great_kills,,-74.1278,40.5434,True,False,-0.3400,,True,full,3.6506,3.6076,-0.0431,8.0000
+sss_arthur_kill_mouth,,-74.2304,40.5017,True,False,0.0000,,True,full,3.8134,3.9064,0.0930,14.0000
+sss_narrows_si,,-74.0597,40.5939,True,False,0.0000,,True,full,3.4239,3.3815,-0.0424,64.0000
+sss_narrows_bkln,,-74.0118,40.5803,True,False,0.0000,,True,full,3.3156,3.3506,0.0350,46.0000
+sandy_hook,,-74.0091,40.4669,False,False,0.0000,2012-10-29 23:36,False,not_scored,3.1750,3.3546,,
+usgs_stormtide_sea_bright,,-73.9720,40.3728,True,False,0.0000,,True,full,3.4651,2.7898,-0.6753,-12.0000
+usgs_tidal_sea_bright,,-73.9752,40.3655,False,False,0.0000,2012-10-29 04:00,False,published,2.9140,2.8610,-0.0530,96.0000
+usgs_tidal_shark_river,,-74.0260,40.1853,False,False,0.0000,2012-10-29 04:00,False,published,3.3350,2.7732,-0.5618,62.0000
+noaa_atlantic_city,,-74.4181,39.3550,False,False,0.0000,,True,full,1.9150,2.3505,0.4355,-84.0000
+noaa_cape_may,,-74.9597,38.9681,False,False,0.0000,,True,full,1.7980,1.5404,-0.2576,688.0000
+usgs_tidal_mantoloking,,-74.0544,40.0406,False,False,0.0000,,True,full,2.1062,1.8657,-0.2405,22.0000
+usgs_tidal_barnegat_light,,-74.1111,39.7609,False,False,0.0000,,True,full,1.5880,1.6152,0.0272,-24.0000
+usgs_tidal_ship_bottom,,-74.1858,39.6542,False,False,0.0000,2012-10-29 03:54,False,published,1.9660,1.6801,-0.2859,10.0000
+usgs_tidal_tuckerton,,-74.3247,39.5089,False,False,0.0000,2012-10-29 03:54,False,published,2.5300,2.1950,-0.3350,52.0000
+usgs_tidal_absecon_creek,,-74.4993,39.4229,False,False,0.0000,2012-10-29 03:54,False,published,2.2950,2.2463,-0.0487,4.0000
+usgs_tidal_inside_thorofare,,-74.4569,39.3536,False,False,0.0000,2012-10-29 03:54,False,published,2.3230,2.1795,-0.1435,-2.0000
+usgs_tidal_absecon_channel,,-74.4236,39.3778,False,False,0.0000,2012-10-29 03:54,False,published,2.3800,2.1675,-0.2125,-14.0000
+usgs_tidal_ocean_city,,-74.5756,39.2858,False,False,0.0000,,True,full,2.2098,2.0462,-0.1636,30.0000
+usgs_tidal_sea_isle,,-74.6978,39.1578,False,False,0.0000,2012-10-29 03:54,False,published,2.3040,1.8872,-0.4168,32.0000
+usgs_tidal_avalon,,-74.7419,39.1086,False,False,0.0000,2012-10-28 03:54,False,published,2.1790,1.9126,-0.2664,76.0000
+usgs_tidal_stone_harbor,,-74.7650,39.0569,False,False,0.0000,2012-10-29 03:54,False,published,2.0510,1.7471,-0.3039,-46.0000
+usgs_tidal_cape_may_harbor,,-74.8889,38.9484,False,False,0.0000,2012-10-30 03:54,True,prefail,1.7983,1.4821,-0.3162,
+sss_great_bay,,-74.4628,39.5533,True,False,0.0000,,True,full,2.3896,1.9902,-0.3994,30.0000
+sss_great_egg,,-74.6275,39.2883,True,False,0.0000,,True,full,2.0985,1.9403,-0.1581,24.0000
+sss_cape_may,,-74.8656,38.9364,True,False,0.0000,2012-10-30 03:12,True,prefail,2.2427,1.5769,-0.6659,
+noaa_lewes,,-75.1193,38.7828,False,False,0.0000,,True,full,1.8530,1.6232,-0.2298,-20.0000
+noaa_brandywine_shoal,,-75.1133,38.9867,False,False,0.0000,2012-10-29 12:00,False,not_scored,1.5445,1.5206,,
+noaa_ship_john_shoal,,-75.3767,39.3054,False,False,0.0000,,True,full,1.9180,1.8057,-0.1123,-32.0000
+noaa_reedy_point,,-75.5721,39.5587,False,False,0.0000,,True,full,1.8690,1.7559,-0.1131,598.0000
+noaa_delaware_city,,-75.5890,39.5822,False,False,0.0000,,True,full,2.0520,1.8098,-0.2422,586.0000
+noaa_marcus_hook,,-75.4095,39.8118,False,False,0.0000,,True,full,2.1790,1.9182,-0.2608,62.0000
+noaa_philadelphia,,-75.1405,39.9331,False,False,0.0000,,True,full,2.2920,2.0751,-0.2169,54.0000
+noaa_burlington,,-74.8697,40.0817,False,False,0.0000,,True,full,2.4935,2.2851,-0.2084,28.0000
+noaa_newbold,,-74.7518,40.1373,False,False,0.0000,,True,full,2.5810,2.3560,-0.2250,22.0000
+usgs_tidal_sluice_creek,,-74.8323,39.1620,False,True,0.0000,,True,full,1.8318,1.8010,-0.0308,-58.0000
+usgs_tidal_bivalve,,-75.0328,39.2325,False,False,0.0000,2012-10-29 03:54,False,published,2.1460,2.3380,0.1920,20.0000
+usgs_tidal_greenwich,,-75.3503,39.3836,False,False,0.0000,2012-10-29 03:54,False,published,1.8010,1.7472,-0.0538,-20.0000
+usgs_tidal_waretown,,-74.1819,39.7911,False,False,0.0000,,True,full,1.6825,1.5601,-0.1224,0.0000
+usgs_tidal_pt_pleasant_canal,,-74.0594,40.0708,False,False,0.0000,2012-10-29 03:54,False,published,1.7100,1.7324,0.0224,172.0000
+usgs_tidal_manasquan_pp,,-74.0375,40.1017,False,False,0.0000,2012-10-29 03:54,False,published,2.8960,2.5124,-0.3836,14.0000
+usgs_tidal_keansburg,,-74.1481,40.4492,False,False,0.0000,2012-10-29 03:54,False,published,4.1970,3.6805,-0.5165,-4.0000
+usgs_tidal_south_amboy,,-74.2815,40.4924,False,False,0.0000,2012-10-30 04:00,True,prefail,4.0874,4.0228,-0.0645,
+usgs_tidal_newark_bay,,-74.1229,40.7113,False,False,0.0000,,True,full,3.6972,3.5246,-0.1726,30.0000
+usgs_tidal_murderkill_frederica,,-75.4583,39.0105,False,True,0.0000,,True,full,1.2101,1.1149,-0.0951,1412.0000
+usgs_tidal_murderkill_bowers,,-75.3976,39.0583,False,False,0.0000,,True,full,1.4844,1.5015,0.0171,-66.0000
+usgs_tidal_new_castle,,-75.5869,39.6514,False,False,0.0000,2012-10-30 04:54,False,not_scored,1.9233,1.8543,,
+usgs_tidal_christina_newport,,-75.6087,39.7106,False,False,0.0000,,True,full,2.2372,1.7342,-0.5031,616.0000
+usgs_tidal_christina_wilmington,,-75.5406,39.7361,False,False,0.0000,,True,full,2.2098,1.8761,-0.3337,24.0000
+noaa_battery,,-74.0142,40.7006,False,False,0.0000,,True,full,3.4380,3.3404,-0.0976,-4.0000
+noaa_bergen_point,,-74.1463,40.6391,False,False,0.0000,,True,full,3.5434,3.5259,-0.0175,16.0000
+sss_gowanus,,-73.9898,40.6769,False,False,0.0000,,False,not_scored,,,,
+sss_hoboken,,-74.0232,40.7439,False,False,0.0000,,False,not_scored,,,,
+sss_hackensack_hud002,,-74.0661,40.7998,False,False,0.0000,,False,not_scored,,,,
+bc_hudson_cut,,-73.9460,40.8590,False,False,0.0000,,False,not_scored,,,,
+bc_hell_gate,,-73.9385,40.7760,False,False,0.0000,,False,not_scored,,,,

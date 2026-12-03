@@ -261,8 +261,9 @@ floodmap**; 2.0.1 2012 bed unless stated.
   gauge peak band median 2.1 cm, max 10.4 cm; per mark p90 8.3 cm, max 18 cm. On nj2 single waves-on pairs moved the 21
   Raritan Bay marks by a median −0.185 m (2026 bed, Sea Bright weir added): treat the NY-bay band as ~0.1–0.2 m until the
   nj2 null set is run. Bed and structure effects are measured on **waves-off** pairs (`zsmax` p99 0.18 mm).
-- **Monmouth coastal lakes.** The five `lake_outlet_blocked` marks (6121, 6122, 6124, 6129, 6130) carry most of the
-  squared error: RMSE 0.318 with them, 0.237 without (n 158). Their outlets are closed at the modelled peak (dune breach
+- **Monmouth coastal lakes.** The five `lake_outlet_blocked` marks (6121, 6122, 6124, 6129, 6130) carry nearly half
+  the squared error (46 %): RMSE 0.318 with them, 0.237 without (n 158). Only 6122 and 6130 are among the largest
+  misses (ranks 1 and 2 of 163; 6129 12th, 6121 17th, 6124 147th; 2.0.1 premier, median 50 m, 12-02). Their outlets are closed at the modelled peak (dune breach
   and overwash at Wreck Pond / Deal Lake are not modelled); 6124 and 6129 lean on the wavemaker (measured on 1.0.0). Do not use these lakes' peaks. The flag is computed from
   the bed, so the 2026 bed flags 3 marks (6121, 6122, 6124), not 5 (`data/validation_nj2/protocol_2026-11-30/lake_flag.csv`).
 - **Boundary low before the storm** (§4): −0.13…−0.30 m at 11 of 13 NOAA gauges in the quiet window; peak bias at
