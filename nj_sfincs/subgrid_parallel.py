@@ -1528,18 +1528,14 @@ def build_merged_parallel(
     out = Path(out) if out else sg / "dep_subgrid_merged.tif"
     if out.exists():
         sys.exit(f"{out} exists")
-    paths = {}
-    for lev in bm.LEVELS:
-        p = sg / f"dep_subgrid_lev{lev}.tif"
-        if not p.is_file():
-            sys.exit(f"missing {p}")
-        paths[lev] = str(p)
+    levels = bm.levels_in(sg)  # finest first; discovered + checked, never assumed
+    if base_level not in levels:
+        sys.exit(f"base level {base_level} not in {levels}")
+    paths = {lev: str(sg / f"dep_subgrid_lev{lev}.tif") for lev in levels}
     srcs = {lev: rasterio.open(p) for lev, p in paths.items()}
-    if base_level not in bm.LEVELS:
-        sys.exit(f"base level {base_level} not in {bm.LEVELS}")
     base = srcs[base_level]
-    finer = [lev for lev in bm.LEVELS if lev > base_level]
-    coarser = [lev for lev in bm.LEVELS if lev < base_level]
+    finer = [lev for lev in levels if lev > base_level]
+    coarser = [lev for lev in levels if lev < base_level]
     for lev in finer + coarser:
         bm._check_aligned(base, srcs[lev], lev, base_level)
     fine_off = {
@@ -1558,7 +1554,7 @@ def build_merged_parallel(
     ny, nx = base.height, base.width
     tiles = [(r0, c0) for r0 in range(0, ny, bm.BLOCK) for c0 in range(0, nx, bm.BLOCK)]
     partial = {lev: 0 for lev in finer}
-    filled = {lev: 0 for lev in bm.LEVELS if lev != base_level}
+    filled = {lev: 0 for lev in levels if lev != base_level}
     spec = dict(
         paths=paths,
         base_level=base_level,
@@ -1617,7 +1613,12 @@ def build_merged_parallel(
         flush=True,
     )
     for lev in finer:
-        bm._spot_check(tmp, srcs[lev], 2 ** (lev - base_level), fine_off[lev])
+        above = tuple(
+            (srcs[f], 2 ** (f - base_level), fine_off[f]) for f in finer if f > lev
+        )
+        bm._spot_check(
+            tmp, srcs[lev], 2 ** (lev - base_level), fine_off[lev], above=above
+        )
     tmp.replace(out)
     with rasterio.Env(
         COMPRESS_OVERVIEW="DEFLATE",

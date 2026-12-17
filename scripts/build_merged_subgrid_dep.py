@@ -47,7 +47,41 @@ import rasterio
 from rasterio.windows import Window
 
 BLOCK = 2048
-LEVELS = (3, 2, 1, 0)  # finest first; 3 is the base, the rest fill
+SPOT_MIN = 20  # fewest spot-checked pixels a finer level WITH data must give
+
+
+def levels_in(sg: Path) -> tuple[int, ...]:
+    """The quadtree levels whose ``dep_subgrid_lev<L>.tif`` is in ``sg``, finest first.
+
+    Discovered, never assumed (2026-12-14): a fixed ``(3, 2, 1, 0)`` silently skipped a
+    level-4 (12.5 m) tif, and its strips were filled from coarser levels with no error.
+    The levels must run 0..L without a gap, and where the mesh's ``sfincs.nc`` sits
+    beside the subgrid dir its ``nr_levels`` must be L + 1 (a stray tif from another
+    mesh, or a missing one, refuses here instead of merging into a plausible bed)."""
+    import re
+
+    sg = Path(sg)
+    levs = sorted(
+        int(m.group(1))
+        for f in sg.glob("dep_subgrid_lev*.tif")
+        if (m := re.fullmatch(r"dep_subgrid_lev(\d+)\.tif", f.name))
+    )
+    if not levs:
+        sys.exit(f"no dep_subgrid_lev*.tif in {sg}")
+    if levs != list(range(len(levs))):
+        sys.exit(f"{sg}: levels {levs} are not 0..{levs[-1]} without a gap — refusing")
+    mesh = sg.parent / "sfincs.nc"
+    if mesh.is_file():
+        import netCDF4
+
+        with netCDF4.Dataset(mesh) as d:
+            n = int(d.getncattr("nr_levels")) if "nr_levels" in d.ncattrs() else None
+        if n is not None and n != len(levs):
+            sys.exit(
+                f"{sg}: {len(levs)} dep tifs (lev0..lev{levs[-1]}) but {mesh} has "
+                f"nr_levels = {n} — refusing"
+            )
+    return tuple(reversed(levs))
 
 
 def _check_aligned(base, src, lev: int, base_level: int = 3) -> None:
@@ -104,31 +138,79 @@ def _block_mean(fine, win: Window, k: int, off: tuple[int, int]):
     return mean.astype(np.float32), int(((n > 0) & (n < k * k)).sum())
 
 
+def _covered(above: tuple, r: int, c: int) -> bool:
+    """Does any finer level (``(src, k, off)``) hold data under base pixel (r, c)?"""
+    for src, k, off in above:
+        fr, fc = r * k + off[0], c * k + off[1]
+        r0, c0 = max(fr, 0), max(fc, 0)
+        r1, c1 = min(fr + k, src.height), min(fc + k, src.width)
+        if r1 > r0 and c1 > c0:
+            if np.isfinite(src.read(1, window=Window(c0, r0, c1 - c0, r1 - r0))).any():
+                return True
+    return False
+
+
 def _spot_check(
-    merged: Path, fine, k: int, off: tuple[int, int], n: int = 4000
+    merged: Path,
+    fine,
+    k: int,
+    off: tuple[int, int],
+    n: int = 4000,
+    above: tuple = (),
 ) -> None:
-    """Random base pixels whose k x k fine block is fully finite must equal that block's
-    mean, read plainly in bounds. Refuse to publish the raster otherwise: the boundless
-    bug (see ``_block_mean``) passed a tiny rotated fixture and failed only on the real
-    160,656-row raster, so the real raster is what gets checked."""
+    """Base pixels whose k x k fine block is fully finite must equal that block's mean,
+    read plainly in bounds. Refuse to publish the raster otherwise: the boundless bug
+    (see ``_block_mean``) passed a tiny rotated fixture and failed only on the real
+    160,656-row raster, so the real raster is what gets checked.
+
+    Half the sample is uniform over the base raster, half is drawn where the fine level
+    HAS data (located on a decimated read, which uses the tif's overviews): a level-4
+    river band covers ~1 % of the rectangle, and a uniform sample alone would check a
+    handful of its pixels, or none (2026-12-14). A fine level with data that yields
+    fewer than ``SPOT_MIN`` checks refuses too: "0 of 0 wrong" is not a pass.
+
+    ``above``: ``(src, k, off)`` of every level finer than ``fine``. A pixel where one of
+    them has any data carries THAT level's mean, so it is skipped here."""
     rng = np.random.default_rng(0)
     bad = checked = 0
     with rasterio.open(merged) as m:
-        for r, c in zip(rng.integers(0, m.height, n), rng.integers(0, m.width, n)):
+        rows = list(rng.integers(0, m.height, n // 2))
+        cols = list(rng.integers(0, m.width, n // 2))
+        dh, dw = max(1, fine.height // 2048), max(1, fine.width // 2048)
+        dec = fine.read(
+            1, out_shape=(max(1, fine.height // dh), max(1, fine.width // dw))
+        )
+        dr, dc = np.nonzero(np.isfinite(dec))
+        has_data = dr.size > 0
+        if has_data:
+            sy, sx = fine.height / dec.shape[0], fine.width / dec.shape[1]
+            pick = rng.integers(0, dr.size, n - n // 2)
+            fr = np.floor((dr[pick] + rng.random(pick.size)) * sy).astype(int)
+            fc = np.floor((dc[pick] + rng.random(pick.size)) * sx).astype(int)
+            rows += list((fr - off[0]) // k)
+            cols += list((fc - off[1]) // k)
+        for r, c in zip(rows, cols):
+            if not (0 <= r < m.height and 0 <= c < m.width):
+                continue
             fr, fc = int(r) * k + off[0], int(c) * k + off[1]
             if fr < 0 or fc < 0 or fr + k > fine.height or fc + k > fine.width:
                 continue
             blk = fine.read(1, window=Window(fc, fr, k, k))
-            if not np.isfinite(blk).all():
+            if not np.isfinite(blk).all() or _covered(above, int(r), int(c)):
                 continue
             got = m.read(1, window=Window(int(c), int(r), 1, 1))[0, 0]
             checked += 1
             bad += not math.isclose(got, float(blk.mean()), abs_tol=1e-3)
-    print(f"spot check vs direct lev reads: {bad} of {checked} wrong")
+    print(f"spot check vs direct lev reads ({k}x{k} blocks): {bad} of {checked} wrong")
     if bad:
         sys.exit(
             f"{merged}: {bad}/{checked} spot-checked pixels are not their fine "
             "block's mean — refusing to publish it"
+        )
+    if has_data and checked < SPOT_MIN:
+        sys.exit(
+            f"{merged}: only {checked} pixels could be spot-checked against a fine "
+            f"level that has data (< {SPOT_MIN}) — refusing to publish it"
         )
 
 
@@ -158,17 +240,13 @@ def build_merged(
     if out.exists() and not force:
         sys.exit(f"{out} exists — pass --force to rebuild it")
 
-    srcs = {}
-    for lev in LEVELS:
-        p = sg / f"dep_subgrid_lev{lev}.tif"
-        if not p.is_file():
-            sys.exit(f"missing {p}")
-        srcs[lev] = rasterio.open(p)
-    if base_level not in LEVELS:
-        sys.exit(f"base level {base_level} not in {LEVELS}")
+    levels = levels_in(sg)  # finest first
+    if base_level not in levels:
+        sys.exit(f"base level {base_level} not in {levels}")
+    srcs = {lev: rasterio.open(sg / f"dep_subgrid_lev{lev}.tif") for lev in levels}
     base = srcs[base_level]
-    finer = [lev for lev in LEVELS if lev > base_level]  # finest first
-    coarser = [lev for lev in LEVELS if lev < base_level]
+    finer = [lev for lev in levels if lev > base_level]  # finest first
+    coarser = [lev for lev in levels if lev < base_level]
     for lev in finer + coarser:
         _check_aligned(base, srcs[lev], lev, base_level)
     fine_off = {
@@ -189,7 +267,7 @@ def build_merged(
     inv = {lev: ~srcs[lev].transform for lev in coarser}
     T = base.transform
     ny, nx = base.height, base.width
-    filled = {lev: 0 for lev in LEVELS if lev != base_level}
+    filled = {lev: 0 for lev in levels if lev != base_level}
     t0 = time.time()
 
     # Atomic-ish: write to a sibling and rename, so a killed build never leaves a
@@ -262,7 +340,10 @@ def build_merged(
                 flush=True,
             )
     for lev in finer:
-        _spot_check(tmp, srcs[lev], 2 ** (lev - base_level), fine_off[lev])
+        above = tuple(
+            (srcs[f], 2 ** (f - base_level), fine_off[f]) for f in finer if f > lev
+        )
+        _spot_check(tmp, srcs[lev], 2 ** (lev - base_level), fine_off[lev], above=above)
     tmp.replace(out)
 
     # The downscale pipeline opens the dep by OVERVIEW level ("Cannot open overview
@@ -304,9 +385,9 @@ def main() -> None:
         "--base-level",
         type=int,
         default=None,
-        choices=LEVELS,
-        help="lattice of the output (default: Domain.merged_dep_base_level — "
-        "3, the finest; v4 2, lev3 block-meaned 2x2 onto 3.125 m)",
+        help="lattice of the output, one of the levels found in --subgrid-dir "
+        "(default: Domain.merged_dep_base_level; v4 on: 2 = 3.125 m, every finer "
+        "level block-meaned onto it)",
     )
     args = ap.parse_args()
     build_merged(args.subgrid_dir, args.out, args.force, args.base_level)

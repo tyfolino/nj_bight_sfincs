@@ -29,6 +29,7 @@ SRC = {
     "PMRUN": Path("/scratch/tpj8/side_runs/portmonmouth_2026final/sfincs.weir"),
     "K2012": V4 / "sfincs_overpeck_open_elizabeth_rahway_keansburg_2012crest.weir",
     "M26SHUT": V4 / "sfincs_modern_elizabeth_rahway_portmonmouth_ground.weir",
+    "PVSC": HERE.parent / "pvsc_picker_2026-12-03" / "pvsc_floodwall_2026-12-14.weir",
 }
 DRN = {
     "cohansey_bacons_neck_gate_checkvalve": S / "cohansey_bacons_neck_gate_checkvalve.drn",
@@ -109,8 +110,10 @@ EK = "east_keansburg_bayfront_dune"
 add(EK, "crest2026", "2026", "both", "P12,P26,NW", "P12", [EK], note="post-2014-fill crests; used by both premiers")
 add(EK, "crest2012", "2012", "both", "", "K2012", [EK], status="decided", note="3 vertices (67, 68, 90) set back to the 2010 crest")
 PW = "pews_levee_gapclosed"
-add(PW, "shut", "both", "shut", "P12,P26", "P12", [PW], note="railroad stop logs IN, vertices 137-139 at 4.42-4.43 m")
-add(PW, "open", "both", "open", "NW", "NW", [PW], note="stop logs OUT: vertices 137-139 at 1.77 m (trail floor, 2023-25 lidar)")
+add(PW, "shut", "both", "shut", "P12,P26", "P12", [PW], status="superseded",
+    note="railroad stop logs IN, vertices 137-139 at 4.42-4.43 m; SUPERSEDED user 12-14: closure inoperable (NJDEP), open in every set")
+add(PW, "open", "both", "both", "NW", "NW", [PW],
+    note="stop logs OUT: vertices 137-139 at 1.77 m (trail floor, 2023-25 lidar); user 12-14: used for storm AND inundation sets, both beds")
 add("overpeck_tidal_dam_NJ00799", "shut", "both", "open", "NW", "NW", ["overpeck_tidal_dam_NJ00799"],
     note="present ONLY for gates=open runs (it holds the daily tide); storm runs omit it (MODEL.md section 5 exception)")
 add("overpeck_bypass_sill_turnpike_east_toe", "any", "both", "both", "P12,P26,NW", "P12",
@@ -130,6 +133,12 @@ for n in PM:
     gates = "shut" if ("tide_gate" in n or "closure_gate" in n) else "both"
     legacy = "NW" if gates == "both" else ""
     add(n, "any", "2026", gates, legacy, "PMRUN", [n], status="decided" if gates == "shut" else "adopted")
+# PVSC Newark Bay plant floodwall (May 2026): traced by the user 12-14 (logs/pvsc_picker_2026-12-03/README.md)
+PV = "pvsc_newark_bay_plant_perimeter_floodwall"
+add(PV, "shut", "2026", "shut", "", "PVSC", ["pvsc_east_ring_shut", "pvsc_west_ring_shut"], status="decided",
+    note="two closed rings at the design crests (E river face 21 ft, E N/S sides 20, E Doremus side 19, W 19); 11 gates drawn at their wall crest")
+add(PV, "open", "2026", "open", "", "PVSC", [f"pvsc_east_open_{i:02d}" for i in range(1, 5)] + [f"pvsc_west_open_{i:02d}" for i in range(1, 8)],
+    status="decided", note="gates open: the 11 gate segments removed (sills unknown -> flow at bed level)")
 # dike set
 for n in DIKES:
     add(n, "any", "both", "both", "P12,P26,NW", "P12", [n], note="crest from 1.1.0's 2012 bed (v1.1c), used on both beds")

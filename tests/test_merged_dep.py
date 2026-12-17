@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 import rasterio  # noqa: E402
-from build_merged_subgrid_dep import build_merged  # noqa: E402
+from build_merged_subgrid_dep import build_merged, levels_in  # noqa: E402
 from rasterio.transform import Affine  # noqa: E402
 
 ROT = Affine.rotation(0.5)
@@ -164,6 +164,100 @@ class TestMergedDepV4Layout(unittest.TestCase):
             for c in range(2, 32):
                 blk = self.l3[2 * r - 4 : 2 * r - 2, 2 * c - 4 : 2 * c - 2]
                 self.assertAlmostEqual(a[r, c], blk.mean(), places=4, msg=(r, c))
+
+
+class TestMergedDepFiveLevels(unittest.TestCase):
+    """Model 3.0's mesh adds a level-4 (12.5 m) river band (2026-12-14). Five nested
+    rasters (res 0.5 / 1 / 2 / 4 / 8, base level 2): lev4 is 4x4-meaned onto the base
+    and wins over lev3, lev3 fills where lev4 has no data, and the level set is
+    DISCOVERED — a fixed (3, 2, 1, 0) used to drop lev4 without a word. Also: a lev4 tif
+    beside a 4-level ``sfincs.nc`` refuses, a gap in the levels refuses, and the
+    parallel builder writes the same pixels as the serial one."""
+
+    @classmethod
+    def setUpClass(cls):
+        rng = np.random.default_rng(2)
+        cls.tmp = tempfile.TemporaryDirectory()
+        sg = cls.sg = Path(cls.tmp.name) / "subgrid"
+        sg.mkdir()
+        nan = np.nan
+        # lev4 data in rows 0..17: lev2 rows 0..3 fully covered, row 4 a partial block
+        l4 = np.full((64, 64), nan)
+        l4[:18, :] = rng.uniform(-6, 2, (18, 64))
+        l3 = np.full((32, 32), nan)
+        l3[:16, :] = rng.uniform(-6, 2, (16, 32))  # lev2 rows 0..7
+        l2 = rng.uniform(-6, 2, (16, 16))
+        _write(sg / "dep_subgrid_lev4.tif", l4, 0.5)
+        _write(sg / "dep_subgrid_lev3.tif", l3, 1)
+        _write(sg / "dep_subgrid_lev2.tif", l2, 2)
+        _write(sg / "dep_subgrid_lev1.tif", rng.uniform(-6, 2, (8, 8)), 4)
+        _write(sg / "dep_subgrid_lev0.tif", rng.uniform(-6, 2, (4, 4)), 8)
+        cls.l4, cls.l3, cls.l2 = l4, l3, l2
+        cls.out = build_merged(sg, sg / "m2.tif", base_level=2)
+        with rasterio.open(cls.out) as m:
+            cls.a = m.read(1)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_levels_are_discovered(self):
+        self.assertEqual(levels_in(self.sg), (4, 3, 2, 1, 0))
+
+    def test_lev4_blocks_are_meaned_onto_the_base(self):
+        for r in range(4):
+            for c in range(16):
+                blk = self.l4[4 * r : 4 * r + 4, 4 * c : 4 * c + 4]
+                self.assertAlmostEqual(self.a[r, c], blk.mean(), places=4, msg=(r, c))
+        # partial block (lev4 rows 16, 17 finite of 16..19): mean of the finite pixels
+        self.assertAlmostEqual(
+            self.a[4, 3], np.nanmean(self.l4[16:20, 12:16]), places=4
+        )
+
+    def test_lev3_fills_where_lev4_has_no_data(self):
+        for r in range(5, 8):
+            for c in range(16):
+                blk = self.l3[2 * r : 2 * r + 2, 2 * c : 2 * c + 2]
+                self.assertAlmostEqual(self.a[r, c], blk.mean(), places=4, msg=(r, c))
+        np.testing.assert_allclose(self.a[8:], self.l2[8:].astype("float32"))
+        self.assertTrue(np.isfinite(self.a).all())
+
+    def test_stray_level_beside_a_four_level_mesh_refuses(self):
+        import netCDF4
+
+        mesh = self.sg.parent / "sfincs.nc"
+        with netCDF4.Dataset(mesh, "w") as d:
+            d.setncattr("nr_levels", 4)
+        try:
+            with self.assertRaises(SystemExit) as e:
+                levels_in(self.sg)
+            self.assertIn("nr_levels = 4", str(e.exception))
+            with netCDF4.Dataset(mesh, "w") as d:
+                d.setncattr("nr_levels", 5)
+            self.assertEqual(levels_in(self.sg), (4, 3, 2, 1, 0))
+        finally:
+            mesh.unlink()
+
+    def test_a_gap_in_the_levels_refuses(self):
+        with tempfile.TemporaryDirectory() as d:
+            for lev in (0, 1, 3):
+                (Path(d) / f"dep_subgrid_lev{lev}.tif").touch()
+            with self.assertRaises(SystemExit) as e:
+                levels_in(Path(d))
+            self.assertIn("without a gap", str(e.exception))
+
+    def test_parallel_matches_serial(self):
+        from nj_sfincs.subgrid_parallel import build_merged_parallel
+
+        out = build_merged_parallel(
+            self.sg,
+            workers=2,
+            out=self.sg / "m2_par.tif",
+            base_level=2,
+            log=lambda *a, **k: None,
+        )
+        with rasterio.open(out) as m:
+            np.testing.assert_array_equal(m.read(1), self.a)
 
 
 if __name__ == "__main__":

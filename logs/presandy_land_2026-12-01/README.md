@@ -242,3 +242,22 @@ quotes them.
 (Middlesex 2006, Somerset 2008, Mercer, Gloucester, Hunterdon); an imagery check of the named sites; the stated
 accuracies from the project reports. A full-domain version is the same script over the ~40 NJ tiles (~10 GB of
 zips at this node's ~0.3 MB/s is ~9 h of download — fetch from a node with a faster link, or ask the user to pull).
+
+## Imagery checks (user, Google Earth, 2026-12-14)
+
+- **Kearny Substation** (footprint = the NORTH switchyard, 40.7370–40.7387 N, −74.0996..−74.0974): June 2012 imagery shows
+  the yard mid-rebuild (old racks coming down, new steel going up); 2026 a finished yard. The +0.8 m (today vs 2007)
+  cannot be dated from above. Sandy's peak there (~3.6–3.8 m) floods it on either ground, and the Dec 2026 bed keeps
+  today's ground anyway → **no exception: the plain swap rule applies**; note "rebuilt c. 2012, timing of any raise
+  uncertain". (The yard by the river, a paved lot + helipad in 2012, is new since Sandy; not in this footprint.)
+- **Newark Energy Center**: an open dirt plot in 2012 (plant built c. 2013–15) → **no exception**: the 2007 ground is
+  the right 2012 ground.
+
+## DECISION (user, 2026-12-14): swap, with conditions
+
+The 2012 bed takes its land from the pre-Sandy USGS NED 1/9″ DEMs ("land = the last lidar before the storm"), on the five
+conditions above: a tier below NCMP 2010, CoNED and every channel tier, above CUDEM / NJ 10 ft; only where both surfaces
+are ≥ MHHW and outside NHD water; a per-project geoid shift; hard seams, no feathering; NE NJ 2007 swapped too. No named
+exceptions (both imagery checks above → the plain rule). Enters the Model 3.0 2012 bed through the ONE merge script.
+Still to do then: the full-domain tile pull (~40 NJ tiles, ~10 GB; a node with a faster link, or the user), the project
+reports' stated accuracies.

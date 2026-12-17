@@ -154,6 +154,11 @@ def compare(polys, ref_path):
     return out, byte_equal and not added and not dropped and not changed
 
 
+# lines whose geometry was added AFTER a reference file was built (they stood on its date but had no geometry then):
+# the required B checks compare the rest byte for byte and list these as date-driven additions
+LATE_GEOMETRY = {"pvsc_": "PVSC floodwall, traced 2026-12-14"}
+
+
 def default_bed(when):
     return "2012" if when <= date(2012, 12, 31) else "2026"
 
@@ -183,7 +188,9 @@ def regression():
     ]
     for key, when, gates, policy, ref, what in cases:
         bed = default_bed(when)
-        polys, drn, log, picked = compose(when, gates, bed, policy, USABLE)
+        # B cases reproduce TODAY's files, so they may use variants superseded by a later decision
+        polys, drn, log, picked = compose(when, gates, bed, policy,
+                                          USABLE + (("superseded",) if key.startswith("B") else ()))
         fn = comp / f"{key}_{when.isoformat()}_{gates}_{policy}_bed{bed}"
         fn.with_suffix(".weir").write_text(weir_text(polys))
         fn.with_suffix(".drn").write_text("".join(ln + "\n" for ln in drn))
@@ -191,7 +198,12 @@ def regression():
         drns = ", ".join(p[0] for p in picked if p[0].endswith(("checkvalve", "culverts_v11")))
         rep.append(f"\n{key}. {what}\n  date {when} gates={gates} bed={bed} policy={policy} -> composed/{fn.name}.weir "
                    f"({len(polys)} polylines, md5 {md5}); drn: {drns}")
-        lines, ok = compare(polys, REFS[ref])
+        if key in ("B1", "B4"):
+            late = [p for p in polys if p[0].startswith(tuple(LATE_GEOMETRY))]
+            lines, ok = compare([p for p in polys if p not in late], REFS[ref])
+            lines += [f"    + LATE GEOMETRY (date-driven, not compared): {p[0]} ({len(p[2])} rows)" for p in late]
+        else:
+            lines, ok = compare(polys, REFS[ref])
         rep += lines
         rep += ["    " + x for x in log]
         if key in ("B1", "B4"):

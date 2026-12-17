@@ -189,3 +189,19 @@ python compose_weirs.py --date 2012-10-29 --gates shut --variants legacy   # tod
   `normalweather_weir_2026-11-27`, `bed2026_audit_2026-12-01` (REPORT + pvsc).
 - Docs and references: `docs/MODEL.md` §5, the NLD FeatureServer cache from 11-04, and the NLD layer list (re-read
   12-01; it has no construction-year field on lines).
+
+## 2026-12-14 update (user decisions + PVSC + engine u/v counts)
+
+- **PVSC** registered from the user's trace (`logs/pvsc_picker_2026-12-03/`, `pvsc_floodwall_2026-12-14.weir`): variant
+  `shut` = 2 closed rings (Dec 2026 storm), `open` = the rings with the 11 gate segments removed (Dec 2026 inundation).
+  Status todo → decided. `compose_weirs.py` B checks now list PVSC as LATE GEOMETRY (it stood on the reference files'
+  dates but had no geometry then) and compare the rest byte for byte.
+- **Pews stop logs OPEN in every set** (user 12-14: closure inoperable per NJDEP): the shut variant is `superseded` (kept
+  for the B reproductions only); C1 / C2 lower vertices 137–139 by 2.64–2.66 m.
+- **Sea Bright** line unchanged (user imagery 12-14: no real gap at notch sites 70 / 76 / 81). **Cohansey** gate kept in
+  both beds (date unknown). **Keansburg 2010 crests** in the 2012 set (C1), as decided 12-01.
+- `REQUIRED CHECKS (A, B1, B4) PASS = True` after each change.
+- **Engine u/v counts on TODAY's nj2 mesh** (`uv_2026-12-14/v2/*.txt`, job 65250754, `engine_snap_f32.py`): the
+  calibration files reproduce the engine logs exactly (2012 premier 3999, 2026 normal weather 4108). C1 2012 storm
+  **3999**, C4 2012 inundation **4003**, C2 Dec 2026 storm **4296**, C3 Dec 2026 inundation **4286**; PVSC alone 188
+  (2026 bed). 🔴 Model 3.0 is a NEW mesh: recompute on its run dirs before staging.
