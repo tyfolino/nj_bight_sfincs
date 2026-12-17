@@ -205,7 +205,7 @@ CLAUDE.md §5.
     46,766 s at 16 threads; SnapWave 2,595 s vs 29,728 s. Thread count differs, so that 5.2× is not code alone. At 16 threads, also
     BIT-IDENTICAL: 19,575 s, SnapWave 5,172 s, a 2.4× whole-run gain at the same thread count (pinned to one socket, production spread
     over 64 cores, which can only flatter production). Production engine for new runs since 2026-11-02 (user). Not yet repeated on
-    the nj2 mesh, nor across CPU types with this build (the 2.0.1 premier ran on icelake, its twins on emeraldrapids). Below: the serial build.**
+    the nj2 mesh, nor across CPU types with this build (the 2.0.1 premier ran on icelake, its twins on emeraldrapids). Split on this engine (2.1.0 premier, nj2 mesh, 64 threads, 8,448 s; its `sfincs.log` timers, 2026-12-17): momentum 41.0 % + continuity 11.7 % = flow 53 %, SnapWave 33.4 %; the mask + flux run at 32 threads: flow 49 %, SnapWave 41 %. So a GPU FLOW build is no longer pointless, but on a 32-core GPU node CPU SnapWave alone is ~1.5–2.5 h (`logs/gpu_feasibility_2026-11-01/README.md`, 12-17). Below: the serial build.**
     **SnapWave is nearly all of the runtime, and our configuration, not the method, makes
     it so.** v3 premier: 96.9 % of simulation time, 23.4 h of a 25.5 h solve, against 46 min
     for the same mesh waves-off; its 84 min "Time in input" is also SnapWave (the

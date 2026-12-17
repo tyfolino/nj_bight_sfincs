@@ -1,0 +1,272 @@
+Sea Bright SSS-NJ-MON-003WV (40.37222, -73.97304): USGS SIR 2016-5085 figs 7-8 — Hs ~1.16 m at 10-30 00:28 GMT
+(~3.4 m 23:00-01:20), Tp 5.5-7.1 s; sensor on a shoreline structure, lowest recordable ~9 ft = 2.74 m NAVD88.
+Model: hm0 / tp / zs / zb at the faces within 150 m, sorted seaward→landward by zb, at map hours bracketing 00:28.
+
+== 2.1.0 production: hours ['10-29 23:00', '10-30 00:00', '10-30 01:00']
+  zb  -4.37 m,  143 m from sensor: hm0 3.80 tp 13.7 zs 2.03 | hm0 4.45 tp 13.1 zs 2.88 | hm0 4.51 tp 14.3 zs 2.66
+  zb  -4.27 m,  140 m from sensor: hm0 3.77 tp 13.8 zs 2.02 | hm0 4.41 tp 13.0 zs 2.90 | hm0 4.47 tp 14.3 zs 2.63
+  zb  -4.19 m,  142 m from sensor: hm0 3.73 tp 13.8 zs 2.03 | hm0 4.37 tp 13.0 zs 2.91 | hm0 4.42 tp 14.3 zs 2.60
+  zb  -4.09 m,  147 m from sensor: hm0 3.69 tp 13.8 zs 2.05 | hm0 4.33 tp 13.0 zs 2.91 | hm0 4.38 tp 14.3 zs 2.57
+  zb  -3.37 m,  141 m from sensor: hm0 3.56 tp 14.4 zs 2.03 | hm0 4.10 tp 13.1 zs 3.21 | hm0 4.18 tp 14.4 zs 2.72
+  zb  -3.31 m,  128 m from sensor: hm0 3.52 tp 14.3 zs 1.96 | hm0 4.06 tp 13.1 zs 3.19 | hm0 4.14 tp 14.3 zs 2.72
+  zb  -3.27 m,  119 m from sensor: hm0 3.49 tp 14.3 zs 1.89 | hm0 4.02 tp 13.0 zs 3.18 | hm0 4.10 tp 14.3 zs 2.72
+  zb  -3.22 m,  115 m from sensor: hm0 3.44 tp 14.3 zs 1.83 | hm0 3.97 tp 13.0 zs 3.16 | hm0 4.04 tp 14.3 zs 2.71
+  zb  -3.21 m,  124 m from sensor: hm0 3.36 tp 14.4 zs 1.74 | hm0 3.86 tp 13.0 zs 3.10 | hm0 3.93 tp 14.3 zs 2.66
+  zb  -3.20 m,  135 m from sensor: hm0 3.31 tp 14.4 zs 1.76 | hm0 3.80 tp 13.0 zs 3.09 | hm0 3.87 tp 14.3 zs 2.62
+  zb  -3.17 m,  117 m from sensor: hm0 3.40 tp 14.4 zs 1.77 | hm0 3.92 tp 13.0 zs 3.13 | hm0 3.99 tp 14.3 zs 2.70
+  zb  -2.67 m,  149 m from sensor: hm0 3.24 tp 14.4 zs 1.83 | hm0 3.71 tp 13.0 zs 3.09 | hm0 3.79 tp 14.3 zs 2.61
+  zb  -2.38 m,  139 m from sensor: hm0 3.18 tp 14.8 zs 2.21 | hm0 3.61 tp 13.1 zs 3.30 | hm0 3.72 tp 14.4 zs 2.86
+  zb  -2.31 m,  121 m from sensor: hm0 3.15 tp 14.8 zs 2.20 | hm0 3.57 tp 13.1 zs 3.30 | hm0 3.67 tp 14.3 zs 2.83
+  zb  -2.30 m,  106 m from sensor: hm0 3.11 tp 14.8 zs 2.16 | hm0 3.52 tp 13.0 zs 3.31 | hm0 3.63 tp 14.3 zs 2.79
+  zb  -2.27 m,   95 m from sensor: hm0 3.07 tp 14.7 zs 2.13 | hm0 3.47 tp 13.0 zs 3.33 | hm0 3.58 tp 14.3 zs 2.76
+  zb  -1.98 m,   90 m from sensor: hm0 3.02 tp 14.7 zs 2.10 | hm0 3.42 tp 13.0 zs 3.37 | hm0 3.52 tp 14.3 zs 2.74
+  zb  -1.72 m,   92 m from sensor: hm0 2.97 tp 14.6 zs 2.06 | hm0 3.35 tp 12.9 zs 3.42 | hm0 3.48 tp 14.3 zs 2.74
+  zb  -1.14 m,  101 m from sensor: hm0 2.89 tp 14.6 zs 2.03 | hm0 3.31 tp 12.9 zs 3.43 | hm0 3.44 tp 14.3 zs 2.75
+  zb  -0.82 m,  114 m from sensor: hm0 2.81 tp 14.6 zs 2.00 | hm0 3.23 tp 12.9 zs 3.43 | hm0 3.37 tp 14.3 zs 2.78
+  zb  -0.75 m,  146 m from sensor: hm0 2.75 tp 15.2 zs 2.45 | hm0 3.11 tp 13.1 zs 3.58 | hm0 3.27 tp 14.4 zs 3.03
+  zb  -0.74 m,  150 m from sensor: hm0 2.67 tp 14.7 zs 2.07 | hm0 3.01 tp 12.9 zs 3.40 | hm0 3.15 tp 14.3 zs 2.82
+  zb  -0.74 m,  131 m from sensor: hm0 2.73 tp 14.6 zs 2.02 | hm0 3.11 tp 12.9 zs 3.41 | hm0 3.25 tp 14.3 zs 2.81
+  zb  -0.63 m,  124 m from sensor: hm0 2.70 tp 15.1 zs 2.48 | hm0 3.03 tp 13.1 zs 3.53 | hm0 3.19 tp 14.4 zs 3.01
+  zb  -0.59 m,  104 m from sensor: hm0 2.66 tp 15.1 zs 2.50 | hm0 2.97 tp 13.0 zs 3.48 | hm0 3.13 tp 14.3 zs 2.99
+  zb  -0.54 m,   86 m from sensor: hm0 2.60 tp 15.0 zs 2.53 | hm0 2.94 tp 13.0 zs 3.42 | hm0 3.09 tp 14.3 zs 2.97
+  zb  -0.54 m,   72 m from sensor: hm0 2.54 tp 14.9 zs 2.56 | hm0 2.86 tp 13.0 zs 3.39 | hm0 3.01 tp 14.3 zs 2.94
+  zb  -0.52 m,   66 m from sensor: hm0 2.47 tp 14.8 zs 2.57 | hm0 2.79 tp 12.9 zs 3.35 | hm0 2.95 tp 14.3 zs 2.91
+  zb  -0.40 m,   68 m from sensor: hm0 2.45 tp 14.7 zs 2.62 | hm0 2.77 tp 12.9 zs 3.34 | hm0 2.95 tp 14.3 zs 2.90
+  zb  -0.39 m,   79 m from sensor: hm0 2.43 tp 14.6 zs 2.68 | hm0 2.78 tp 12.9 zs 3.33 | hm0 2.96 tp 14.3 zs 2.88
+  zb  -0.27 m,   95 m from sensor: hm0 2.42 tp 14.6 zs 2.77 | hm0 2.78 tp 12.9 zs 3.32 | hm0 2.97 tp 14.3 zs 2.87
+  zb  -0.17 m,  137 m from sensor: hm0 2.56 tp 15.2 zs 3.61 | hm0 2.82 tp 13.1 zs 3.41 | hm0 3.01 tp 14.4 zs 3.11
+  zb  -0.12 m,  115 m from sensor: hm0 2.39 tp 14.6 zs 2.89 | hm0 2.71 tp 12.9 zs 3.32 | hm0 2.89 tp 14.2 zs 2.89
+  zb  -0.12 m,  136 m from sensor: hm0 2.39 tp 14.7 zs 3.05 | hm0 2.68 tp 12.9 zs 3.31 | hm0 2.87 tp 14.2 zs 2.92
+  zb  -0.07 m,  113 m from sensor: hm0 2.54 tp 15.1 zs 3.60 | hm0 2.78 tp 13.0 zs 3.38 | hm0 2.97 tp 14.4 zs 3.12
+  zb  +0.12 m,   90 m from sensor: hm0 2.52 tp 15.0 zs 3.58 | hm0 2.77 tp 13.0 zs 3.39 | hm0 2.95 tp 14.3 zs 3.14
+  zb  +0.27 m,   69 m from sensor: hm0 2.51 tp 15.0 zs 3.55 | hm0 2.77 tp 13.0 zs 3.37 | hm0 2.96 tp 14.3 zs 3.15
+  zb  +0.44 m,   51 m from sensor: hm0 2.50 tp 14.9 zs 3.52 | hm0 2.74 tp 12.9 zs 3.33 | hm0 2.93 tp 14.3 zs 3.14
+  zb  +0.62 m,   41 m from sensor: hm0 2.52 tp 14.8 zs 3.48 | hm0 2.75 tp 12.9 zs 3.28 | hm0 2.96 tp 14.3 zs 3.11
+  zb  +0.90 m,   45 m from sensor: hm0 2.58 tp 14.7 zs 3.45 | hm0 2.80 tp 12.9 zs 3.25 | hm0 3.05 tp 14.3 zs 3.07
+  zb  +1.06 m,   60 m from sensor: hm0 2.66 tp 14.6 zs 3.41 | hm0 2.91 tp 12.9 zs 3.20 | hm0 3.17 tp 14.3 zs 3.02
+  zb  +1.06 m,   80 m from sensor: hm0 2.70 tp 14.6 zs 3.33 | hm0 2.97 tp 12.9 zs 3.15 | hm0 3.22 tp 14.2 zs 2.96
+  zb  +1.24 m,   90 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.05 tp 1.2 zs 2.43 | hm0 0.13 tp 1.6 zs 2.91
+  zb  +1.29 m,  103 m from sensor: hm0 2.41 tp 14.6 zs 3.25 | hm0 2.95 tp 12.9 zs 3.12 | hm0 3.11 tp 14.2 zs 2.94
+  zb  +1.30 m,  101 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.06 tp 1.4 zs 2.43 | hm0 0.13 tp 1.6 zs 2.91
+  zb  +1.34 m,  114 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.15 tp 1.6 zs 2.91
+  zb  +1.37 m,  107 m from sensor: hm0 2.11 tp 15.1 zs 3.05 | hm0 2.79 tp 13.0 zs 3.14 | hm0 2.97 tp 14.3 zs 3.14
+  zb  +1.39 m,  142 m from sensor: hm0 0.15 tp 2.1 zs 2.20 | hm0 0.32 tp 2.9 zs 2.46 | hm0 0.19 tp 1.6 zs 2.91
+  zb  +1.39 m,  131 m from sensor: hm0 2.19 tp 15.2 zs 3.00 | hm0 2.88 tp 13.0 zs 3.21 | hm0 3.11 tp 14.4 zs 3.18
+  zb  +1.40 m,   85 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.17 tp 1.6 zs 2.43 | hm0 0.13 tp 1.6 zs 2.90
+  zb  +1.40 m,  136 m from sensor: hm0 0.14 tp 2.1 zs 2.20 | hm0 0.29 tp 2.7 zs 2.46 | hm0 0.19 tp 1.6 zs 2.91
+  zb  +1.40 m,  123 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.00 tp 0.0 zs 2.92
+  zb  +1.42 m,  110 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.05 tp 1.6 zs 2.91
+  zb  +1.42 m,  126 m from sensor: hm0 2.06 tp 14.7 zs 3.20 | hm0 2.69 tp 12.9 zs 3.07 | hm0 2.77 tp 14.2 zs 2.94
+  zb  +1.43 m,  135 m from sensor: hm0 0.00 tp 0.0 zs 2.20 | hm0 0.00 tp 0.0 zs 2.45 | hm0 0.00 tp 0.0 zs 2.91
+  zb  +1.44 m,   58 m from sensor: hm0 1.81 tp 15.0 zs 3.07 | hm0 2.46 tp 12.9 zs 3.19 | hm0 2.52 tp 14.3 zs 3.10
+  zb  +1.44 m,   82 m from sensor: hm0 2.01 tp 15.0 zs 3.04 | hm0 2.66 tp 13.0 zs 3.15 | hm0 2.78 tp 14.3 zs 3.12
+  zb  +1.47 m,  111 m from sensor: hm0 0.13 tp 2.0 zs 2.19 | hm0 0.20 tp 1.5 zs 2.44 | hm0 0.16 tp 1.6 zs 2.91
+  zb  +1.47 m,  150 m from sensor: hm0 1.85 tp 14.7 zs 3.19 | hm0 2.45 tp 13.0 zs 3.07 | hm0 2.56 tp 14.2 zs 2.98
+  zb  +1.49 m,  117 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.00 tp 0.0 zs 2.43 | hm0 0.13 tp 1.6 zs 2.91
+  zb  +1.49 m,  136 m from sensor: hm0 0.00 tp 0.0 zs 2.20 | hm0 0.15 tp 1.1 zs 2.45 | hm0 0.15 tp 1.6 zs 2.92
+  zb  +1.49 m,   87 m from sensor: hm0 0.14 tp 1.5 zs 2.18 | hm0 0.15 tp 1.4 zs 2.44 | hm0 0.12 tp 1.6 zs 2.90
+  zb  +1.50 m,  138 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.00 tp 0.0 zs 2.45 | hm0 0.00 tp 0.0 zs 2.91
+  zb  +1.51 m,  130 m from sensor: hm0 0.14 tp 2.2 zs 2.20 | hm0 0.25 tp 2.7 zs 2.46 | hm0 0.16 tp 1.5 zs 2.91
+  zb  +1.52 m,   16 m from sensor: hm0 2.30 tp 14.8 zs 3.03 | hm0 2.74 tp 12.9 zs 3.06 | hm0 2.97 tp 14.3 zs 3.02
+  zb  +1.54 m,  118 m from sensor: hm0 0.13 tp 2.1 zs 2.19 | hm0 0.21 tp 2.3 zs 2.45 | hm0 0.16 tp 1.6 zs 2.91
+  zb  +1.57 m,  135 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.00 tp 0.0 zs 2.43 | hm0 0.13 tp 1.6 zs 2.92
+  zb  +1.58 m,   96 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.00 tp 0.0 zs 2.91
+  zb  +1.61 m,  145 m from sensor: hm0 0.16 tp 2.1 zs 2.21 | hm0 0.28 tp 2.8 zs 2.46 | hm0 0.16 tp 1.5 zs 2.92
+  zb  +1.63 m,   34 m from sensor: hm0 1.74 tp 14.9 zs 3.04 | hm0 2.40 tp 12.9 zs 3.18 | hm0 2.40 tp 14.3 zs 3.07
+  zb  +1.64 m,  110 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.15 tp 1.4 zs 2.44 | hm0 0.12 tp 1.6 zs 2.91
+  zb  +1.71 m,  146 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.00 tp 0.0 zs 2.45 | hm0 0.00 tp 0.0 zs 2.92
+  zb  +1.71 m,  127 m from sensor: hm0 0.00 tp 0.0 zs 2.19 | hm0 0.09 tp 4.7 zs 2.44 | hm0 0.12 tp 1.7 zs 2.91
+  zb  +1.94 m,   25 m from sensor: hm0 1.82 tp 14.7 zs 3.04 | hm0 2.44 tp 12.9 zs 3.10 | hm0 2.37 tp 14.2 zs 3.03
+  zb  +2.07 m,   71 m from sensor: hm0 1.86 tp 14.6 zs 3.09 | hm0 2.48 tp 12.9 zs 3.16 | hm0 2.39 tp 14.2 zs 3.07
+  zb  +2.12 m,   32 m from sensor: hm0 0.00 tp 0.0 zs 2.82 | hm0 0.67 tp 12.9 zs 3.38 | hm0 0.63 tp 14.3 zs 3.18
+  zb  +2.12 m,   96 m from sensor: hm0 1.91 tp 14.5 zs 3.04 | hm0 2.54 tp 12.8 zs 3.20 | hm0 2.46 tp 14.2 zs 3.07
+  zb  +2.14 m,   11 m from sensor: hm0 0.00 tp 0.0 zs 2.55 | hm0 0.00 tp 0.0 zs 3.43 | hm0 0.00 tp 0.0 zs 3.19
+  zb  +2.15 m,  146 m from sensor: hm0 0.00 tp 0.0 zs 2.17 | hm0 0.00 tp 0.0 zs 2.46 | hm0 0.00 tp 0.0 zs 2.92
+  zb  +2.15 m,   81 m from sensor: hm0 0.00 tp 0.0 zs 2.78 | hm0 0.40 tp 12.8 zs 3.20 | hm0 0.48 tp 14.3 zs 3.13
+  zb  +2.17 m,  145 m from sensor: hm0 1.73 tp 14.7 zs 3.05 | hm0 2.29 tp 12.9 zs 3.32 | hm0 2.42 tp 14.2 zs 3.14
+  zb  +2.18 m,   47 m from sensor: hm0 1.65 tp 14.6 zs 3.09 | hm0 2.26 tp 12.9 zs 3.16 | hm0 2.16 tp 14.2 zs 3.06
+  zb  +2.20 m,  120 m from sensor: hm0 1.90 tp 14.5 zs 3.06 | hm0 2.51 tp 12.8 zs 3.28 | hm0 2.48 tp 14.2 zs 3.11
+  zb  +2.21 m,  106 m from sensor: hm0 0.00 tp 0.0 zs 2.87 | hm0 0.46 tp 13.0 zs 3.21 | hm0 0.53 tp 14.4 zs 3.14
+  zb  +2.26 m,  131 m from sensor: hm0 0.33 tp 20.2 zs 2.79 | hm0 1.01 tp 13.1 zs 3.27 | hm0 1.11 tp 14.4 zs 3.16
+  zb  +2.27 m,   56 m from sensor: hm0 0.00 tp 0.0 zs 2.85 | hm0 0.61 tp 13.0 zs 3.33 | hm0 0.63 tp 14.4 zs 3.19
+  zb  +2.32 m,   46 m from sensor: hm0 0.00 tp 0.0 zs 3.19 | hm0 0.22 tp 12.7 zs 3.68 | hm0 0.22 tp 14.8 zs 3.26
+  zb  +2.34 m,   22 m from sensor: hm0 0.00 tp 0.0 zs 3.03 | hm0 0.12 tp 12.7 zs 3.61 | hm0 0.12 tp 14.8 zs 3.26
+  zb  +2.45 m,   70 m from sensor: hm0 0.00 tp 0.0 zs 3.40 | hm0 0.48 tp 12.8 zs 3.64 | hm0 0.20 tp 14.1 zs 3.34
+  zb  +2.47 m,   63 m from sensor: hm0 0.00 tp 0.0 zs 2.48 | hm0 0.00 tp 0.0 zs 2.51 | hm0 0.00 tp 0.0 zs 2.89
+  zb  +2.47 m,   74 m from sensor: hm0 0.00 tp 0.0 zs 2.48 | hm0 0.00 tp 0.0 zs 2.54 | hm0 0.00 tp 0.0 zs 2.89
+  zb  +2.60 m,   95 m from sensor: hm0 0.00 tp 0.0 zs 3.39 | hm0 0.04 tp 16.8 zs 3.68 | hm0 0.04 tp 14.8 zs 3.37
+  zb  +2.64 m,  120 m from sensor: hm0 0.00 tp 0.0 zs 3.46 | hm0 0.11 tp 25.0 zs 3.75 | hm0 0.11 tp 14.8 zs 3.37
+  zb  +2.71 m,  145 m from sensor: hm0 0.00 tp 0.0 zs 3.49 | hm0 0.27 tp 13.5 zs 3.67 | hm0 0.27 tp 14.8 zs 3.39
+  zb  +2.85 m,   60 m from sensor: hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs 2.87
+  zb  +2.95 m,   40 m from sensor: hm0 0.18 tp 1.0 zs 3.55 | hm0 0.16 tp 2.9 zs 3.71 | hm0 0.16 tp 1.6 zs 3.52
+  zb  +3.02 m,   56 m from sensor: hm0 0.00 tp 0.0 zs 3.56 | hm0 0.00 tp 0.0 zs 3.65 | hm0 0.00 tp 0.0 zs 3.57
+  zb  +3.08 m,   35 m from sensor: hm0 0.02 tp 1.0 zs 3.53 | hm0 0.14 tp 2.7 zs 3.70 | hm0 0.08 tp 5.0 zs 3.52
+  zb  +3.15 m,  100 m from sensor: hm0 0.00 tp 0.0 zs 3.59 | hm0 0.15 tp 7.6 zs 3.81 | hm0 0.15 tp 14.8 zs 3.62
+  zb  +3.16 m,   91 m from sensor: hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00
+  zb  +3.16 m,   82 m from sensor: hm0 0.00 tp 0.0 zs 3.61 | hm0 0.00 tp 0.0 zs 3.80 | hm0 0.00 tp 0.0 zs 3.61
+  zb  +3.17 m,  144 m from sensor: hm0 0.00 tp 0.0 zs 3.60 | hm0 0.15 tp 11.5 zs 3.86 | hm0 0.15 tp 14.8 zs 3.67
+  zb  +3.19 m,  121 m from sensor: hm0 0.00 tp 0.0 zs 3.59 | hm0 0.25 tp 11.0 zs 3.84 | hm0 0.25 tp 14.8 zs 3.63
+  zb  +3.28 m,   67 m from sensor: hm0 0.00 tp 0.0 zs 3.60 | hm0 0.00 tp 0.0 zs 3.75 | hm0 0.00 tp 0.0 zs 3.60
+  zb  +3.29 m,  149 m from sensor: hm0 0.00 tp 0.0 zs 3.58 | hm0 0.00 tp 0.0 zs 3.63 | hm0 0.00 tp 0.0 zs 3.60
+  zb  +3.31 m,   46 m from sensor: hm0 0.00 tp 0.0 zs 3.58 | hm0 0.42 tp 12.6 zs 3.76 | hm0 0.42 tp 14.8 zs 3.52
+  zb  +3.36 m,  111 m from sensor: hm0 0.00 tp 0.0 zs 3.57 | hm0 0.40 tp 11.6 zs 3.79 | hm0 0.09 tp 14.0 zs 3.53
+  zb  +3.39 m,   66 m from sensor: hm0 0.00 tp 0.0 zs 3.57 | hm0 0.35 tp 12.6 zs 3.79 | hm0 0.35 tp 14.8 zs 3.53
+  zb  +3.39 m,   88 m from sensor: hm0 0.00 tp 0.0 zs 3.57 | hm0 0.14 tp 11.9 zs 3.77 | hm0 0.14 tp 14.8 zs 3.55
+  zb  +3.40 m,  135 m from sensor: hm0 0.00 tp 0.0 zs 3.61 | hm0 0.34 tp 12.9 zs 3.83 | hm0 0.34 tp 14.8 zs 3.57
+  zb  +3.43 m,   78 m from sensor: hm0 0.00 tp 0.0 zs 3.62 | hm0 0.00 tp 0.0 zs 3.78 | hm0 0.00 tp 0.0 zs 3.57
+  zb  +3.50 m,  101 m from sensor: hm0 0.00 tp 0.0 zs 3.61 | hm0 0.00 tp 0.0 zs 3.74 | hm0 0.00 tp 0.0 zs 3.58
+  zb  +3.56 m,  124 m from sensor: hm0 0.00 tp 0.0 zs 3.65 | hm0 0.00 tp 0.0 zs 3.72 | hm0 0.00 tp 0.0 zs 3.65
+  zb  +3.57 m,  133 m from sensor: hm0 0.00 tp 0.0 zs 3.58 | hm0 0.00 tp 0.0 zs 3.58 | hm0 0.00 tp 0.0 zs 3.58
+  zb  +4.29 m,  112 m from sensor: hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00
+== mask + flux: hours ['10-29 23:00', '10-30 00:00', '10-30 01:00']
+  zb  -4.37 m,  143 m from sensor: hm0 3.89 tp 14.2 zs 2.06 | hm0 4.45 tp 13.1 zs 2.89 | hm0 4.51 tp 14.3 zs 2.64
+  zb  -4.27 m,  140 m from sensor: hm0 3.86 tp 14.2 zs 2.06 | hm0 4.41 tp 13.1 zs 2.91 | hm0 4.47 tp 14.3 zs 2.61
+  zb  -4.19 m,  142 m from sensor: hm0 3.82 tp 14.1 zs 2.07 | hm0 4.37 tp 13.0 zs 2.92 | hm0 4.42 tp 14.3 zs 2.58
+  zb  -4.09 m,  147 m from sensor: hm0 3.79 tp 14.1 zs 2.09 | hm0 4.33 tp 13.0 zs 2.91 | hm0 4.38 tp 14.3 zs 2.56
+  zb  -3.37 m,  141 m from sensor: hm0 3.67 tp 14.4 zs 2.03 | hm0 4.10 tp 13.1 zs 3.19 | hm0 4.18 tp 14.4 zs 2.71
+  zb  -3.31 m,  128 m from sensor: hm0 3.63 tp 14.4 zs 1.96 | hm0 4.06 tp 13.1 zs 3.18 | hm0 4.14 tp 14.3 zs 2.71
+  zb  -3.27 m,  119 m from sensor: hm0 3.60 tp 14.4 zs 1.90 | hm0 4.02 tp 13.1 zs 3.17 | hm0 4.10 tp 14.3 zs 2.70
+  zb  -3.22 m,  115 m from sensor: hm0 3.55 tp 14.3 zs 1.84 | hm0 3.97 tp 13.0 zs 3.15 | hm0 4.04 tp 14.3 zs 2.70
+  zb  -3.21 m,  124 m from sensor: hm0 3.46 tp 14.3 zs 1.78 | hm0 3.86 tp 13.0 zs 3.10 | hm0 3.93 tp 14.3 zs 2.66
+  zb  -3.20 m,  135 m from sensor: hm0 3.40 tp 14.3 zs 1.80 | hm0 3.79 tp 13.0 zs 3.08 | hm0 3.87 tp 14.3 zs 2.63
+  zb  -3.17 m,  117 m from sensor: hm0 3.50 tp 14.3 zs 1.80 | hm0 3.92 tp 13.0 zs 3.12 | hm0 3.99 tp 14.3 zs 2.69
+  zb  -2.67 m,  149 m from sensor: hm0 3.34 tp 14.3 zs 1.88 | hm0 3.71 tp 13.0 zs 3.09 | hm0 3.79 tp 14.3 zs 2.62
+  zb  -2.38 m,  139 m from sensor: hm0 3.28 tp 14.6 zs 2.24 | hm0 3.61 tp 13.1 zs 3.30 | hm0 3.72 tp 14.4 zs 2.86
+  zb  -2.31 m,  121 m from sensor: hm0 3.24 tp 14.6 zs 2.22 | hm0 3.57 tp 13.1 zs 3.30 | hm0 3.68 tp 14.3 zs 2.83
+  zb  -2.30 m,  106 m from sensor: hm0 3.21 tp 14.5 zs 2.18 | hm0 3.52 tp 13.0 zs 3.31 | hm0 3.63 tp 14.3 zs 2.79
+  zb  -2.27 m,   95 m from sensor: hm0 3.16 tp 14.5 zs 2.14 | hm0 3.47 tp 13.0 zs 3.34 | hm0 3.58 tp 14.3 zs 2.76
+  zb  -1.98 m,   90 m from sensor: hm0 3.11 tp 14.4 zs 2.10 | hm0 3.42 tp 13.0 zs 3.37 | hm0 3.52 tp 14.3 zs 2.73
+  zb  -1.72 m,   92 m from sensor: hm0 3.05 tp 14.4 zs 2.06 | hm0 3.35 tp 13.0 zs 3.42 | hm0 3.48 tp 14.3 zs 2.73
+  zb  -1.14 m,  101 m from sensor: hm0 2.98 tp 14.3 zs 2.03 | hm0 3.30 tp 12.9 zs 3.43 | hm0 3.44 tp 14.3 zs 2.74
+  zb  -0.82 m,  114 m from sensor: hm0 2.92 tp 14.4 zs 2.01 | hm0 3.23 tp 12.9 zs 3.42 | hm0 3.37 tp 14.3 zs 2.76
+  zb  -0.75 m,  146 m from sensor: hm0 2.86 tp 14.9 zs 2.50 | hm0 3.10 tp 13.1 zs 3.56 | hm0 3.27 tp 14.4 zs 3.02
+  zb  -0.74 m,  150 m from sensor: hm0 2.73 tp 14.4 zs 2.08 | hm0 3.00 tp 13.0 zs 3.40 | hm0 3.15 tp 14.3 zs 2.81
+  zb  -0.74 m,  131 m from sensor: hm0 2.81 tp 14.4 zs 2.03 | hm0 3.11 tp 12.9 zs 3.41 | hm0 3.25 tp 14.3 zs 2.79
+  zb  -0.63 m,  124 m from sensor: hm0 2.79 tp 14.8 zs 2.54 | hm0 3.02 tp 13.1 zs 3.51 | hm0 3.19 tp 14.4 zs 3.00
+  zb  -0.59 m,  104 m from sensor: hm0 2.74 tp 14.7 zs 2.56 | hm0 2.97 tp 13.0 zs 3.47 | hm0 3.13 tp 14.3 zs 2.99
+  zb  -0.54 m,   86 m from sensor: hm0 2.70 tp 14.6 zs 2.58 | hm0 2.93 tp 13.0 zs 3.41 | hm0 3.09 tp 14.3 zs 2.96
+  zb  -0.54 m,   72 m from sensor: hm0 2.63 tp 14.6 zs 2.59 | hm0 2.85 tp 13.0 zs 3.38 | hm0 3.01 tp 14.3 zs 2.93
+  zb  -0.52 m,   66 m from sensor: hm0 2.57 tp 14.5 zs 2.60 | hm0 2.78 tp 12.9 zs 3.35 | hm0 2.95 tp 14.3 zs 2.90
+  zb  -0.40 m,   68 m from sensor: hm0 2.54 tp 14.4 zs 2.64 | hm0 2.76 tp 12.9 zs 3.33 | hm0 2.95 tp 14.3 zs 2.89
+  zb  -0.39 m,   79 m from sensor: hm0 2.53 tp 14.3 zs 2.71 | hm0 2.77 tp 12.9 zs 3.33 | hm0 2.97 tp 14.3 zs 2.87
+  zb  -0.27 m,   95 m from sensor: hm0 2.55 tp 14.3 zs 2.79 | hm0 2.77 tp 12.9 zs 3.32 | hm0 2.97 tp 14.3 zs 2.86
+  zb  -0.17 m,  137 m from sensor: hm0 2.68 tp 14.8 zs 3.58 | hm0 2.80 tp 13.1 zs 3.40 | hm0 3.02 tp 14.4 zs 3.10
+  zb  -0.12 m,  115 m from sensor: hm0 2.49 tp 14.3 zs 2.91 | hm0 2.69 tp 12.9 zs 3.32 | hm0 2.89 tp 14.2 zs 2.88
+  zb  -0.12 m,  136 m from sensor: hm0 2.48 tp 14.4 zs 3.05 | hm0 2.67 tp 12.9 zs 3.32 | hm0 2.87 tp 14.2 zs 2.91
+  zb  -0.07 m,  113 m from sensor: hm0 2.64 tp 14.7 zs 3.56 | hm0 2.76 tp 13.0 zs 3.37 | hm0 2.97 tp 14.4 zs 3.10
+  zb  +0.12 m,   90 m from sensor: hm0 2.62 tp 14.7 zs 3.53 | hm0 2.75 tp 13.0 zs 3.39 | hm0 2.95 tp 14.3 zs 3.12
+  zb  +0.27 m,   69 m from sensor: hm0 2.63 tp 14.6 zs 3.50 | hm0 2.75 tp 13.0 zs 3.38 | hm0 2.96 tp 14.3 zs 3.13
+  zb  +0.44 m,   51 m from sensor: hm0 2.62 tp 14.5 zs 3.46 | hm0 2.72 tp 12.9 zs 3.34 | hm0 2.93 tp 14.3 zs 3.13
+  zb  +0.62 m,   41 m from sensor: hm0 2.64 tp 14.4 zs 3.42 | hm0 2.74 tp 12.9 zs 3.29 | hm0 2.97 tp 14.3 zs 3.10
+  zb  +0.90 m,   45 m from sensor: hm0 2.70 tp 14.4 zs 3.38 | hm0 2.79 tp 12.9 zs 3.26 | hm0 3.06 tp 14.3 zs 3.08
+  zb  +1.06 m,   60 m from sensor: hm0 2.80 tp 14.3 zs 3.33 | hm0 2.89 tp 12.9 zs 3.20 | hm0 3.17 tp 14.3 zs 3.03
+  zb  +1.06 m,   80 m from sensor: hm0 2.65 tp 14.3 zs 3.25 | hm0 2.94 tp 12.9 zs 3.15 | hm0 3.23 tp 14.2 zs 2.97
+  zb  +1.24 m,   90 m from sensor: hm0 0.00 tp 0.0 zs 2.21 | hm0 0.07 tp 1.2 zs 2.43 | hm0 0.13 tp 1.5 zs 2.90
+  zb  +1.29 m,  103 m from sensor: hm0 2.37 tp 14.3 zs 3.19 | hm0 2.93 tp 12.9 zs 3.12 | hm0 3.09 tp 14.2 zs 2.95
+  zb  +1.30 m,  101 m from sensor: hm0 0.00 tp 0.0 zs 2.21 | hm0 0.08 tp 1.8 zs 2.43 | hm0 0.14 tp 1.6 zs 2.90
+  zb  +1.34 m,  114 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.15 tp 1.6 zs 2.90
+  zb  +1.37 m,  107 m from sensor: hm0 2.08 tp 14.7 zs 3.03 | hm0 2.88 tp 13.0 zs 3.18 | hm0 2.96 tp 14.3 zs 3.15
+  zb  +1.39 m,  142 m from sensor: hm0 0.15 tp 2.1 zs 2.23 | hm0 0.25 tp 1.6 zs 2.46 | hm0 0.20 tp 1.6 zs 2.90
+  zb  +1.39 m,  131 m from sensor: hm0 2.16 tp 14.8 zs 2.98 | hm0 2.97 tp 13.1 zs 3.24 | hm0 3.10 tp 14.4 zs 3.19
+  zb  +1.40 m,   85 m from sensor: hm0 0.00 tp 0.0 zs 2.21 | hm0 0.17 tp 1.6 zs 2.43 | hm0 0.13 tp 1.6 zs 2.89
+  zb  +1.40 m,  136 m from sensor: hm0 0.15 tp 2.1 zs 2.23 | hm0 0.25 tp 1.6 zs 2.45 | hm0 0.20 tp 1.6 zs 2.90
+  zb  +1.40 m,  123 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.00 tp 0.0 zs 2.91
+  zb  +1.42 m,  110 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.07 tp 1.5 zs 2.90
+  zb  +1.42 m,  126 m from sensor: hm0 2.01 tp 14.3 zs 3.14 | hm0 2.75 tp 12.9 zs 3.09 | hm0 2.76 tp 14.2 zs 2.95
+  zb  +1.43 m,  135 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.00 tp 0.0 zs 2.45 | hm0 0.00 tp 0.0 zs 2.90
+  zb  +1.44 m,   58 m from sensor: hm0 1.76 tp 14.6 zs 3.05 | hm0 2.53 tp 12.9 zs 3.23 | hm0 2.50 tp 14.3 zs 3.11
+  zb  +1.44 m,   82 m from sensor: hm0 1.97 tp 14.6 zs 3.02 | hm0 2.74 tp 13.0 zs 3.19 | hm0 2.77 tp 14.3 zs 3.13
+  zb  +1.47 m,  111 m from sensor: hm0 0.14 tp 2.1 zs 2.22 | hm0 0.21 tp 1.5 zs 2.44 | hm0 0.17 tp 1.6 zs 2.90
+  zb  +1.47 m,  150 m from sensor: hm0 1.80 tp 14.4 zs 3.14 | hm0 2.52 tp 13.0 zs 3.10 | hm0 2.54 tp 14.2 zs 2.99
+  zb  +1.49 m,  117 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.00 tp 0.0 zs 2.43 | hm0 0.14 tp 1.6 zs 2.91
+  zb  +1.49 m,  136 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.14 tp 1.1 zs 2.44 | hm0 0.16 tp 1.6 zs 2.92
+  zb  +1.49 m,   87 m from sensor: hm0 0.14 tp 1.5 zs 2.21 | hm0 0.15 tp 1.4 zs 2.43 | hm0 0.13 tp 1.6 zs 2.89
+  zb  +1.50 m,  138 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.00 tp 0.0 zs 2.45 | hm0 0.00 tp 0.0 zs 2.90
+  zb  +1.51 m,  130 m from sensor: hm0 0.14 tp 2.2 zs 2.23 | hm0 0.21 tp 1.4 zs 2.45 | hm0 0.17 tp 1.5 zs 2.91
+  zb  +1.52 m,   16 m from sensor: hm0 2.25 tp 14.4 zs 3.01 | hm0 2.71 tp 12.9 zs 3.09 | hm0 2.95 tp 14.3 zs 3.03
+  zb  +1.54 m,  118 m from sensor: hm0 0.13 tp 2.1 zs 2.22 | hm0 0.20 tp 1.5 zs 2.45 | hm0 0.17 tp 1.6 zs 2.90
+  zb  +1.57 m,  135 m from sensor: hm0 0.00 tp 0.0 zs 2.21 | hm0 0.00 tp 0.0 zs 2.42 | hm0 0.13 tp 1.6 zs 2.91
+  zb  +1.58 m,   96 m from sensor: hm0 0.00 tp 0.0 zs 2.21 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.00 tp 0.0 zs 2.90
+  zb  +1.61 m,  145 m from sensor: hm0 0.16 tp 2.1 zs 2.23 | hm0 0.20 tp 1.4 zs 2.46 | hm0 0.17 tp 1.5 zs 2.91
+  zb  +1.63 m,   34 m from sensor: hm0 1.68 tp 14.5 zs 3.02 | hm0 2.46 tp 12.9 zs 3.21 | hm0 2.38 tp 14.3 zs 3.08
+  zb  +1.64 m,  110 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.16 tp 1.2 zs 2.44 | hm0 0.13 tp 1.6 zs 2.91
+  zb  +1.71 m,  146 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.00 tp 0.0 zs 2.44 | hm0 0.00 tp 0.0 zs 2.91
+  zb  +1.71 m,  127 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.07 tp 2.2 zs 2.44 | hm0 0.13 tp 1.5 zs 2.91
+  zb  +1.94 m,   25 m from sensor: hm0 1.76 tp 14.4 zs 3.02 | hm0 2.48 tp 12.9 zs 3.12 | hm0 2.35 tp 14.2 zs 3.03
+  zb  +2.07 m,   71 m from sensor: hm0 1.80 tp 14.2 zs 3.06 | hm0 2.52 tp 12.9 zs 3.17 | hm0 2.36 tp 14.2 zs 3.07
+  zb  +2.12 m,   32 m from sensor: hm0 0.00 tp 0.0 zs 2.85 | hm0 0.72 tp 12.9 zs 3.41 | hm0 0.61 tp 14.3 zs 3.17
+  zb  +2.12 m,   96 m from sensor: hm0 1.86 tp 14.1 zs 3.02 | hm0 2.58 tp 12.8 zs 3.21 | hm0 2.44 tp 14.2 zs 3.07
+  zb  +2.14 m,   11 m from sensor: hm0 0.00 tp 0.0 zs 2.59 | hm0 0.00 tp 0.0 zs 3.46 | hm0 0.00 tp 0.0 zs 3.19
+  zb  +2.15 m,  146 m from sensor: hm0 0.00 tp 0.0 zs 2.22 | hm0 0.00 tp 0.0 zs 2.45 | hm0 0.00 tp 0.0 zs 2.91
+  zb  +2.15 m,   81 m from sensor: hm0 0.00 tp 0.0 zs 2.80 | hm0 0.47 tp 12.9 zs 3.23 | hm0 0.46 tp 14.3 zs 3.13
+  zb  +2.17 m,  145 m from sensor: hm0 1.68 tp 14.3 zs 3.06 | hm0 2.36 tp 12.9 zs 3.32 | hm0 2.41 tp 14.2 zs 3.14
+  zb  +2.18 m,   47 m from sensor: hm0 1.59 tp 14.3 zs 3.06 | hm0 2.30 tp 12.9 zs 3.18 | hm0 2.14 tp 14.2 zs 3.06
+  zb  +2.20 m,  120 m from sensor: hm0 1.86 tp 14.2 zs 3.05 | hm0 2.57 tp 12.9 zs 3.29 | hm0 2.45 tp 14.2 zs 3.11
+  zb  +2.21 m,  106 m from sensor: hm0 0.00 tp 0.0 zs 2.88 | hm0 0.52 tp 13.0 zs 3.23 | hm0 0.51 tp 14.4 zs 3.14
+  zb  +2.26 m,  131 m from sensor: hm0 0.30 tp 20.6 zs 2.80 | hm0 1.07 tp 13.1 zs 3.30 | hm0 1.09 tp 14.4 zs 3.17
+  zb  +2.27 m,   56 m from sensor: hm0 0.00 tp 0.0 zs 2.88 | hm0 0.67 tp 13.0 zs 3.35 | hm0 0.61 tp 14.4 zs 3.18
+  zb  +2.32 m,   46 m from sensor: hm0 0.00 tp 0.0 zs 3.25 | hm0 0.25 tp 12.8 zs 3.70 | hm0 0.25 tp 14.8 zs 3.24
+  zb  +2.34 m,   22 m from sensor: hm0 0.00 tp 0.0 zs 3.08 | hm0 0.15 tp 12.7 zs 3.64 | hm0 0.15 tp 14.8 zs 3.24
+  zb  +2.45 m,   70 m from sensor: hm0 0.00 tp 0.0 zs 3.43 | hm0 0.51 tp 12.8 zs 3.65 | hm0 0.16 tp 14.2 zs 3.32
+  zb  +2.47 m,   63 m from sensor: hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs 2.51 | hm0 0.00 tp 0.0 zs 2.88
+  zb  +2.47 m,   74 m from sensor: hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs 2.53 | hm0 0.00 tp 0.0 zs 2.88
+  zb  +2.60 m,   95 m from sensor: hm0 0.00 tp 0.0 zs 3.42 | hm0 0.08 tp 14.4 zs 3.69 | hm0 0.08 tp 14.8 zs 3.34
+  zb  +2.64 m,  120 m from sensor: hm0 0.00 tp 0.0 zs 3.49 | hm0 0.16 tp 4.9 zs 3.77 | hm0 0.16 tp 14.8 zs 3.36
+  zb  +2.71 m,  145 m from sensor: hm0 0.00 tp 0.0 zs 3.49 | hm0 0.32 tp 13.0 zs 3.70 | hm0 0.32 tp 14.8 zs 3.40
+  zb  +2.85 m,   60 m from sensor: hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs 2.86
+  zb  +2.95 m,   40 m from sensor: hm0 0.00 tp 25.0 zs 3.53 | hm0 0.17 tp 3.7 zs 3.69 | hm0 0.18 tp 1.5 zs 3.50
+  zb  +3.02 m,   56 m from sensor: hm0 0.00 tp 0.0 zs 3.56 | hm0 0.00 tp 0.0 zs 3.65 | hm0 0.00 tp 0.0 zs 3.56
+  zb  +3.08 m,   35 m from sensor: hm0 0.00 tp 0.0 zs 3.51 | hm0 0.16 tp 5.1 zs 3.71 | hm0 0.07 tp 8.0 zs 3.50
+  zb  +3.15 m,  100 m from sensor: hm0 0.00 tp 0.0 zs 3.58 | hm0 0.16 tp 10.0 zs 3.81 | hm0 0.16 tp 14.8 zs 3.59
+  zb  +3.16 m,   91 m from sensor: hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00
+  zb  +3.16 m,   82 m from sensor: hm0 0.00 tp 0.0 zs 3.59 | hm0 0.00 tp 0.0 zs 3.80 | hm0 0.00 tp 0.0 zs 3.59
+  zb  +3.17 m,  144 m from sensor: hm0 0.00 tp 0.0 zs 3.59 | hm0 0.15 tp 11.6 zs 3.86 | hm0 0.15 tp 14.8 zs 3.64
+  zb  +3.19 m,  121 m from sensor: hm0 0.00 tp 0.0 zs 3.59 | hm0 0.26 tp 11.6 zs 3.84 | hm0 0.26 tp 14.8 zs 3.61
+  zb  +3.28 m,   67 m from sensor: hm0 0.00 tp 0.0 zs 3.59 | hm0 0.00 tp 0.0 zs 3.75 | hm0 0.00 tp 0.0 zs 3.58
+  zb  +3.29 m,  149 m from sensor: hm0 0.00 tp 0.0 zs 3.59 | hm0 0.00 tp 0.0 zs 3.64 | hm0 0.00 tp 0.0 zs 3.59
+  zb  +3.31 m,   46 m from sensor: hm0 0.00 tp 0.0 zs 3.57 | hm0 0.43 tp 12.8 zs 3.77 | hm0 0.43 tp 14.8 zs 3.50
+  zb  +3.36 m,  111 m from sensor: hm0 0.00 tp 0.0 zs 3.55 | hm0 0.47 tp 12.0 zs 3.79 | hm0 0.47 tp 14.8 zs 3.51
+  zb  +3.39 m,   66 m from sensor: hm0 0.00 tp 0.0 zs 3.56 | hm0 0.36 tp 12.8 zs 3.79 | hm0 0.36 tp 14.8 zs 3.50
+  zb  +3.39 m,   88 m from sensor: hm0 0.00 tp 0.0 zs 3.54 | hm0 0.15 tp 12.3 zs 3.77 | hm0 0.15 tp 14.8 zs 3.53
+  zb  +3.40 m,  135 m from sensor: hm0 0.00 tp 0.0 zs 3.59 | hm0 0.34 tp 13.0 zs 3.83 | hm0 0.34 tp 14.8 zs 3.56
+  zb  +3.43 m,   78 m from sensor: hm0 0.00 tp 0.0 zs 3.61 | hm0 0.00 tp 0.0 zs 3.79 | hm0 0.00 tp 0.0 zs 3.55
+  zb  +3.50 m,  101 m from sensor: hm0 0.00 tp 0.0 zs 3.61 | hm0 0.00 tp 0.0 zs 3.74 | hm0 0.00 tp 0.0 zs 3.56
+  zb  +3.56 m,  124 m from sensor: hm0 0.00 tp 0.0 zs 3.65 | hm0 0.00 tp 0.0 zs 3.72 | hm0 0.00 tp 0.0 zs 3.65
+  zb  +3.57 m,  133 m from sensor: hm0 0.00 tp 0.0 zs 3.58 | hm0 0.00 tp 0.0 zs 3.58 | hm0 0.00 tp 0.0 zs 3.58
+  zb  +4.29 m,  112 m from sensor: hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00 | hm0 0.00 tp 0.0 zs -99999.00
+
+== depth check at the sensor (10-30 00:00), faces <= 60 m with hm0 > 0.5 m: SnapWave's own depth (snapwavedepth) vs hm0
+-- 2.1.0 production
+   16 m: hm0 2.74  SnapWave depth 1.05  zs−zb(min pixel) 1.55  hm0/depth 2.61
+   25 m: hm0 2.44  SnapWave depth 0.86  zs−zb(min pixel) 1.15  hm0/depth 2.83
+   32 m: hm0 0.67  SnapWave depth 0.24  zs−zb(min pixel) 1.26  hm0/depth 2.83
+   34 m: hm0 2.40  SnapWave depth 0.85  zs−zb(min pixel) 1.55  hm0/depth 2.83
+   41 m: hm0 2.75  SnapWave depth 1.58  zs−zb(min pixel) 2.66  hm0/depth 1.74
+   45 m: hm0 2.80  SnapWave depth 1.45  zs−zb(min pixel) 2.36  hm0/depth 1.94
+   47 m: hm0 2.26  SnapWave depth 0.80  zs−zb(min pixel) 0.99  hm0/depth 2.83
+   51 m: hm0 2.74  SnapWave depth 1.73  zs−zb(min pixel) 2.89  hm0/depth 1.58
+   56 m: hm0 0.61  SnapWave depth 0.22  zs−zb(min pixel) 1.06  hm0/depth 2.83
+   58 m: hm0 2.46  SnapWave depth 0.87  zs−zb(min pixel) 1.75  hm0/depth 2.83
+   60 m: hm0 2.91  SnapWave depth 1.30  zs−zb(min pixel) 2.14  hm0/depth 2.25
+-- mask + flux
+   16 m: hm0 2.71  SnapWave depth 1.07  zs−zb(min pixel) 1.58  hm0/depth 2.53
+   25 m: hm0 2.48  SnapWave depth 0.88  zs−zb(min pixel) 1.18  hm0/depth 2.83
+   32 m: hm0 0.72  SnapWave depth 0.26  zs−zb(min pixel) 1.29  hm0/depth 2.83
+   34 m: hm0 2.46  SnapWave depth 0.87  zs−zb(min pixel) 1.58  hm0/depth 2.83
+   41 m: hm0 2.74  SnapWave depth 1.61  zs−zb(min pixel) 2.67  hm0/depth 1.70
+   45 m: hm0 2.79  SnapWave depth 1.47  zs−zb(min pixel) 2.36  hm0/depth 1.90
+   47 m: hm0 2.30  SnapWave depth 0.81  zs−zb(min pixel) 1.00  hm0/depth 2.83
+   51 m: hm0 2.72  SnapWave depth 1.76  zs−zb(min pixel) 2.91  hm0/depth 1.55
+   56 m: hm0 0.67  SnapWave depth 0.24  zs−zb(min pixel) 1.09  hm0/depth 2.83
+   58 m: hm0 2.53  SnapWave depth 0.89  zs−zb(min pixel) 1.79  hm0/depth 2.83
+   60 m: hm0 2.89  SnapWave depth 1.32  zs−zb(min pixel) 2.14  hm0/depth 2.20
+
+== domain census: how often the gammax = 2 clip (Hrms <= 2 h, i.e. hm0 <= 2.83 h) sets the wave height
+-- 2.1.0 production
+   10-29 18:00: faces with hm0 > 0.1 m  2399674; hm0/depth > 1:   20465 (0.9 %); at the clip (>= 2.8):    5661 (0.2 %); of those with hm0 > 1 m:   1938
+   10-29 23:00: faces with hm0 > 0.1 m  2425861; hm0/depth > 1:   23529 (1.0 %); at the clip (>= 2.8):    7576 (0.3 %); of those with hm0 > 1 m:   3480
+   10-30 01:00: faces with hm0 > 0.1 m  2583378; hm0/depth > 1:   28526 (1.1 %); at the clip (>= 2.8):    9652 (0.4 %); of those with hm0 > 1 m:   4185
+-- mask + flux
+   10-29 18:00: faces with hm0 > 0.1 m  2410177; hm0/depth > 1:   20438 (0.8 %); at the clip (>= 2.8):    5626 (0.2 %); of those with hm0 > 1 m:   1968
+   10-29 23:00: faces with hm0 > 0.1 m  2463651; hm0/depth > 1:   26546 (1.1 %); at the clip (>= 2.8):    8796 (0.4 %); of those with hm0 > 1 m:   4049
+   10-30 01:00: faces with hm0 > 0.1 m  2597098; hm0/depth > 1:   28556 (1.1 %); at the clip (>= 2.8):    9483 (0.4 %); of those with hm0 > 1 m:   4295
