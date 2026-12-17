@@ -227,3 +227,20 @@ Web (untrusted, read as data):
   needs. That is the question for Deltares (Tim).
 - Unchanged for us: waves-on is ~97 % SnapWave, so GPU flow alone buys little; the gain needs GPU SnapWave or the
   `-acc` + `-mp` hybrid.
+
+### 12-17 addendum: upstream #465 / #471 / #469 (Tim Leijnse's SnapWave work)
+
+- **#465 "Stable SnapWave version"** (draft, 12 commits to 12-17, 38 files): a FIX branch, no parallel code. Holds #463 (convergence
+  HOLD for cold and relaxing nodes: our Fable chain's "freeze against a spike-inflated tolerance"), #462 (Neumann nodes in-sweep),
+  #484 (DwAk energy + calm-wind fixes), #460 (spatial `snapwave_fwfile`), #494 (IG spreading), #495, #497, **#498 (staircase gaps next
+  to masked-out corner cells: cf. our mask-hole closure)**. Compare against our miche-2 switches before the Deltares PR.
+- **#471 strip-parallel SnapWave** (OpenMP block Gauss-Seidel; 1.3–4× on 24 threads, Windows laptop) **CLOSED unmerged 12-16**:
+  maintainer wants a SnapWave clean-up first (default `snapwave_crit` not converged — serial hm0 up to 0.54 m from its own 1e-6
+  answer on roi_namur; thread-count dependence up to 0.36 m; `/fp:precise` vs normal up to 9.6 cm).
+- **#469 investigation:** LEVEL SCHEDULING (= our swomp-2 wavefront idea) was SLOWER on 10 of 11 testbed models (0.27–0.84×; levels of
+  20–350 nodes; Outerbanks 4.5 M cells 0.47×), and "a GPU (OpenACC) version ... would be worse still": ~1e5–1e6 kernel launches per
+  call. Our swomp-2 on the v4 mesh, same 16 threads: SnapWave 5.7× (29,728 → 5,172 s), whole run 2.4×, BIT-IDENTICAL (FINDINGS §20) — a data point they lack.
+- **Hybrid recipe that works upstream:** build with `-acc --disable-openmp`, then recompile only `snapwave/snapwave_*.f90` with `-mp`
+  and link with `-mp` (directives on the same loop break `-acc -mp` elsewhere). SnapWave 2.5–3.3× faster in GPU builds (laptop).
+- ⇒ My 12-17 "GPU SnapWave port ≈ 1–1.5 months" is too optimistic: a GPU SWEEP is a research question (upstream's words). Realistic
+  GPU path for us = this hybrid with our wavefront SnapWave on the GPU node's CPU cores; measure our level widths first.
