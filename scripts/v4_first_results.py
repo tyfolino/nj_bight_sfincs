@@ -408,11 +408,13 @@ def metrics_row(run: Run) -> dict | None:
 
 
 def floodmap_fresh(run: Run) -> bool:
+    from nj_sfincs.validate.core import subgrid_dep
+
     fm, mp = run.path / "floodmap_hmax_lev3.tif", run.path / "sfincs_map.nc"
-    dep = run.path / "subgrid" / "dep_subgrid_merged.tif"
+    if not (fm.is_file() and mp.is_file()):
+        return False
+    dep = subgrid_dep(run.path)  # raises on a > lev3 mesh without the merged bed
     if not dep.is_file():
-        dep = run.path / "subgrid" / "dep_subgrid_lev3.tif"
-    if not (fm.is_file() and mp.is_file() and dep.is_file()):
         return False
     return (
         fm.stat().st_mtime >= mp.stat().st_mtime

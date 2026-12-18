@@ -72,7 +72,8 @@ class TestBedArms(unittest.TestCase):
                     self.assertNotIn("/", exp.subgrid_from)
 
     def test_swap_refuses_a_source_without_the_merged_dep(self):
-        """The scorer falls back to lev3 SILENTLY; staging is where it must be loud."""
+        """On a mesh whose finest level is 3 the scorer falls back to lev3 SILENTLY
+        (a finer mesh raises, ``core.subgrid_dep``); staging is where it must be loud."""
         import tempfile
 
         import run_experiments as rx

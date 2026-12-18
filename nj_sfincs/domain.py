@@ -542,6 +542,16 @@ class Domain:
     #: v3's scoring pixel. Every builder of a merged raster reads this, so a v4 subgrid
     #: rebuild cannot silently write the 1.56 m one.
     merged_dep_base_level: int = 3
+    #: Extra level-0 cells added to the quadtree FRAME on its far side (``mmax`` and
+    #: ``nmax`` each + this; the origin, rotation and every existing face stay put, so the
+    #: lattice is the unpadded one's). hydromt fits the frame as the smallest rotated
+    #: rectangle around the region ring, so the ring touches the last row / column — and
+    #: hydromt writes each per-level subgrid tif from its UV pass, dropping the outer half
+    #: of the last column / row (tests/test_toy_five_levels.py canary). On nj2, 28 active
+    #: faces at the n = nmax edge (northern Bergen, 40.948 N) have no merged bed on their
+    #: outer 10-40 m (logs/level4_support_2026-12-14/PLAN.md, 12-17). 1 keeps every active
+    #: face a full cell off that edge. 0 = hydromt's own frame (every domain before 3.0).
+    frame_pad_cells: int = 0
 
     #: Northing above which the coast is no longer open ocean (a spit tip, a harbour
     #: mouth). Incident wave energy and wave-boundary support points are taken only
@@ -3713,6 +3723,32 @@ NJ2W_BED2026_FINAL = replace(
     face_z_from="_subgrid_nj2_2026_final2",
 )
 
+# ── nj3 — MODEL 3.0.0 (user 2026-12-01: a new mesh, ONE pre-Sandy + ONE December 2026 bed) ───────────────────
+# nj2w's ring, forced lines, walls, gauges, marks and SnapWave footprint UNCHANGED; the mesh gains two things:
+#   * the A12 river band at LEVEL 4 (12.5 m; 57 channels, 239 km, fed by 51 of 61 inflows — user 12-01,
+#     logs/refine_rivers_2026-12-01/README.md), written into data/nj3_design/refinement_nj3.geojson by
+#     scripts/build_refinement_nj3.py on top of nj2's frozen recipe (names diffed: 27 nj2 + 57 A12);
+#   * a frame one level-0 cell longer and wider on its far side (`frame_pad_cells`; the 28 northern Bergen faces with
+#     no merged bed on their outer half-cell, logs/level4_support_2026-12-14/PLAN.md). The origin and rotation are
+#     nj2's, so every level-0 cell sits where nj2's does.
+# merged_dep_base_level stays 2 (3.125 m scoring bed; level-4 strips are 4x4-meaned onto it). `building` until the
+# freeze (premier.NJ3 then); bed domains `nj3_bed2012` / `nj3_bed2026` after it, as nj2's. The elevation tiers are
+# nj2's until the ONE merge script lands (STATUS "NEW DIRECTION" step 3) — the freeze waits for that, not this entry.
+# Recompute after the freeze: engine weir u/v per bed (A12 strips cross the Elizabeth / Rahway levees and the
+# Cohansey gate), source_proximity.py, the frozen-mesh file list vs nj2's (CLAUDE.md §5), time step at the crest.
+NJ3 = replace(
+    NJ2W,
+    name="nj3",
+    refinement=DATA / "nj3_design" / "refinement_nj3.geojson",
+    mesh_key=None,  # its own data/frozen_mesh_nj3, at the freeze
+    n_waterlevel_support=None,  # asserted on the real mesh at the freeze (nj2w's is 3)
+    face_z_from=None,
+    building=True,
+    frozen=False,
+    frame_pad_cells=1,
+    merged_dep_base_level=2,
+)
+
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
 # The harbour CSI-dip test (logs/csi_dip_design_2026-11-22/README.md): nj2w's mesh + 2012 bed + weirs, but 1.1.0's
 # ring and boundary — the Upper Bay, Hudson and East River INACTIVE again, the `narrows` and `kvk_east` arms forced
@@ -3798,6 +3834,7 @@ DOMAINS: dict[str, Domain] = {
         NJ2W_BED2026,
         NJ2W_BED2012_FINAL,
         NJ2W_BED2026_FINAL,
+        NJ3,
         NJ2W_OLDCUT,
         NJ2W_OLDCUT_BED2012,
     )

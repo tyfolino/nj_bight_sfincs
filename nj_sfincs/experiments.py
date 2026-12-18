@@ -1278,6 +1278,8 @@ EXPERIMENTS_BY_DOMAIN: dict[str, dict[str, Experiment]] = {
     # nj2 (Model 2.0, 2026-11-14): the MESH domain, building then frozen — no arms (they live on
     # nj2_bed2012 / nj2_bed2026 after the freeze; logs/nj2_freeze_2026-11-14/README.md).
     "nj2": {},
+    # nj3 (Model 3.0, building since 2026-12-17): the MESH domain, no arms (as nj2's).
+    "nj3": {},
 }
 
 

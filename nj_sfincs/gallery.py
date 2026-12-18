@@ -380,12 +380,14 @@ def reference_arm(domain_name: str, arm: str) -> str:
 def floodmap_fresh(run_dir: Path) -> bool:
     """``load_floodmap``'s own freshness rule: the cached tif is newer than both the map
     and the bed it was downscaled onto. False = loading would RE-downscale (and write)."""
+    from .validate.core import subgrid_dep
+
     run_dir = Path(run_dir)
     fm, mp = run_dir / "floodmap_hmax_lev3.tif", run_dir / "sfincs_map.nc"
-    dep = run_dir / "subgrid" / "dep_subgrid_merged.tif"
+    if not fm.is_file():
+        return False
+    dep = subgrid_dep(run_dir)  # raises on a > lev3 mesh without the merged bed
     if not dep.is_file():
-        dep = run_dir / "subgrid" / "dep_subgrid_lev3.tif"
-    if not (fm.is_file() and dep.is_file()):
         return False
     t = fm.stat().st_mtime
     return (not mp.is_file() or t >= mp.stat().st_mtime) and t >= dep.stat().st_mtime
@@ -1090,10 +1092,10 @@ class Rasters:
         """``gallery_tif=None`` opens the bed only (``dep_on``)."""
         import rasterio
 
+        from .validate.core import subgrid_dep
+
         self.run_dir = Path(run_dir)
-        dep = self.run_dir / "subgrid" / "dep_subgrid_merged.tif"
-        if not dep.is_file():
-            dep = self.run_dir / "subgrid" / "dep_subgrid_lev3.tif"
+        dep = subgrid_dep(self.run_dir)
         self.d = rasterio.open(str(dep))
         self.h = rasterio.open(str(gallery_tif)) if gallery_tif is not None else None
         if self.h is not None:

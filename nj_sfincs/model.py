@@ -129,6 +129,73 @@ def _face_xy(sf):
     return sf.quadtree_grid.data.grid.face_coordinates.T
 
 
+def create_quadtree_frame(
+    sf,
+    region: dict,
+    res: float,
+    rotated: bool,
+    crs,
+    refinement_polygons,
+    elevation_list,
+    pad_cells: int = 0,
+) -> None:
+    """The quadtree grid on hydromt's frame for ``region``, optionally padded on its FAR
+    side by ``pad_cells`` level-0 cells (``Domain.frame_pad_cells``).
+
+    ``pad_cells == 0`` is hydromt's ``create_from_region`` call verbatim (every domain
+    before 3.0 builds bit-identically). Otherwise the frame is derived exactly as that
+    method derives it (``create_grid_from_region`` with its defaults), then ``mmax`` and
+    ``nmax`` grow by ``pad_cells``: the origin and rotation do not move, so every face of
+    the unpadded grid keeps its coordinates and the padded grid only ADDS cells beyond
+    the old last row / column (tests/test_frame_pad.py).
+    """
+    if pad_cells < 0:
+        raise ValueError(f"pad_cells must be >= 0, got {pad_cells}")
+    if pad_cells == 0:
+        sf.quadtree_grid.create_from_region(
+            region=region,
+            res=res,
+            rotated=rotated,
+            crs=crs,
+            refinement_polygons=refinement_polygons,
+            elevation_list=elevation_list,
+        )
+        return
+    from hydromt.model.processes.grid import create_grid_from_region
+
+    ds = create_grid_from_region(
+        region=region,
+        data_catalog=sf.data_catalog,
+        res=res,
+        crs=crs,
+        region_crs=4326,
+        rotated=rotated,
+        hydrography_path=None,
+        basin_index_path=None,
+        add_mask=False,
+        align=True,
+        dec_origin=0,
+        dec_rotation=3,
+    )
+    if ds.raster.res[1] < 0:  # as hydromt's create_from_region
+        ds = ds.raster.flipud()
+    nmax, mmax = ds.raster.shape
+    dx, dy = ds.raster.res
+    x0, y0 = ds.raster.origin
+    sf.quadtree_grid.create(
+        x0=x0,
+        y0=y0,
+        nmax=nmax + pad_cells,
+        mmax=mmax + pad_cells,
+        dx=dx,
+        dy=dy,
+        rotation=ds.raster.rotation,
+        epsg=ds.raster.crs.to_epsg(),
+        refinement_polygons=refinement_polygons,
+        elevation_list=elevation_list,
+    )
+
+
 def _model_dir(sf) -> Path:
     """The model directory. hydromt's ``sf.root`` is a ``ModelRoot``, not a path."""
     root = sf.root
@@ -1149,7 +1216,8 @@ def build_static(
 
     # 2. Quadtree grid --------------------------------------------------------
     refinement_gdf = gpd.read_file(base.refinement)
-    sf.quadtree_grid.create_from_region(
+    create_quadtree_frame(
+        sf,
         region={"geom": str(base.region)},
         res=base.base_res,
         rotated=base.rotated,
@@ -1158,6 +1226,7 @@ def build_static(
         # ⚠️ Refinement GATING only (zmin/zmax per polygon) — see
         # Domain.coarse_elevation_list. The bed itself is `base.elevation()` below.
         elevation_list=base.coarse_elevation(),
+        pad_cells=dom.frame_pad_cells,
     )
 
     # 3. Elevation ------------------------------------------------------------

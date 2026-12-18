@@ -27,7 +27,7 @@ Mask + flux is scored with it INSIDE this job's allocation (`srun --overlap`, CP
 the warm run's scoring here will fail the same harmless way and is redone by `sw_scoreall` 65427540
 (`logs/snapwave_gammax_2026-12-17/score_all.slurm`, afterany 65419406 + 65427070).
 
-Reads in `out/`. Result: pending.
+Reads in `out/`. Results below; **decision (user 12-18): 3.0 = mask + flux, COLD start, gammax 2** (FINDINGS §64).
 
 ## Result: mask + flux, formally scored (12-17 14:52, srun inside sw_score on hal0257)
 
@@ -43,3 +43,22 @@ p26 protocol, against the 2.1.0 premier and one rhoa null copy (null2501, from `
 Paired HWM vs v210: ΔRMSE −0.005 m, 95% CI [−0.018, +0.003], P(better) 0.83. Gains come from NY bays
 (ΔRMSE −0.027 [−0.076, −0.003], mostly brooklyn_breezy +0.14–0.19 m, the Narrows spike gone); the one
 Delaware Bay shore mark drops 0.20 m. Every score sits inside the null spread → the fix costs no skill.
+
+## Result: warm start + the gammax pair, scored (12-17 21:56, `sw_scoreall` 65427540 on hal0399)
+
+All three solves exit cleanly on hal nodes (hal0257 / hal0266), never resumed. p26 protocol; paired ΔRMSE = run − mask+flux
+(median, 50 m, n 163, B 200 000):
+
+| | mask+flux | warm | gammax 1.0 | gammax 0.6 |
+|---|---|---|---|---|
+| HWM RMSE | 0.312 | 0.313 | 0.373 | 0.410 |
+| HWM bias | −0.046 | −0.044 | −0.078 | −0.105 |
+| gauge RMSE | 0.217 | 0.224 | 0.222 | 0.215 |
+| MOTF CSI | 0.716 | 0.715 | 0.713 | 0.713 |
+| SnapWave calls capped (of 73) | 34 | 41 | 38 | 34 |
+| paired ΔRMSE vs mask+flux | — | +0.0013 [+0.0002, +0.0032] | +0.061 [+0.008, +0.139] | +0.098 [+0.027, +0.186] |
+| open-coast ΔRMSE (n 23) | — | +0.000 | +0.221 | +0.317 |
+
+Warm start = no gain (start-up census: 1 face, Highlands tile 0). Lower gammax lowers setup everywhere (every basin's bias
+more negative); at Sea Bright gammax 1.0 matches USGS's Hs ~1.16 m (`../snapwave_gammax_2026-12-17/out/gx10_shore.txt`)
+while the marks prefer 2 — FINDINGS §64 (c).

@@ -119,4 +119,43 @@ the ~264 lev4 blocks (~645 km²): lev4 block data takes precedence over lev3 the
   fill, stray-level refusal, gap refusal, parallel == serial): 11 tests OK. Cosmetic: the parallel builder's spawned
   workers print empty `Error in sys.excepthook` lines at shutdown (output identical; the existing parallel tests do
   not use the merged builder). Pre-edit copies: none needed (git has them).
-- Next: step 4 (`core.subgrid_dep` fallback + `plots` / `gallery` routed through it), then 5 (3.0 domain + A12 band).
+- **2026-12-17: steps 4 + 6 DONE.** Step 4: `nj_sfincs/validate/core.py` gains `finest_subgrid_level(run_dir)` (max of
+  the highest `subgrid/dep_subgrid_lev<L>.tif` and the sibling `sfincs.nc` `nr_levels` − 1; None when neither says).
+  `subgrid_dep` still returns the merged bed whenever it exists; without it, lev3 only when the finest level is ≤ 3 or
+  unknown (every existing domain unchanged), else `FileNotFoundError` naming `build_merged_subgrid_dep.py` /
+  `rebuild_subgrid_parallel.py`. `levels_in` NOT reused (it `sys.exit`s, refuses gaps, lives in `scripts/`; the
+  fallback needs a look, not a gate). The copies in `plots.load_cached_floodmap`, `gallery.floodmap_fresh`,
+  `gallery.Rasters`, `scripts/v4_first_results.floodmap_fresh` now call it (each checks its floodmap exists first,
+  so a not-yet-scored run returns False / None rather than raising). `run_experiments.missing_merged_dep` message +
+  docstring and the `tests/test_bed_arms.py` docstring reworded (no "lev3-only bed"). Tests: `tests/test_subgrid_dep.py`
+  (4 tests: lev0–3 → lev3 with and without `sfincs.nc`; lev4 tif or `nr_levels` 5 without merged → raises; merged
+  preferred at 4 and 5 levels). Step 6: `tests/test_toy_five_levels.py` (9 tests, ~16 s warm / ~75 s cold imports,
+  0.5 GB): hydromt 2.0 km × 1.6 km frame at 359.183°, 200 m lev0, nested level 1–3 boxes + a 400 × 40 m level-4
+  strip on a 30 m −3 m channel, 4 px, `nrmax` 64 (16-cell blocks); `nr_levels == 5`; tifs nest and cover their faces;
+  `ParallelSubgridBuilder` == hydromt serial bit for bit (every `sfincs_subgrid.nc` var, all 10 tifs); merged
+  serial == parallel; `subgrid_dep` raises before the merge; merged finite under every active face and reads the
+  channel at −3 m on the strip; `downscale_floodmap_native` on the merged bed (native lattice, channel depth 3.5 m).
+  No engine run. **Found (hydromt, pre-existing, not level-4 specific):** each per-level tif is written from the UV
+  pass and drops its last `refi` pixels, so it covers frame cells `[m0 − 0.5, m1 + 0.5)`: the OUTER HALF of the last
+  column / row of each run of written blocks is NaN (pinned as a canary test). Tables unaffected; inside the mesh the
+  merged bed fills that half-cell from a coarser level; the grid RECTANGLE's top / right half-cell stays NaN in the
+  merged bed (6 active toy faces). Worth one check on the 3.0 beds in step 8 (active faces in the nj2 rectangle's
+  last column / row). Full suite in the worktree: 714 run, 10 fail/error, all on gitignored `data/` / `logs/` inputs
+  absent from the worktree.
+- Next: step 5 (3.0 domain + A12 band). Step 10 cosmetic still owes `build_merged_subgrid_dep.py:23–24` ("falls back
+  to lev3").
+- **2026-12-17 (main session): the half-cell gap measured on nj2.** On today's nj2 mesh (2012-bed premier's
+  `subgrid/dep_subgrid_merged.tif`) 28 active faces (levels 1–2, lat 40.948, lon −74.048…−73.986, northern Bergen)
+  touch the grid rectangle's `n = nmax` edge; the merged bed is empty on the outer ~10–40 m of all 28 (sampled at
+  0.30 of a cell toward +n: data; 0.45: none); no active face touches `m = mmax`. No p26 mark lies north of 40.90, so
+  no score moves; the floodmap leaves a sliver there blank. For 3.0 (step 8): keep active faces off the rectangle's
+  last row / column (grow the frame by one level-0 cell), then re-check this count.
+- **2026-12-17 (main session): steps 5 + 7 DONE.** Step 5: `Domain.frame_pad_cells` (default 0; nj3 = 1) +
+  `model.create_quadtree_frame` (pad 0 = hydromt's `create_from_region` verbatim; pad > 0 grows `mmax` / `nmax` on the far
+  side, origin and rotation unchanged); `nj3` registered (`replace(NJ2W, …)`, building, base level 2, refinement
+  `data/nj3_design/refinement_nj3.geojson`); `scripts/build_refinement_nj3.py` (nj2's frozen file md5-pinned + A12
+  exploded to 350 Polygon parts, 57 names kept, zmin/zmax ±99999). Tests: `tests/test_frame_pad.py` (5),
+  `tests/test_domain_nj3.py` (12; the file checks skip where `data/` is absent) — 17 OK. Step 7: probe job 65440725,
+  `logs/nj3_probe_2026-12-17/README.md`: **5,322,004 faces, 129,768 at 12.5 m**, frame-edge faces 28 → 0 on the new
+  edge, every face nj2 had and nj3 lacks within 291 m of the A12 band. Erosion coupling: NOT in 3.0 (user 12-17).
+- Next: step 8 waits for the ONE bed-merge script (STATUS NEW DIRECTION step 3); merge this worktree first.

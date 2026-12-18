@@ -48,7 +48,7 @@ class _Env:
 class TestDomainField(unittest.TestCase):
     def test_every_pre_nj2_domain_keeps_the_shared_file(self):
         for name, dom in D.DOMAINS.items():
-            if name.startswith("nj2"):
+            if name.startswith(("nj2", "nj3")):  # nj3 keeps nj2's file
                 continue
             self.assertEqual(dom.flux_crosssections, SHARED, name)
 

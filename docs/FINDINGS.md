@@ -1218,6 +1218,23 @@ CLAUDE.md §5.
     burned blocks on the developed barrier, a modelling choice (face mean ground includes buildings),
     not a bed error.
 
+64. ⭐ **The 3.0 SnapWave setup (user 2026-12-18): apex-hole mask closure + flux form (miche-2,
+    `snapwave_nj_fluxform=1`), COLD start, `snapwave_gammax` 2 — the gammax value PROVISIONAL (user 12-18: physical realism over the Sandy fit; review `logs/gammax_review_2026-12-18/`).** Full 72 h 2012-bed premiers on the nj2w
+    mesh, scored on the p26 protocol (median, 50 m, n 163; gauges n 47; MOTF on normally-dry land);
+    `logs/snapwave_score_2026-12-17/README.md`, `logs/snapwave_gammax_2026-12-17/README.md`.
+    (a) **Mask + flux removes the water-moving spikes and costs no skill:** HWM RMSE 0.312 / gauges 0.217 /
+    CSI 0.716 vs 2.1.0 0.317 / 0.214 / 0.719 and a rhoa null copy 0.316 / 0.218 / 0.717; paired ΔRMSE vs
+    2.1.0 −0.005 [−0.018, +0.003] (hm0 > 10 m face-hours 8,430 → 186, the Highlands start-up flood 1,010 → 1
+    faces). (b) **Warm start (`snapwave_nj_warmstart=1`) buys nothing:** 0.313 / 0.224 / 0.715, paired vs
+    cold +0.0013 [+0.0002, +0.0032]; it hits the iteration cap MORE (41 vs 34 of 73 calls). (c) **A tighter
+    depth cap is worse, through the open coast:** `gammax` 1.0 → 0.373 / 0.222 / 0.713, paired vs gammax 2
+    +0.061 [+0.008, +0.139]; 0.6 → 0.410 / 0.215 / 0.713, +0.098 [+0.027, +0.186]; open-coast ΔRMSE +0.22 /
+    +0.32, every basin's bias more negative (less setup). 🔴 **The tension:** at the Sea Bright seawall
+    gammax 1.0 reproduces USGS's published Hs ~1.16 m (faces within 34 m: hm0 1.15–1.42 m, vs 2.4–2.9 m at
+    gammax 2), yet the marks prefer gammax 2 — so at the open-coast marks the model's setup leans on
+    over-tall depth-limited waves (or the marks carry runup). State gammax 2 as a known limit; do not
+    quote the model's nearshore hm0 as a wave hindcast.
+
 50. ⭐ **An outflow edge on HIGH GROUND is a drain too, once the surge tops it — v3's NY edge
     was leaking the Raritan / Lower Bay surge, and walling it closes about half of the
     west-bay deficit.** v3 left 629 `mask==3` faces along the Staten Island and

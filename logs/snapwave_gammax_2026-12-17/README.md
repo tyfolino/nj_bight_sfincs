@@ -17,4 +17,7 @@ written that run's floodmap (no concurrent writers into one dir).
 `logs/snapwave_score_2026-12-17/README.md`); the on-disk script is the fixed version. Scoring of gx06, gx10 and the
 warm run: **`score_all.slurm` = job 65427540** (afterany 65419406 + 65427070; md5 `score_all.md5`).
 
-Reads in `out/`. Result: pending.
+Reads in `out/`. **Result (12-18):** gammax 1.0 → HWM RMSE 0.373 (paired vs gammax 2 +0.061 [+0.008, +0.139]),
+0.6 → 0.410 (+0.098 [+0.027, +0.186]); the loss is the open coast (ΔRMSE +0.22 / +0.32), gauges and CSI ~flat. Sea Bright
+faces ≤ 34 m: hm0 1.15–1.42 m at 1.0 (matches USGS Hs ~1.16 m), 0.56–0.72 m at 0.6. **Kept gammax 2 (user 12-18)**;
+table in `../snapwave_score_2026-12-17/README.md`, FINDINGS §64.

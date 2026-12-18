@@ -178,18 +178,20 @@ def missing_merged_dep(src: Path, template: Path | None = None) -> str | None:
     """Why ``src`` cannot replace the template's subgrid, or None when it can.
 
     ``validate.load_floodmap`` prefers ``subgrid/dep_subgrid_merged.tif`` (every active
-    face) and falls back SILENTLY to ``dep_subgrid_lev3.tif`` (finest-level faces only).
-    A swapped-in subgrid without the merged raster therefore scores on a truncated
-    bed: on v3 that was 94 → 83 marks and a CSI that looked like a win (STATUS
-    2026-09-08). The rule is coverage parity: if the template carries a merged raster,
-    the source must too. A domain whose template has none (v1.5, where lev3 covers
-    every mark) is unaffected.
+    face) and, on a mesh whose finest level is 3, falls back SILENTLY to
+    ``dep_subgrid_lev3.tif``, which covers only the faces refined to level 3 (a finer
+    mesh raises instead, ``core.subgrid_dep``). A swapped-in subgrid without the merged
+    raster therefore scores on a truncated bed: on v3 that was 94 → 83 marks and a CSI
+    that looked like a win (STATUS 2026-09-08). The rule is coverage parity: if the
+    template carries a merged raster, the source must too. A domain whose template has
+    none (v1.5, where lev3 covers every mark) is unaffected.
     """
     template = TEMPLATE if template is None else Path(template)
     if (template / MERGED_DEP).is_file() and not (Path(src) / MERGED_DEP).is_file():
         return (
             f"{Path(src).name} has no {MERGED_DEP} but the template does — the scorer "
-            "would fall back to the lev3-only bed; run "
+            "would fall back to dep_subgrid_lev3.tif, which covers only the faces "
+            "refined to level 3 (or refuse, on a mesh finer than level 3); run "
             f"scripts/build_merged_subgrid_dep.py --subgrid-dir {Path(src) / 'subgrid'}"
         )
     return None

@@ -799,11 +799,53 @@ def subgrid_dep(model_dir: Path) -> Path:
     silently classed 51 in-region HWMs — all on active faces — as off-grid, and left
     wet coarse faces unpainted in the MOTF extent (STATUS 2026-08-29). Falling back
     to lev3 keeps v1.5 (measured clean: 0 of 69 marks uncovered) bit-for-bit.
+
+    🔴 The lev3 fallback is taken ONLY when the run's finest level is ≤ 3
+    (``finest_subgrid_level``). On a 5-level mesh (Model 3.0's level-4 = 12.5 m river
+    cells, 2026-12-17) lev3 is no longer the finest level: a whole-rectangle lev3 read
+    OOMs, and a windowed caller would silently score a bed without the lev4 strips. A
+    finer level without a merged raster RAISES instead.
     """
-    dep_p = Path(model_dir) / "subgrid" / "dep_subgrid_merged.tif"
-    if not dep_p.is_file():
-        dep_p = Path(model_dir) / "subgrid" / "dep_subgrid_lev3.tif"
-    return dep_p
+    sg = Path(model_dir) / "subgrid"
+    dep_p = sg / "dep_subgrid_merged.tif"
+    if dep_p.is_file():
+        return dep_p
+    finest = finest_subgrid_level(model_dir)
+    if finest is not None and finest > 3:
+        raise FileNotFoundError(
+            f"{dep_p} is missing and this mesh's finest quadtree level is {finest} "
+            "(> 3): dep_subgrid_lev3.tif is not the finest bed here. Build the merged "
+            "bed first: scripts/build_merged_subgrid_dep.py --subgrid-dir "
+            f"{sg} (or rebuild the bed with scripts/rebuild_subgrid_parallel.py, "
+            "which writes it)."
+        )
+    return sg / "dep_subgrid_lev3.tif"
+
+
+def finest_subgrid_level(model_dir: Path) -> int | None:
+    """The finest quadtree level of a run dir's mesh, or None when nothing says.
+
+    The larger of the highest ``subgrid/dep_subgrid_lev<L>.tif`` present and the
+    sibling ``sfincs.nc``'s ``nr_levels`` - 1 (the QUADTREE level count, a global
+    attribute — not the 10 vertical subgrid-table bins that share the name). Either
+    source alone is enough: a stray lev4 tif or a 5-level mesh both answer 4.
+    """
+    import re
+
+    model_dir = Path(model_dir)
+    levs = [
+        int(m.group(1))
+        for f in (model_dir / "subgrid").glob("dep_subgrid_lev*.tif")
+        if (m := re.fullmatch(r"dep_subgrid_lev(\d+)\.tif", f.name))
+    ]
+    mesh = model_dir / "sfincs.nc"
+    if mesh.is_file():
+        import netCDF4
+
+        with netCDF4.Dataset(mesh) as d:
+            if "nr_levels" in d.ncattrs():
+                levs.append(int(d.getncattr("nr_levels")) - 1)
+    return max(levs) if levs else None
 
 
 def floodmap_cache_fresh(model_dir: Path, fm: Path) -> bool:

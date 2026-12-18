@@ -1,0 +1,151 @@
+"""Model 3.0.0's mesh domain ``nj3`` and its refinement file (level-4 PLAN step 5, 2026-12-17).
+
+Pinned without data:
+* ``nj3`` is nj2w's geography with a level-4 band and a padded frame: building (no mesh,
+  no fingerprint yet), scoring base level 2, frame pad 1, its own refinement file;
+* ``build_refinement_nj3.a12_band`` explodes MultiPolygons, keeps every channel name,
+  ungates zmin / zmax, refuses a lost name, and ``build`` refuses a name clash with nj2.
+
+When ``data/nj3_design/refinement_nj3.geojson`` exists (gitignored; not in a fresh
+worktree): every row a Polygon, max level 4, its name set = nj2's ∪ A12's 57, nj2's rows
+unchanged.
+"""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+import geopandas as gpd
+import shapely
+
+import nj_sfincs  # noqa: F401  (pyproj before hydromt_sfincs)
+from nj_sfincs import domain
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import build_refinement_nj3 as brn  # noqa: E402
+
+
+class TestNj3Domain(unittest.TestCase):
+    def setUp(self):
+        self.d = domain.DOMAINS["nj3"]
+
+    def test_mesh_domain_building(self):
+        self.assertTrue(self.d.building)
+        self.assertFalse(self.d.frozen)
+        self.assertIsNone(self.d.mesh_key)
+        self.assertIsNone(self.d.face_z_from)
+
+    def test_scoring_base_and_frame(self):
+        self.assertEqual(self.d.merged_dep_base_level, 2)
+        self.assertEqual(self.d.frame_pad_cells, 1)
+
+    def test_geography_is_nj2ws(self):
+        w = domain.DOMAINS["nj2w"]
+        for f in ("region", "region_source", "waterlevel_line", "mask_overrides",
+                  "boundary_arms", "obs_gauges", "hwm_geojson", "snapwave_footprint_ll",
+                  "elevation_list", "coarse_elevation_list"):
+            self.assertEqual(getattr(self.d, f), getattr(w, f), f)
+        self.assertNotEqual(self.d.refinement, w.refinement)
+        self.assertEqual(self.d.refinement.name, "refinement_nj3.geojson")
+
+    def test_every_older_domain_unpadded(self):
+        padded = [n for n, d in domain.DOMAINS.items() if d.frame_pad_cells]
+        self.assertEqual(padded, ["nj3"])
+
+
+def _toy_a12():
+    a = shapely.box(500_000, 4_400_000, 500_050, 4_400_200)
+    b = shapely.box(500_100, 4_400_000, 500_150, 4_400_200)
+    c = shapely.box(501_000, 4_401_000, 501_050, 4_401_300)
+    return gpd.GeoDataFrame(
+        {
+            "name": ["river_4_A", "river_4_B"],
+            "refinement_level": [4, 4],
+            "zmin": [-100.0, -100.0],
+            "zmax": [100.0, 100.0],
+            "why": ["a", "b"],
+        },
+        geometry=[shapely.MultiPolygon([a, b]), c],
+        crs="EPSG:32618",
+    )
+
+
+def _toy_nj2():
+    return gpd.GeoDataFrame(
+        {"name": ["low_water"], "refinement_level": [2], "zmin": [-100.0],
+         "zmax": [3.0], "why": ["w"]},
+        geometry=[shapely.box(499_000, 4_399_000, 502_000, 4_402_000)],
+        crs="EPSG:32618",
+    )
+
+
+class TestBuildRefinementNj3(unittest.TestCase):
+    def test_explode_keeps_names_and_ungates(self):
+        band = brn.a12_band(_toy_a12())
+        self.assertEqual(len(band), 3)
+        self.assertEqual(set(band.geom_type), {"Polygon"})
+        self.assertEqual(set(band["name"]), {"river_4_A", "river_4_B"})
+        self.assertTrue((band["zmin"] == -brn.UNGATED).all())
+        self.assertTrue((band["zmax"] == brn.UNGATED).all())
+        self.assertLess(-brn.UNGATED, -20000)  # hydromt skips its bed min/max past ±20000
+
+    def test_wrong_level_refused(self):
+        a = _toy_a12()
+        a.loc[0, "refinement_level"] = 3
+        with self.assertRaises(ValueError):
+            brn.a12_band(a)
+
+    def test_duplicate_names_refused(self):
+        a = _toy_a12()
+        a.loc[1, "name"] = "river_4_A"
+        with self.assertRaises(ValueError):
+            brn.a12_band(a)
+
+    def test_build_keeps_nj2_rows_first(self):
+        out = brn.build(_toy_nj2(), _toy_a12())
+        self.assertEqual(len(out), 4)
+        self.assertEqual(out.iloc[0]["name"], "low_water")
+        self.assertTrue(out.iloc[0].geometry.equals(_toy_nj2().geometry.iloc[0]))
+        self.assertEqual(out.iloc[0]["zmax"], 3.0)
+
+    def test_name_clash_refused(self):
+        a = _toy_a12()
+        a.loc[0, "name"] = "low_water"
+        with self.assertRaises(ValueError):
+            brn.build(_toy_nj2(), a)
+
+
+FILE = domain.DOMAINS["nj3"].refinement
+
+
+@unittest.skipUnless(FILE.exists(), f"{FILE} not built here (gitignored data)")
+class TestNj3RefinementFile(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.g = gpd.read_file(FILE)
+
+    def test_all_polygons(self):
+        self.assertEqual(set(self.g.geom_type), {"Polygon"})
+
+    def test_levels(self):
+        self.assertEqual(int(self.g["refinement_level"].max()), 4)
+        self.assertEqual(set(self.g["refinement_level"]), {1, 2, 3, 4})
+
+    def test_names(self):
+        lev4 = set(self.g.loc[self.g["refinement_level"] == 4, "name"])
+        self.assertEqual(len(lev4), brn.A12_N_CHANNELS)
+        if brn.A12_FILE.exists():
+            self.assertEqual(lev4, set(gpd.read_file(brn.A12_FILE)["name"]))
+        if brn.NJ2_FILE.exists():
+            nj2 = gpd.read_file(brn.NJ2_FILE)
+            self.assertEqual(set(self.g["name"]) - lev4, set(nj2["name"]))
+            head = self.g.iloc[: len(nj2)]
+            self.assertTrue(
+                all(a.equals(b) for a, b in zip(head.geometry, nj2.geometry))
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
