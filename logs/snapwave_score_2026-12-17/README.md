@@ -60,5 +60,6 @@ All three solves exit cleanly on hal nodes (hal0257 / hal0266), never resumed. p
 | open-coast ΔRMSE (n 23) | — | +0.000 | +0.221 | +0.317 |
 
 Warm start = no gain (start-up census: 1 face, Highlands tile 0). Lower gammax lowers setup everywhere (every basin's bias
-more negative); at Sea Bright gammax 1.0 matches USGS's Hs ~1.16 m (`../snapwave_gammax_2026-12-17/out/gx10_shore.txt`)
-while the marks prefer 2 — FINDINGS §64 (c).
+more negative). Read 12-18 (`../gammax_review_2026-12-18/REPORT.md`, FINDINGS §64 (c)–(f)): the ceiling binds at every
+value; the gammax-1.0 loss is four marks (6121 runup-flagged, 62 %; three coastal lakes), +0.005 without them; the Sea
+Bright "match" at 1.0 is the ceiling times the face depth. gammax 2 = a stated numerical safeguard.

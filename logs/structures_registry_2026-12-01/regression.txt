@@ -1,4 +1,4 @@
-REGRESSION + DATED COMPOSITION, compose_weirs.py (run 2026-12-14)
+REGRESSION + DATED COMPOSITION, compose_weirs.py (run 2026-12-18)
 
 A. Pure reproduction (--legacy): the geometry store reproduces today's files byte for byte
   vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_seabright_nj2.weir: 52 composed / 52 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
@@ -9,11 +9,11 @@ A. Pure reproduction (--legacy): the geometry store reproduces today's files byt
     drn: 1 line(s), identical to the Cohansey valve file all three use = True
 
 B1. 2012 storm, dates + today's variant choices: must equal the 2012 premier
-  date 2012-10-29 gates=shut bed=2012 policy=legacy -> composed/B1_2012-10-29_shut_legacy_bed2012.weir (52 polylines, md5 bd4cec78b98d811f89918fe14138c637); drn: cohansey_bacons_neck_gate_checkvalve
+  date 2012-10-29 gates=shut bed=2012 policy=legacy -> composed/B1_2012-10-29_shut_legacy_bed2012.weir (52 polylines, md5 bd4cec78b98d811f89918fe14138c637); drn: cohansey_bacons_neck_gate_checkvalve, gloucester_culverts_v11
   vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_seabright_nj2.weir: 52 composed / 52 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
 
 B2. 2026 storm, dates + today's variant choices: differences are DATE-DRIVEN only
-  date 2026-11-27 gates=shut bed=2026 policy=legacy -> composed/B2_2026-11-27_shut_legacy_bed2026.weir (60 polylines, md5 48736cafd7c143c31dc29ab8fa0a560b); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve
+  date 2026-11-27 gates=shut bed=2026 policy=legacy -> composed/B2_2026-11-27_shut_legacy_bed2026.weir (60 polylines, md5 48736cafd7c143c31dc29ab8fa0a560b); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve, gloucester_culverts_v11
   vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_nwbulkhead_seabright_nj2_bed2026.weir: 60 composed / 53 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
     + ADDED   portmonmouth_c2_pews_pumpstation_levee (3 rows)
     + ADDED   portmonmouth_c2_pews_tide_gate (2 rows)
@@ -24,13 +24,13 @@ B2. 2026 storm, dates + today's variant choices: differences are DATE-DRIVEN onl
     + ADDED   pvsc_west_ring_shut (37 rows)
 
 B3. same, against the 12-01 Port Monmouth side run (P26 + the 5 PM lines appended)
-  date 2026-11-27 gates=shut bed=2026 policy=legacy -> composed/B3_2026-11-27_shut_legacy_bed2026.weir (60 polylines, md5 48736cafd7c143c31dc29ab8fa0a560b); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve
+  date 2026-11-27 gates=shut bed=2026 policy=legacy -> composed/B3_2026-11-27_shut_legacy_bed2026.weir (60 polylines, md5 48736cafd7c143c31dc29ab8fa0a560b); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve, gloucester_culverts_v11
   vs sfincs.weir: 60 composed / 58 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=False
     + ADDED   pvsc_east_ring_shut (34 rows)
     + ADDED   pvsc_west_ring_shut (37 rows)
 
 B4. 2026 normal weather, dates + today's choices: must equal the normal-weather file
-  date 2026-11-27 gates=open bed=2026 policy=legacy -> composed/B4_2026-11-27_open_legacy_bed2026.weir (72 polylines, md5 62062593ceeb8595fcaf6e5123cb51c7); drn: cohansey_bacons_neck_gate_checkvalve
+  date 2026-11-27 gates=open bed=2026 policy=legacy -> composed/B4_2026-11-27_open_legacy_bed2026.weir (72 polylines, md5 62062593ceeb8595fcaf6e5123cb51c7); drn: cohansey_bacons_neck_gate_checkvalve, gloucester_culverts_v11
   vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 61 composed / 61 reference polylines; BYTE-IDENTICAL=True; order of shared polylines identical=True
     + LATE GEOMETRY (date-driven, not compared): pvsc_east_open_01 (8 rows)
     + LATE GEOMETRY (date-driven, not compared): pvsc_east_open_02 (11 rows)
@@ -45,14 +45,14 @@ B4. 2026 normal weather, dates + today's choices: must equal the normal-weather 
     + LATE GEOMETRY (date-driven, not compared): pvsc_west_open_07 (3 rows)
 
 C1. 2012 storm, era variants (PROPOSED 2012 set)
-  date 2012-10-29 gates=shut bed=2012 policy=era -> composed/C1_2012-10-29_shut_era_bed2012.weir (52 polylines, md5 c6760eeba92dc30f8abcdd9121a26541); drn: cohansey_bacons_neck_gate_checkvalve
+  date 2012-10-29 gates=shut bed=2012 policy=era -> composed/C1_2012-10-29_shut_era_bed2012.weir (52 polylines, md5 c6760eeba92dc30f8abcdd9121a26541); drn: cohansey_bacons_neck_gate_checkvalve, gloucester_culverts_v11
   vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_seabright_nj2.weir: 52 composed / 52 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
     ~ CHANGED keansburg_levee_waackaack_gate_fixed: 12 crests differ, 0 positions differ (of 172), crest change -1.83..-0.49 m
     ~ CHANGED east_keansburg_bayfront_dune: 3 crests differ, 0 positions differ (of 229), crest change -0.93..-0.40 m
     ~ CHANGED pews_levee_gapclosed: 3 crests differ, 0 positions differ (of 212), crest change -2.66..-2.64 m
 
 C2. Dec 2026 storm, era variants (PROPOSED Dec 2026 storm set)
-  date 2026-12-31 gates=shut bed=2026 policy=era -> composed/C2_2026-12-31_shut_era_bed2026.weir (63 polylines, md5 6b3b0a0b21c95eead5ada50a9efba21f); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve
+  date 2026-12-31 gates=shut bed=2026 policy=era -> composed/C2_2026-12-31_shut_era_bed2026.weir (63 polylines, md5 6b3b0a0b21c95eead5ada50a9efba21f); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve, gloucester_culverts_v11
   vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_nwbulkhead_seabright_nj2_bed2026.weir: 63 composed / 53 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
     + ADDED   elizabeth_rb_mesh_guard_m1 (31 rows)
     + ADDED   elizabeth_rb_mesh_guard_m2 (21 rows)
@@ -80,9 +80,10 @@ C2. Dec 2026 storm, era variants (PROPOSED Dec 2026 storm set)
     ~ CHANGED elizabeth_rb_mesh_guard_5: 11 crests differ, 0 positions differ (of 11), crest change -0.21..+0.37 m
     ~ CHANGED rahway_sb_mesh_guard_9: 16 crests differ, 0 positions differ (of 16), crest change +0.04..+0.17 m
     ~ CHANGED rahway_sb_mesh_guard_10: 10 crests differ, 0 positions differ (of 11), crest change -0.20..+0.12 m
+    TODO (stands on 2026-12-31, NO GEOMETRY, not written): pond_creek_marsh_wcs_2026
 
 C3. Dec 2026 inundation, era variants (PROPOSED Dec 2026 inundation set)
-  date 2026-12-31 gates=open bed=2026 policy=era -> composed/C3_2026-12-31_open_era_bed2026.weir (72 polylines, md5 62062593ceeb8595fcaf6e5123cb51c7); drn: cohansey_bacons_neck_gate_checkvalve
+  date 2026-12-31 gates=open bed=2026 policy=era -> composed/C3_2026-12-31_open_era_bed2026.weir (72 polylines, md5 62062593ceeb8595fcaf6e5123cb51c7); drn: cohansey_bacons_neck_gate_checkvalve, gloucester_culverts_v11
   vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 72 composed / 61 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
     + ADDED   pvsc_east_open_01 (8 rows)
     + ADDED   pvsc_east_open_02 (11 rows)
@@ -95,9 +96,10 @@ C3. Dec 2026 inundation, era variants (PROPOSED Dec 2026 inundation set)
     + ADDED   pvsc_west_open_05 (7 rows)
     + ADDED   pvsc_west_open_06 (5 rows)
     + ADDED   pvsc_west_open_07 (3 rows)
+    TODO (stands on 2026-12-31, NO GEOMETRY, not written): pond_creek_marsh_wcs_2026
 
 C4. 2012 inundation, era variants (no such file today; compared with NW for orientation)
-  date 2012-10-29 gates=open bed=2012 policy=era -> composed/C4_2012-10-29_open_era_bed2012.weir (54 polylines, md5 7c2f63a9c406542325b4d21c706e7409); drn: cohansey_bacons_neck_gate_checkvalve
+  date 2012-10-29 gates=open bed=2012 policy=era -> composed/C4_2012-10-29_open_era_bed2012.weir (54 polylines, md5 7c2f63a9c406542325b4d21c706e7409); drn: cohansey_bacons_neck_gate_checkvalve, gloucester_culverts_v11
   vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 54 composed / 61 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
     - DROPPED elizabeth_rb_mesh_guard_m1 (31 rows)
     - DROPPED elizabeth_rb_mesh_guard_m2 (21 rows)

@@ -1,0 +1,82 @@
+diff -ru src-miche/source/src/sfincs_lib.f90 src-miche3/source/src/sfincs_lib.f90
+--- src-miche/source/src/sfincs_lib.f90	2026-12-01 11:57:49.549030496 -0500
++++ src-miche3/source/src/sfincs_lib.f90	2026-12-18 12:52:27.077525000 -0500
+@@ -94,7 +94,7 @@
+    !
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    !
+-   build_revision = "$Rev: v2.3.3 mt. Faber+ nj-winddir-fix-1 nj-igk-fix-1 nj-igseed-1 nj-wmseed-1 nj-swomp-1 nj-swomp-2"
++   build_revision = "$Rev: v2.3.3 mt. Faber+ nj-winddir-fix-1 nj-igk-fix-1 nj-igseed-1 nj-wmseed-1 nj-swomp-1 nj-swomp-2 nj-miche-3"
+    build_date     = "$Date: 2025-05-12"
+    !
+    call write_log('', 1)
+diff -ru src-miche/source/src/sfincs_snapwave.f90 src-miche3/source/src/sfincs_snapwave.f90
+--- src-miche/source/src/sfincs_snapwave.f90	2026-12-01 12:40:45.358433000 -0500
++++ src-miche3/source/src/sfincs_snapwave.f90	2026-12-18 12:52:27.077312000 -0500
+@@ -692,6 +692,13 @@
+       call write_log(logstr, 1)
+       nj_relax = 1.0
+    endif
++   if (baldock_opt /= 1 .and. baldock_opt /= 2) then                              ! nj-miche-3
++      write(logstr,'(a,i3,a)')'SnapWave nj-miche-3: snapwave_baldock_opt = ', baldock_opt, ' is not 1 or 2; set to 1'
++      call write_log(logstr, 1)
++      baldock_opt = 1
++   endif
++   write(logstr,'(a,i2)')'SnapWave nj-miche-3: baldock_opt (incident waves) = ', baldock_opt
++   call write_log(logstr, 0)
+    write(logstr,'(a,i2,a,i2,a,f6.3,a,i2,a,i2,a,i2)')'SnapWave nj-miche-2: miche=', nj_miche, ' hk_uncapped=', nj_hk_uncapped, &
+         ' relax=', nj_relax, ' warmstart=', nj_warmstart, ' force_applied=', nj_force_applied, ' fluxform=', nj_fluxform
+    call write_log(logstr, 0)
+diff -ru src-miche/source/src/snapwave/snapwave_solver.f90 src-miche3/source/src/snapwave/snapwave_solver.f90
+--- src-miche/source/src/snapwave/snapwave_solver.f90	2026-12-01 12:40:45.362609000 -0500
++++ src-miche3/source/src/snapwave/snapwave_solver.f90	2026-12-18 12:52:27.077042000 -0500
+@@ -189,7 +189,7 @@
+                                          zb, nwav, ig_opt, alfa_ig, gamma_ig, eeinc2ig, Tinc2ig, alphaigfac, shinc2ig, iterative_srcig)
+    !
+    use snapwave_windsource
+-   use snapwave_data, only: nj_hk_uncapped, nj_relax, nj_warmstart, nj_force_applied, nj_fluxform   ! nj-miche
++   use snapwave_data, only: nj_hk_uncapped, nj_relax, nj_warmstart, nj_force_applied, nj_fluxform, baldock_opt   ! nj-miche (baldock_opt: nj-miche-3)
+    !$ use omp_lib                ! nj-swomp-1
+    !use snapwave_ncoutput ! TL: removed, we don't use this in SF+SW
+    !
+@@ -585,7 +585,7 @@
+          if (.not. wind) then
+             uorbi    = 0.5*sig(k)*Hk/sinhkh(k)
+             Dfk      = 0.28*rho*fw(k)*uorbi**3
+-            call baldock(rho, g, alfa, gamma, depth(k), Hk, Tp(k), 1, Dwk, Hmx(k))
++            call baldock(rho, g, alfa, gamma, depth(k), Hk, Tp(k), baldock_opt, Dwk, Hmx(k))   ! nj-miche-3
+             DoverE(k) = (Dwk + Dfk)/max(Ek, 1.0e-6)
+          endif
+          !
+@@ -593,7 +593,7 @@
+             call compute_celerities(depth(k), sig(k), sinth, costh, ntheta, gamma, dhdx(k), dhdy(k), sinhkh(k), Hmx(k), kwav(k), cg(k), ctheta(:,k))  
+             uorbi    = 0.5*sig(k)*Hk/sinhkh(k)  
+             Dfk      = 0.28*rho*fw(k)*uorbi**3
+-            call baldock(rho, g, alfa, gamma, depth(k), Hk, 2.0*pi/sig(k), 1, Dwk, Hmx(k))
++            call baldock(rho, g, alfa, gamma, depth(k), Hk, 2.0*pi/sig(k), baldock_opt, Dwk, Hmx(k))   ! nj-miche-3
+             DoverE(k) = (Dwk + Dfk)/max(Ek, 1.0e-6)      
+             !
+             ! initial conditions are not equal to bc conditions  
+@@ -780,7 +780,7 @@
+                   Dfk      = 0.28*rho*fw(k)*uorbi**3
+                   !if (Hk>0.) then !
+                   if (Hk>baldock_ratio*Hmx(k)) then
+-                     call baldock(rho, g, alfa, gamma, depth(k), Hk, 2*pi/sig(k) , 1, Dwk, Hmx(k))
++                     call baldock(rho, g, alfa, gamma, depth(k), Hk, 2*pi/sig(k) , baldock_opt, Dwk, Hmx(k))   ! nj-miche-3
+                   else
+                      Dwk   = 0.
+                   endif
+@@ -1152,11 +1152,11 @@
+             Df(k)     = 0.28*rho*fw(k)*uorbi**3
+             !                     
+             if (wind) then
+-               call baldock(rho, g, alfa, gamma, depth(k), H(k), 2.0*pi/sig(k), 1, Dw(k), Hmx(k))
++               call baldock(rho, g, alfa, gamma, depth(k), H(k), 2.0*pi/sig(k), baldock_opt, Dw(k), Hmx(k))   ! nj-miche-3
+                if (nj_force_applied == 1 .and. inner(k)) Dw(k) = min(Dw(k), brk(k)*max(DoverE(k), 0.0)*E(k))   ! nj-miche-2: breaking share of the applied D (inner only: boundary nodes have no DoverE)
+                F(k) = Dw(k)*kwav(k)/sig(k)/rho/depth(k)
+             else
+-               call baldock(rho, g, alfa, gamma, depth(k), H(k), Tp(k), 1, Dw(k), Hmx(k))
++               call baldock(rho, g, alfa, gamma, depth(k), H(k), Tp(k), baldock_opt, Dw(k), Hmx(k))   ! nj-miche-3
+                F(k) = Dw(k)*kwav(k)/sig(k)/rho/depth(k)
+                !F(k) = (Dw(k) + Df(k))*kwav(k)/sig(k)/rho/depth(k)               
+                !F(k) = (Dw(k) + Df(k))*kwav(k)/sigm ! TODO TL: before was this, now multiplied with rho*depth(k) in sfincs_snapwave.f90        
