@@ -1373,8 +1373,9 @@ class TestBuilding(_DomainEnv):
         """v3 was the building domain 2026-08-24..26 and froze 2026-08-26; v4 was building
         2026-09-27..28 and froze 2026-09-28 (premier.V4). Any domain that appears here
         must be added deliberately. nj2 (Model 2.0) was building 2026-11-14..15 and froze
-        2026-11-15 (premier.NJ2). nj3 (Model 3.0) is building since 2026-12-17."""
-        self.assertEqual(set(self._bld()), {"nj3"})
+        2026-11-15 (premier.NJ2). nj3 (Model 3.0) is building since 2026-12-17; nj3r (the
+        rule-built 3.0 grid) since 2026-12-19."""
+        self.assertEqual(set(self._bld()), {"nj3", "nj3r"})
 
     def test_one_state_at_a_time(self):
         for name, dom in domain.DOMAINS.items():

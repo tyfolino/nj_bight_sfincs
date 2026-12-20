@@ -1,0 +1,19 @@
+# nj3r design inputs (rule-built Model 3.0 grid, 2026-12-19)
+
+Every geographic input of the `nj3r` domain (`nj_sfincs/domain.py` NJ3R). These were copied here on 2026-12-19
+from the Step 1 outputs in `logs/grid_rules_2026-12-19/` (gitignored), which still hold the scripts that made
+them. There are no hand edits: each file comes from one script, run on public data.
+
+| file | what | made by |
+|---|---|---|
+| `region_nj3r.geojson` | the computed area (one polygon, 55 holes = basins above inflow gauges), 15,745 km² | `step1/build_c_domain.py` (`out_c/active_c.geojson`) |
+| `wave_band_nj3r.geojson` | sea side of the forced line where GMRT ≥ −35 m; the frame covers it, SnapWave's band + staircase come from it | `step1/wave_band_nj3.py` |
+| `snapwave_area_nj3r.geojson` | SnapWave footprint on the computed area: ocean-connected water (bed < 0) + 1 km | `step1/step1c_tables.py` |
+| `waterlevel_line_nj3r.csv` | the forced sea line: nj2's 99 vertices + NACCS sp_11325, deposited | `step1/forced_line_nj3.py` |
+| `inflows_nj3r.csv` | the 65 inflow gauges by rule + their inflow points | `step1/gauges_rule_nj3.py` → `step1c_tables.py` |
+| `table_s1_nj3r.csv` | Table S1 (where the model ends on water) | `step1/step1c_tables.py` |
+| `refinement_nj3r.geojson` | the 6,179 refinement polygons (Table S3), 45 MB | `step1d/build_refinement_rules.py` |
+| `fill_level_nj3r.tif` | the edge-rule level: NACCS Sandy peak (nearest wet save point, NAVD88) + 3 m, 100 m | `step1/fill_level_nj3.py` |
+
+Checksums are in `MD5SUMS`. The river discharge built from `inflows_nj3r.csv` is in
+`data/discharge_nj3r/usgs_sandy_discharge_nj3r.nc` (catalog `usgs_sandy_discharge_nj3r`).

@@ -1280,6 +1280,8 @@ EXPERIMENTS_BY_DOMAIN: dict[str, dict[str, Experiment]] = {
     "nj2": {},
     # nj3 (Model 3.0, building since 2026-12-17): the MESH domain, no arms (as nj2's).
     "nj3": {},
+    # nj3r (Model 3.0 rule-built, 2026-12-19): the MESH domain, no arms yet.
+    "nj3r": {},
 }
 
 

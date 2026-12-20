@@ -552,6 +552,22 @@ class Domain:
     #: outer 10-40 m (logs/level4_support_2026-12-14/PLAN.md, 12-17). 1 keeps every active
     #: face a full cell off that edge. 0 = hydromt's own frame (every domain before 3.0).
     frame_pad_cells: int = 0
+    #: Extra polygons (GeoJSON) the quadtree FRAME must also cover; the frame is fitted to
+    #: ``region`` ∪ these, the active mask to ``region`` alone. nj3r (2026-12-19): the
+    #: offshore wave band, which SnapWave runs on seaward of the forced line. Empty = the
+    #: frame is fitted to ``region`` (every domain before nj3r builds bit-identically).
+    frame_regions: tuple[Path, ...] = ()
+    #: THE EDGE RULE (nj3r, user 2026-12-19): a raster (m NAVD88) of the flood-fill level
+    #: (NACCS Sandy peak at the nearest wet save point + 3 m). A free-outflow edge face whose
+    #: bed lies below it is closed (mask 3 → 1); higher edge faces drain freely. Replaces
+    #: the hand leak walls (``mask_overrides``). ``None`` = off (every domain before nj3r).
+    edge_closed_below_tif: Path | None = None
+    #: The wave band (GeoJSON): the sea side of the forced line where the bed is no deeper
+    #: than ~35 m. With ``WaveConfig.snapwave_domain = "rule"`` the SnapWave band and its
+    #: stepped seaward edge are built from it (``snapwave_domain.steps_from_band``), in
+    #: strips of ``snapwave_strip_m`` along the grid rows, instead of a hand table.
+    snapwave_band: Path | None = None
+    snapwave_strip_m: float = 20_000.0
 
     #: Northing above which the coast is no longer open ocean (a spit tip, a harbour
     #: mouth). Incident wave energy and wave-boundary support points are taken only
@@ -3749,6 +3765,69 @@ NJ3 = replace(
     merged_dep_base_level=2,
 )
 
+# ── nj3r — MODEL 3.0, RULE-BUILT (user 2026-12-19, Goal 1: "describable in one paragraph, no hand edits") ───────
+# Every geographic input is a Step 1 product deposited in data/nj3r_design/ (logs/grid_rules_2026-12-19/README.md,
+# SYNTHESIS.md for the methods paragraph and Tables S1 / S3):
+#   region     = the computed area: sea-reachable ground below the NACCS Sandy peak + 3 m on the lower of the two
+#                beds (+ 500 m, split from neighbouring basins along the bed's divide) + every NHDPlus HR catchment
+#                draining into it below the 65 inflow gauges (step1/build_c_domain.py; 55 holes = basins above
+#                gauges);
+#   frame      = region ∪ the offshore wave band (`frame_regions`; the mask is clipped to the region alone);
+#   forced line = nj2's 99 vertices + NACCS sp_11325 off the Barnegat Inlet shoal, deposited; the sea arms are
+#                re-cut on it with nj2's sections; the C&D, Hudson and Hell Gate cuts are nj2's;
+#   edges      = the EDGE RULE (`edge_closed_below_tif`: outflow below the fill level closed, higher drains) + every
+#                edge within 500 m of an inflow closed. NO mask_overrides, land boxes or inactive polygons: the 31
+#                hand walls nj2w carries are what the edge rule replaces; the forced-line end walls are inside it
+#                (the sea there is below the fill level);
+#   refinement = the 6,179 rule polygons (Table S3, step1d/build_refinement_rules.py);
+#   rivers     = USGS daily discharge at the rule's inflow points, no area scaling (usgs_sandy_discharge_nj3r);
+#   SnapWave   = on the ocean-connected water + 1 km, plus the GMRT band seaward of the line with a rule-built
+#                staircase edge (`snapwave_band`, WaveConfig.snapwave_domain = "rule").
+# Checks inherited from nj3 stay (dry-land boxes, no-forcing zones, gauges, marks): they test a grid, never edit it.
+# Beds: nj3's interim tiers until Step 2's ONE merge script; no fingerprint until the freeze.
+_NJ3R = DATA / "nj3r_design"
+NJ3R = replace(
+    NJ3,
+    name="nj3r",
+    region=_NJ3R / "region_nj3r.geojson",
+    region_source=None,
+    frame_regions=(_NJ3R / "wave_band_nj3r.geojson",),
+    refinement=_NJ3R / "refinement_nj3r.geojson",
+    waterlevel_line=_NJ3R / "waterlevel_line_nj3r.csv",
+    boundary_arms=waterlevel_line_arms(
+        _NJ3R / "waterlevel_line_nj3r.csv",
+        32618,
+        tuple((n, first, _V4_LINE_ARM[n].why) for n, first in _NJ2_SEA_SECTIONS),
+        corridor_m=_V4_LINE_CORRIDOR_M,
+        counts={
+            n: (_V4_LINE_ARM[n].min_cells, _V4_LINE_ARM[n].max_cells)
+            for n, _ in _NJ2_SEA_SECTIONS
+        }
+        # The rule's refinement puts Rockaway Inlet at 25 m (nj2: 50 m), so the same line
+        # crosses ~twice the cells: 144 on the 12-19 scratch build (117 of them at 25 m).
+        # Bracket = that count +-20 %, nj2's margin. Re-measure on the Step 2 bed.
+        | {"rockaway_inlet": (115, 175)},
+    )
+    + tuple(a for a in NJ3.boundary_arms if a.name in ("cd_canal", "hudson", "hell_gate")),
+    mask_overrides=(),
+    land_boxes=(),
+    inactive_polygons_ll=(),
+    always_active_boxes_ll=(),
+    wall_outflow_near_sources_m=500.0,
+    wall_sources_geodataset=None,
+    wall_outflow_near_forced_m=0.0,
+    edge_closed_below_tif=_NJ3R / "fill_level_nj3r.tif",
+    discharge_geodataset="usgs_sandy_discharge_nj3r",
+    snapwave_footprint_ll=(
+        (
+            "snapwave_area",
+            _NJ3R / "snapwave_area_nj3r.geojson",
+            "every ocean-connected water cell (bed < 0 m, connected to the forced line) + 1 km (step1c_tables.py)",
+        ),
+    ),
+    snapwave_band=_NJ3R / "wave_band_nj3r.geojson",
+)
+
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
 # The harbour CSI-dip test (logs/csi_dip_design_2026-11-22/README.md): nj2w's mesh + 2012 bed + weirs, but 1.1.0's
 # ring and boundary — the Upper Bay, Hudson and East River INACTIVE again, the `narrows` and `kvk_east` arms forced
@@ -3835,6 +3914,7 @@ DOMAINS: dict[str, Domain] = {
         NJ2W_BED2012_FINAL,
         NJ2W_BED2026_FINAL,
         NJ3,
+        NJ3R,
         NJ2W_OLDCUT,
         NJ2W_OLDCUT_BED2012,
     )

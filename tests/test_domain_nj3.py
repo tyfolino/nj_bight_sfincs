@@ -52,7 +52,46 @@ class TestNj3Domain(unittest.TestCase):
 
     def test_every_older_domain_unpadded(self):
         padded = [n for n, d in domain.DOMAINS.items() if d.frame_pad_cells]
-        self.assertEqual(padded, ["nj3"])
+        self.assertEqual(padded, ["nj3", "nj3r"])
+
+
+class TestNj3rDomain(unittest.TestCase):
+    """nj3r (2026-12-19): the rule-built 3.0 grid. No hand edits on the mask; every input
+    is a deposited Step 1 product in data/nj3r_design/."""
+
+    def setUp(self):
+        self.d = domain.DOMAINS["nj3r"]
+
+    def test_no_hand_edits(self):
+        for f in ("mask_overrides", "land_boxes", "inactive_polygons_ll", "always_active_boxes_ll"):
+            self.assertEqual(getattr(self.d, f), (), f)
+        self.assertEqual(self.d.wall_outflow_near_forced_m, 0.0)
+
+    def test_rules_on(self):
+        self.assertEqual(self.d.wall_outflow_near_sources_m, 500.0)
+        self.assertIsNone(self.d.wall_sources_geodataset)  # walls on the inflow points themselves
+        self.assertEqual(self.d.discharge_geodataset, "usgs_sandy_discharge_nj3r")
+        self.assertEqual(self.d.edge_closed_below_tif.name, "fill_level_nj3r.tif")
+        self.assertEqual(self.d.snapwave_band.name, "wave_band_nj3r.geojson")
+        self.assertEqual(self.d.frame_regions, (self.d.snapwave_band,))
+        self.assertEqual(self.d.frame_pad_cells, 1)
+
+    def test_every_input_is_deposited(self):
+        dd = domain.DATA / "nj3r_design"
+        for f in (self.d.region, self.d.refinement, self.d.waterlevel_line, self.d.snapwave_band,
+                  self.d.edge_closed_below_tif, *(g for _n, g, _w in self.d.snapwave_footprint_ll)):
+            self.assertEqual(Path(f).parent, dd, f)
+
+    def test_arms_cut_on_its_own_line(self):
+        names = [a.name for a in self.d.boundary_arms]
+        self.assertEqual(names, [a.name for a in domain.DOMAINS["nj3"].boundary_arms])
+
+    def test_only_nj3r_uses_the_new_rules(self):
+        for n, d in domain.DOMAINS.items():
+            if n != "nj3r":
+                self.assertEqual(d.frame_regions, (), n)
+                self.assertIsNone(d.edge_closed_below_tif, n)
+                self.assertIsNone(d.snapwave_band, n)
 
 
 def _toy_a12():

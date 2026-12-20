@@ -86,7 +86,9 @@ CFS_TO_CMS = 0.0283168466
 # Pad either side of the 2012-10-28..31 sim window so it is fully bracketed. v4 uses the
 # wider 10-26..11-02 window its site list was chosen on (a gauge had to have a daily
 # record over all of it); the older domains keep theirs so their products reproduce.
-WINDOW_BY_DOMAIN = {"v4": ("2012-10-26", "2012-11-02")}
+# nj3r: exactly the inflow-gauge rule's days (a gauge qualified by reporting on each of
+# 27-31 Oct 2012); the model runs 28 Oct 00:00 - 31 Oct 00:00.
+WINDOW_BY_DOMAIN = {"v4": ("2012-10-26", "2012-11-02"), "nj3r": ("2012-10-27", "2012-10-31")}
 BEGIN, END = WINDOW_BY_DOMAIN.get(_DOM.name, ("2012-10-27", "2012-11-01"))
 
 API = f"{usgs_ogc.BASE}/collections/daily/items (00060/00003)"
@@ -552,11 +554,30 @@ AREA_SCALE_V4: dict[str, tuple[float, str]] = {
 # fmt: on
 AREA_SCALE_BY_DOMAIN = {"v4": AREA_SCALE_V4}
 
+
+def stations_from_inflow_table(path: Path) -> list[dict]:
+    """nj3r on (2026-12-19): the inflow gauges and points BY RULE, read from the deposited
+    table (logs/grid_rules_2026-12-19/step1/gauges_rule_nj3.py -> step1c_tables.py), not
+    typed in. Each river enters AT its gauge's inflow point; no drainage-area scaling."""
+    df = pd.read_csv(path, dtype={"site": str})
+    if df[["inflow_lon", "inflow_lat"]].isna().any().any():
+        raise SystemExit(f"{path}: an inflow point is missing")
+    return [
+        {"id": r.site, "name": r["name"].title(), "river": r["name"].title(),
+         "src_lon": float(r.inflow_lon), "src_lat": float(r.inflow_lat)}
+        for _, r in df.iterrows()
+    ]
+
+
 STATIONS_BY_DOMAIN = {
     "v1_5_raritan": STATIONS_V1_5,
     "v3": STATIONS_V3,
     "v4": STATIONS_V4,
 }
+if _DOM.name == "nj3r":
+    STATIONS_BY_DOMAIN["nj3r"] = stations_from_inflow_table(
+        ROOT / "data" / "nj3r_design" / "inflows_nj3r.csv"
+    )
 #: ⚠️ Unknown domains fall back to the v1.5 list rather than to an empty one: an empty
 #: list would write a VALID NetCDF with no sources, i.e. a silent no-river run.
 STATIONS = STATIONS_BY_DOMAIN.get(_DOM.name, STATIONS_V1_5)

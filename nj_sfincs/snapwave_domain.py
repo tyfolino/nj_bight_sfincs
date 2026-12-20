@@ -54,7 +54,10 @@ class SnapWaveSteps:
     """A stepped seaward boundary in level-1 quadtree index space.
 
     ``steps`` are ``(n1_lo, n1_hi, M)`` — inclusive row range and the max active column
-    for those rows. Row ranges must tile ``1 .. n_top`` without gaps or overlap.
+    for those rows. Row ranges must tile ``n_bottom .. n_top`` without gaps or overlap.
+    ``n_bottom`` is 1 on every hand table (v3, v4); a rule-built table
+    (:func:`steps_from_band`) starts at the band's first row, which is forced as the
+    band's south edge exactly as row 1 is on the hand tables.
     """
 
     name: str
@@ -62,6 +65,7 @@ class SnapWaveSteps:
     m_west: int  #: westernmost band column (excludes the Delaware Bay side)
     n_top: int  #: northernmost band row
     why: str = ""
+    n_bottom: int = 1  #: southernmost band row (forced as the south edge)
 
     def max_column(self, n1: np.ndarray) -> np.ndarray:
         """``M(n1)`` for an array of level-1 rows; 0 (nothing active) outside the table."""
@@ -73,8 +77,8 @@ class SnapWaveSteps:
 
     def validate(self) -> None:
         rows = sorted(self.steps)
-        if not rows or rows[0][0] != 1:
-            raise ValueError(f"{self.name}: steps must start at row 1")
+        if not rows or rows[0][0] != self.n_bottom:
+            raise ValueError(f"{self.name}: steps must start at row {self.n_bottom}")
         for (lo, hi, _), (lo2, _hi2, _) in zip(rows, rows[1:]):
             if lo > hi or lo2 != hi + 1:
                 raise ValueError(
@@ -134,7 +138,7 @@ def build_snapwave_mask(
     M_south = steps.max_column(n1 - 1)
     M_north = steps.max_column(n1 + 1)
     east_out = (m1 + 1) > M
-    south_out = (n1 == 1) | (m1 > M_south)
+    south_out = (n1 == steps.n_bottom) | (m1 > M_south)
     north_out = (n1 == steps.n_top) | (m1 > M_north)
     edge = band & (east_out | south_out | north_out) & (z <= bnd_zmax)
 
@@ -237,6 +241,124 @@ def face_xy(
     return x, y
 
 
+#: Name a ``WaveConfig.snapwave_domain`` uses to ask for the RULE-built table
+#: (:func:`steps_from_band` on ``Domain.snapwave_band``) instead of a hand table.
+RULE = "rule"
+
+
+def steps_from_band(
+    n: np.ndarray,
+    m: np.ndarray,
+    level: np.ndarray,
+    in_band: np.ndarray,
+    strip_rows: int,
+    name: str = RULE,
+) -> SnapWaveSteps:
+    """The stepped seaward boundary BY RULE (nj3r on, 2026-12-19), replacing a hand table.
+
+    ``in_band`` (boolean over faces) = the wave band: the sea side of the forced line where
+    the bed is no deeper than ~35 m (``Domain.snapwave_band``). The rows the band spans are
+    cut into ``strip_rows``-long strips of near-equal length (20 km at 200 m); in each strip
+    the seaward column is the band's seaward extent in its SHALLOWEST-reaching row (the
+    minimum over the strip's rows of the per-row maximum band column), so the whole edge
+    lies inside the band. Adjacent strips with the same column merge. ``m_west`` / ``n_bottom``
+    / ``n_top`` are the band's own extremes. Methods: "SnapWave's seaward edge is a
+    grid-aligned staircase in 20–35 m of water" (Table S3 footnote i).
+    """
+    if strip_rows < 1:
+        raise ValueError(f"strip_rows must be >= 1, got {strip_rows}")
+    in_band = np.asarray(in_band, bool)
+    if not in_band.any():
+        raise ValueError("steps_from_band: the band holds no faces")
+    n1, m1 = level1_index(n, m, level)
+    bn, bm = n1[in_band], m1[in_band]
+    n_bottom, n_top = int(bn.min()), int(bn.max())
+    rows = np.arange(n_bottom, n_top + 1)
+    emax = np.full(rows.size, -1, dtype=np.int64)
+    np.maximum.at(emax, bn - n_bottom, bm)
+    k = max(1, int(round(rows.size / strip_rows)))
+    steps: list[list[int]] = []
+    for chunk in np.array_split(np.arange(rows.size), k):
+        e = emax[chunk]
+        e = e[e > 0]  # a row the band skips does not set the column
+        if not e.size:
+            raise ValueError(
+                f"steps_from_band: rows {rows[chunk[0]]}..{rows[chunk[-1]]} hold no band"
+            )
+        M = int(e.min())
+        lo, hi = int(rows[chunk[0]]), int(rows[chunk[-1]])
+        if steps and steps[-1][2] == M:
+            steps[-1][1] = hi
+        else:
+            steps.append([lo, hi, M])
+    out = SnapWaveSteps(
+        name=name,
+        steps=tuple(tuple(s) for s in steps),
+        m_west=int(bm.min()),
+        n_top=n_top,
+        n_bottom=n_bottom,
+        why=f"rule: {k} strips of ~{strip_rows} level-1 rows, each at the band's "
+        "seaward extent in its shallowest-reaching row",
+    )
+    out.validate()
+    return out
+
+
+def sea_inside_staircase(
+    n: np.ndarray,
+    m: np.ndarray,
+    level: np.ndarray,
+    z: np.ndarray,
+    sfincs_mask: np.ndarray,
+    steps: SnapWaveSteps,
+    in_band: np.ndarray,
+    adj,
+) -> np.ndarray:
+    """All the open sea landward of the staircase, at ANY depth (nj3r on, 2026-12-20).
+
+    The band (no deeper than ~35 m) only places the edge. Waves then run on every
+    submerged SFINCS-inactive face inside the staircase that is connected, through such
+    faces, to the band. Without this, a trough that cuts into the band from offshore (the
+    Hudson Shelf Valley, 33–61 m, 1,274 faces on the 12-19 scratch build) is left as a
+    dry island in the middle of the wave field. The connection test keeps out inland
+    water that the staircase's box happens to cover. ``adj`` = face_face_connectivity
+    (scipy sparse).
+    """
+    from scipy.sparse.csgraph import connected_components
+
+    n1, m1 = level1_index(n, m, level)
+    M = steps.max_column(n1)
+    inside = (
+        (m1 <= M)
+        & (m1 >= steps.m_west)
+        & (n1 >= steps.n_bottom)
+        & (n1 <= steps.n_top)
+        & (M > 0)
+    )
+    in_band = np.asarray(in_band, bool)
+    cand = (
+        (np.asarray(sfincs_mask) == 0) & (np.asarray(z, float) < 0) & inside
+    ) | in_band
+    idx = np.flatnonzero(cand)
+    _, lab = connected_components(adj[idx][:, idx], directed=False)
+    keep = np.isin(lab, np.unique(lab[in_band[idx]]))
+    out = np.zeros(cand.shape, bool)
+    out[idx[keep]] = True
+    return out
+
+
+def band_faces(dom, crs, fx, fy, z) -> np.ndarray:
+    """Faces inside ``dom.snapwave_band`` (a region GeoJSON) with a submerged bed (z < 0)."""
+    import geopandas as gpd
+    import shapely
+
+    if dom.snapwave_band is None:
+        raise ValueError(f"domain {dom.name!r} declares no snapwave_band")
+    g = gpd.read_file(dom.snapwave_band).to_crs(crs).geometry.union_all()
+    z = np.asarray(z, float)
+    return shapely.contains_xy(g, np.asarray(fx), np.asarray(fy)) & (z < 0)
+
+
 def boundary_polyline(steps: SnapWaveSteps, attrs: dict) -> np.ndarray:
     """The stepped boundary as an ordered polyline (projected), north end first.
 
@@ -252,7 +374,7 @@ def boundary_polyline(steps: SnapWaveSteps, attrs: dict) -> np.ndarray:
         y_top = hi * dy if k > 0 else steps.n_top * dy
         pts.append((M * dx, y_top))
         pts.append((M * dx, (lo - 1) * dy))
-    pts.append(((steps.m_west - 1) * dx, 0.0))
+    pts.append(((steps.m_west - 1) * dx, (steps.n_bottom - 1) * dy))
     P = np.array(pts, float)
     th = np.deg2rad(float(attrs.get("rotation", 0.0)))
     x = float(attrs["x0"]) + P[:, 0] * np.cos(th) - P[:, 1] * np.sin(th)

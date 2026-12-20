@@ -196,6 +196,24 @@ def create_quadtree_frame(
     )
 
 
+def frame_region_file(region, extra, out_dir) -> Path:
+    """The polygon the quadtree FRAME is fitted to: ``region`` itself when ``extra``
+    (``Domain.frame_regions``) is empty, else ``region`` ∪ ``extra`` written as one
+    EPSG:4326 polygon to ``out_dir/frame_region.geojson``. The active mask is clipped to
+    ``region`` alone either way (``_outside_region``)."""
+    if not extra:
+        return Path(region)
+    import geopandas as gpd
+    import pandas as pd
+
+    parts = [gpd.read_file(f).to_crs(4326) for f in (region, *extra)]
+    geom = pd.concat(parts).union_all()
+    out = Path(out_dir) / "frame_region.geojson"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    gpd.GeoDataFrame(geometry=[geom], crs=4326).to_file(out, driver="GeoJSON")
+    return out
+
+
 def _model_dir(sf) -> Path:
     """The model directory. hydromt's ``sf.root`` is a ``ModelRoot``, not a path."""
     root = sf.root
@@ -901,6 +919,40 @@ def wall_outflow_near_forced(mask, fx, fy, radius_m: float) -> np.ndarray:
     return new
 
 
+def close_edges_below_level(mask, zb, level) -> tuple[np.ndarray, int]:
+    """THE EDGE RULE (``Domain.edge_closed_below_tif``): every free-outflow face (mask 3)
+    whose bed ``zb`` lies below ``level`` (the flood-fill level at that face) becomes
+    active interior (1), i.e. a closed edge; higher outflow faces keep draining. A face
+    with no level (NaN: off the raster) is left as it is. Returns (mask, n closed)."""
+    mask = np.asarray(mask).copy()
+    level = np.asarray(level, float)
+    sel = (mask == 3) & np.isfinite(level) & (np.asarray(zb, float) < level)
+    mask[sel] = 1
+    return mask, int(sel.sum())
+
+
+def sample_raster_at(tif, crs, fx, fy) -> np.ndarray:
+    """Value of a single-band raster at each point (``fx, fy`` in ``crs``), nearest pixel
+    through the affine; NaN off the raster or on nodata."""
+    import pyproj
+    import rasterio
+
+    with rasterio.open(tif) as src:
+        x, y = np.asarray(fx, float), np.asarray(fy, float)
+        if not pyproj.CRS(crs).equals(pyproj.CRS(src.crs)):
+            tf = pyproj.Transformer.from_crs(crs, src.crs, always_xy=True)
+            x, y = tf.transform(x, y)
+        col, row = ~src.transform * (x, y)
+        r, c = np.floor(row).astype(np.int64), np.floor(col).astype(np.int64)
+        ok = (r >= 0) & (r < src.height) & (c >= 0) & (c < src.width)
+        out = np.full(x.shape, np.nan)
+        a = src.read(1).astype(float)
+        if src.nodata is not None:
+            a[a == src.nodata] = np.nan
+        out[ok] = a[r[ok], c[ok]]
+    return out
+
+
 def wall_sources_key(dom, base) -> str:
     """The catalog key the inflow walls are built from (``Domain.wall_sources_geodataset``,
     else the inflow points). Walls shape the mask; the inflow points do not."""
@@ -939,7 +991,8 @@ def apply_mask_and_boundary(
 
         create_active  →  region clip  →  land_boxes / inactive polygons → 0  →  fill holes
         →  create_boundary  →  demote every mask==2 outside an arm  →  mask_overrides
-        →  wall the outflow edge around each inflow (v4 on)  →  seal wet outflow
+        →  wall the outflow edge around each inflow (v4 on)  →  close outflow edges
+        below the flood-fill level (nj3r on)  →  seal wet outflow
 
     ``land_boxes`` come before the hole fill because they CREATE inactive ground, and the
     fill must see it. The arm demotion comes after ``create_boundary`` because that is
@@ -1089,6 +1142,19 @@ def apply_mask_and_boundary(
     if dom.wall_outflow_near_forced_m > 0:
         mask = wall_outflow_near_forced(mask, fx, fy, dom.wall_outflow_near_forced_m)
 
+    # 5b''. THE EDGE RULE (nj3r on): close every outflow edge below the flood-fill level --
+    # replaces the hand leak walls; higher edges drain rain freely (Domain.edge_closed_below_tif).
+    if dom.edge_closed_below_tif is not None:
+        _lev = sample_raster_at(dom.edge_closed_below_tif, sf.crs, fx, fy)
+        _zb = sf.quadtree_grid.data["z"].values
+        _off = int(((mask == 3) & ~np.isfinite(_lev)).sum())
+        mask, _n = close_edges_below_level(mask, _zb, _lev)
+        print(
+            f"[mask] edge rule: {_n} free-outflow faces below the fill level -> closed; "
+            f"{int((mask == 3).sum())} stay open (above it)"
+            + (f"; {_off} outflow faces off the level raster, left open" if _off else "")
+        )
+
     # 5c. SEAL ANY FREE-OUTFLOW BC THAT LANDS ON OPEN WATER -------------------
     # A free-outflow (Neumann) boundary is the condition you use where water may leave and
     # never return. On a DEEP CROSS-SECTION OF A TIDAL RIVER it is not a boundary, it is a
@@ -1216,9 +1282,12 @@ def build_static(
 
     # 2. Quadtree grid --------------------------------------------------------
     refinement_gdf = gpd.read_file(base.refinement)
+    # The FRAME may cover more than the active region (Domain.frame_regions: nj3r's
+    # offshore wave band); the mask below is clipped to base.region alone.
+    frame_region = frame_region_file(base.region, dom.frame_regions, template_dir)
     create_quadtree_frame(
         sf,
-        region={"geom": str(base.region)},
+        region={"geom": str(frame_region)},
         res=base.base_res,
         rotated=base.rotated,
         crs=base.crs,
@@ -1896,7 +1965,6 @@ def add_waves(wcfg: WaveConfig, base: BaseConfig, sf: SfincsModel) -> dict:
         # SnapWave domain is the SFINCS domain PLUS the submerged band out to a boundary
         # drawn along quadtree rows/columns — see nj_sfincs/snapwave_domain.py. The
         # SFINCS mask is untouched; only snapwave_mask (outside the fingerprint) moves.
-        steps = _domain.SNAPWAVE_STEPS[wcfg.snapwave_domain]
         # Instantiate the variable the way the coupled path does, then overwrite it.
         sf.quadtree_snapwave_mask.create_active(
             zmin=base.mask_zmin, copy_sfincsmask=False
@@ -1908,6 +1976,36 @@ def add_waves(wcfg: WaveConfig, base: BaseConfig, sf: SfincsModel) -> dict:
         _sea, _footprint = snapwave_domain.domain_cell_sets(
             _domain.active(), sf.crs, _fx, _fy, _g["z"].values
         )
+        _band_zmin = base.mask_zmin
+        if wcfg.snapwave_domain == snapwave_domain.RULE:
+            # nj3r on: the band is Domain.snapwave_band (the sea side of the line, bed no
+            # deeper than ~35 m) and nothing else; its stepped edge is computed here.
+            _dom = _domain.active()
+            _sea = snapwave_domain.band_faces(
+                _dom, sf.crs, _fx, _fy, _g["z"].values
+            ) & (_g["mask"].values == 0)
+            _band_zmin = -np.inf
+            steps = snapwave_domain.steps_from_band(
+                _g["n"].values,
+                _g["m"].values,
+                _g["level"].values,
+                _sea,
+                strip_rows=max(1, round(_dom.snapwave_strip_m / base.base_res)),
+            )
+            # The band places the edge; waves run on all the open sea inside it.
+            _sea = snapwave_domain.sea_inside_staircase(
+                _g["n"].values,
+                _g["m"].values,
+                _g["level"].values,
+                _g["z"].values,
+                _g["mask"].values,
+                steps,
+                _sea,
+                _g.grid.face_face_connectivity,
+            )
+            print(f"[waves] rule staircase: {steps.steps} m_west {steps.m_west}")
+        else:
+            steps = _domain.SNAPWAVE_STEPS[wcfg.snapwave_domain]
         _swm_new, _info = snapwave_domain.build_snapwave_mask(
             _g["n"].values,
             _g["m"].values,
@@ -1915,7 +2013,7 @@ def add_waves(wcfg: WaveConfig, base: BaseConfig, sf: SfincsModel) -> dict:
             _g["z"].values,
             _g["mask"].values,
             steps,
-            base.mask_zmin,
+            _band_zmin,
             sea=_sea,
             footprint=_footprint,
         )
@@ -2044,9 +2142,7 @@ def add_waves(wcfg: WaveConfig, base: BaseConfig, sf: SfincsModel) -> dict:
         # E-W step (and the whole bottom edge) as one point at its east end, and SFINCS
         # distance-weights support points onto boundary cells, so a 46 km bottom edge
         # would be forced from one corner.
-        _poly = snapwave_domain.boundary_polyline(
-            _domain.SNAPWAVE_STEPS[wcfg.snapwave_domain], _grid_attrs(sf)
-        )
+        _poly = snapwave_domain.boundary_polyline(steps, _grid_attrs(sf))
         snapwave_pts = snapwave_domain.support_points(_poly, _bxy, N)
     else:
         _ybins = np.linspace(_bxy[:, 1].min(), _bxy[:, 1].max(), N + 1)

@@ -19,6 +19,15 @@ data/*/*
 !data/v4_design/v4_crossings.geojson
 !data/v4_design/region_v4_vertices.csv
 !data/v4_design/waterlevel_line_v4.csv
+# nj3r (2026-12-19): the rule-built grid's small design inputs (the 45 MB refinement and the tif stay out)
+!data/nj3r_design/README.md
+!data/nj3r_design/MD5SUMS
+!data/nj3r_design/waterlevel_line_nj3r.csv
+!data/nj3r_design/inflows_nj3r.csv
+!data/nj3r_design/table_s1_nj3r.csv
+!data/nj3r_design/region_nj3r.geojson
+!data/nj3r_design/wave_band_nj3r.geojson
+!data/nj3r_design/snapwave_area_nj3r.geojson
 !data/quadtree/*.geojson
 !data/wavemakers_v3/*.geojson
 !data/wavemakers_v3/*.csv

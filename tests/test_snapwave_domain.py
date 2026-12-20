@@ -173,11 +173,84 @@ class TestRegistry(unittest.TestCase):
     def test_arm_names_a_registered_table(self):
         for dom, arms in EXPERIMENTS_BY_DOMAIN.items():
             for name, exp in arms.items():
-                if exp.waves.snapwave_domain is not None:
+                if exp.waves.snapwave_domain not in (None, sd.RULE):
                     self.assertIn(exp.waves.snapwave_domain, SNAPWAVE_STEPS, f"{dom}/{name}")
 
     def test_default_is_off(self):
         self.assertIsNone(WaveConfig().snapwave_domain)
+
+
+class TestStepsFromBand(unittest.TestCase):
+    """The RULE-built table (nj3r): strips, shallowest-row column, the band's own extremes."""
+
+    def setUp(self):
+        self.n, self.m, self.lev, self.z, self.sm, self.ff, self.idx = _grid(nrows=12, ncols=12)
+        # band = rows 3..10, inactive columns 4..E(row); E: rows 3-6 -> 9 except row 5 -> 8,
+        # rows 7-10 -> 11
+        E = {3: 9, 4: 9, 5: 8, 6: 9, 7: 11, 8: 11, 9: 11, 10: 11}
+        self.band = np.array([(a in E) and (4 <= b <= E[a]) for a, b in zip(self.n, self.m)])
+
+    def test_strip_column_is_the_shallowest_rows_extent(self):
+        st = sd.steps_from_band(self.n, self.m, self.lev, self.band, strip_rows=4)
+        self.assertEqual(st.steps, ((3, 6, 8), (7, 10, 11)))
+        self.assertEqual((st.n_bottom, st.n_top, st.m_west), (3, 10, 4))
+
+    def test_equal_strips_merge(self):
+        st = sd.steps_from_band(self.n, self.m, self.lev, self.band & (self.m <= 8), strip_rows=2)
+        self.assertEqual(st.steps, ((3, 10, 8),))
+
+    def test_bottom_row_of_the_band_is_forced(self):
+        st = sd.steps_from_band(self.n, self.m, self.lev, self.band, strip_rows=4)
+        swm, info = sd.build_snapwave_mask(
+            self.n, self.m, self.lev, self.z, self.sm, st, -np.inf, sea=self.band
+        )
+        self.assertEqual(int(swm[self.idx[(3, 6)]]), 2)  # first band row: south edge
+        self.assertEqual(int(swm[self.idx[(4, 6)]]), 1)  # interior
+        self.assertEqual(int(swm[self.idx[(2, 6)]]), 0)  # below the band
+        self.assertEqual(int(swm[self.idx[(5, 8)]]), 2)  # east edge, strip 1
+        self.assertEqual(int(swm[self.idx[(6, 9)]]), 0)  # beyond the strip's column
+        self.assertEqual(info["n_sfincs_outside_band"], 0)
+
+    def test_polyline_starts_its_bottom_edge_at_n_bottom(self):
+        st = sd.steps_from_band(self.n, self.m, self.lev, self.band, strip_rows=4)
+        P = sd.boundary_polyline(st, {"x0": 0, "y0": 0, "dx": 200, "dy": 200, "rotation": 0})
+        self.assertEqual(tuple(P[-1]), (3 * 200.0, 2 * 200.0))
+
+    def _adj(self):
+        from scipy.sparse import csr_matrix
+
+        r, c = np.nonzero(~np.isnan(self.ff))
+        return csr_matrix((np.ones(r.size), (r, self.ff[r, c].astype(int))), shape=(len(self.n),) * 2)
+
+    def test_a_trough_cutting_into_the_band_gets_waves(self):
+        st = sd.steps_from_band(self.n, self.m, self.lev, self.band, strip_rows=4)
+        trough = self.band.copy()
+        trough[[self.idx[(8, 7)], self.idx[(8, 8)], self.idx[(8, 9)]]] = False  # deeper than the band
+        sea = sd.sea_inside_staircase(
+            self.n, self.m, self.lev, self.z, self.sm, st, trough, self._adj()
+        )
+        self.assertTrue(sea[self.idx[(8, 8)]])  # back in: open sea inside the edge
+        self.assertEqual(int((sea & self.band).sum()), int(self.band.sum()))  # band kept
+        self.assertFalse(sea[self.idx[(2, 6)]])  # below the band's first row: outside
+
+    def test_detached_water_inside_the_staircase_stays_out(self):
+        st = sd.steps_from_band(self.n, self.m, self.lev, self.band, strip_rows=4)
+        z = self.z.copy()
+        lake = self.idx[(5, 9)]  # beyond strip 1's column 8: outside anyway
+        pocket = [self.idx[(4, 4)]]
+        z[[self.idx[(3, 4)], self.idx[(5, 4)], self.idx[(4, 5)]]] = 5.0  # land rings (4, 4)
+        band = self.band & (z < 0)
+        band[pocket] = False
+        sea = sd.sea_inside_staircase(self.n, self.m, self.lev, z, self.sm, st, band, self._adj())
+        self.assertFalse(sea[pocket[0]])  # submerged, inside, but cut off from the band
+        self.assertFalse(sea[lake])
+
+    def test_empty_band_refused(self):
+        with self.assertRaises(ValueError):
+            sd.steps_from_band(self.n, self.m, self.lev, np.zeros_like(self.band), strip_rows=4)
+
+    def test_hand_tables_keep_row_one(self):
+        self.assertEqual(SNAPWAVE_STEPS["v4_shelf_steps"].n_bottom, 1)
 
 
 if __name__ == "__main__":

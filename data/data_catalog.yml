@@ -1156,6 +1156,22 @@ usgs_sandy_discharge_v4_refreeze:
       Discharge UNCHANGED. The inflow WALLS stay on the old points
       (Domain.wall_sources_geodataset), so the mask and fingerprint do not move.
 
+usgs_sandy_discharge_nj3r:
+  data_type: GeoDataset
+  uri: discharge_nj3r/usgs_sandy_discharge_nj3r.nc
+  driver:
+    name: geodataset_xarray
+    options: {}
+  metadata:
+    category: hydro
+    crs: 4326
+    unit: m3/s
+    source: >-
+      USGS daily-mean discharge (00060/00003, Water Data OGC API), 2012-10-27..31, at the 65 inflow gauges chosen
+      by rule (logs/grid_rules_2026-12-19/step1/gauges_rule_nj3.py), placed at the rule's inflow points
+      (data/nj3r_design/inflows_nj3r.csv); no drainage-area scaling (user 2026-12-19). Written by
+      NJ_DOMAIN=nj3r scripts/download_usgs_sandy_discharge.py.
+
 usgs_sandy_discharge_v4_hot_plus:
   data_type: GeoDataset
   uri: discharge_v4/usgs_sandy_discharge_v4_hot_plus.nc
