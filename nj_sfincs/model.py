@@ -138,9 +138,15 @@ def create_quadtree_frame(
     refinement_polygons,
     elevation_list,
     pad_cells: int = 0,
+    fast: bool = True,
 ) -> None:
     """The quadtree grid on hydromt's frame for ``region``, optionally padded on its FAR
     side by ``pad_cells`` level-0 cells (``Domain.frame_pad_cells``).
+
+    ``fast`` (2026-12-20) runs hydromt's refinement through ``nj_sfincs.quadtree_fast``:
+    the same polygon order and per-step decisions, the same mesh bit for bit
+    (``tests/test_quadtree_fast.py``; logs/mesh_speed_2026-12-20/): nj3r's frame in
+    ~8 min instead of ~142. ``fast=False`` is stock hydromt_sfincs.
 
     ``pad_cells == 0`` is hydromt's ``create_from_region`` call verbatim (every domain
     before 3.0 builds bit-identically). Otherwise the frame is derived exactly as that
@@ -151,6 +157,26 @@ def create_quadtree_frame(
     """
     if pad_cells < 0:
         raise ValueError(f"pad_cells must be >= 0, got {pad_cells}")
+    from contextlib import nullcontext
+
+    from . import quadtree_fast
+
+    with quadtree_fast.patched() if fast else nullcontext():
+        _create_quadtree_frame(
+            sf,
+            region,
+            res,
+            rotated,
+            crs,
+            refinement_polygons,
+            elevation_list,
+            pad_cells,
+        )
+
+
+def _create_quadtree_frame(
+    sf, region, res, rotated, crs, refinement_polygons, elevation_list, pad_cells
+) -> None:
     if pad_cells == 0:
         sf.quadtree_grid.create_from_region(
             region=region,

@@ -1,0 +1,226 @@
+"""``nj_sfincs.bedrules``: the one ordered composer of the rule-built Model 3.0 beds.
+
+Pins (synthetic rasters only, nothing on disk is read):
+* the three paint modes (``paint`` / lower-only ``min`` / height ``add``) and the source id each
+  leaves;
+* the ``rule:<mode>:<id>`` marker survives hydromt's elevation-list parser keys;
+* R9: n 0.02 exactly where a water-bed source wins;
+* the composer leaves hydromt's R1 merge untouched where no rule speaks, the paint ORDER decides
+  the winner, and on a ROTATED target lattice (the nj3r frame turns 320.8°) every pixel takes the
+  product pixel under its centre through the affine — the 2026-09-20 rotation trap (CLAUDE.md §5).
+"""
+
+from __future__ import annotations
+
+import unittest
+
+import numpy as np
+
+from nj_sfincs import bedrules as br
+
+
+def _raster(values, x0=500000.0, y1=4400000.0, res=3.0, nodata=np.nan):
+    import xarray as xr
+
+    ny, nx = values.shape
+    da = xr.DataArray(
+        values.astype("float32"),
+        dims=("y", "x"),
+        coords={
+            "y": y1 - res * (np.arange(ny) + 0.5),
+            "x": x0 + res * (np.arange(nx) + 0.5),
+        },
+    )
+    da.raster.set_crs(32618)
+    da.raster.set_nodata(nodata)
+    return da
+
+
+class TestPaint(unittest.TestCase):
+    def setUp(self):
+        self.z = np.array([[1.0, -2.0, np.nan], [0.5, 3.0, -1.0]])
+        self.src = np.where(np.isfinite(self.z), br.BASE_ID, 0).astype(np.uint8)
+        self.ov = np.array([[0.0, 0.0, 0.0], [np.nan, 10.0, np.nan]])
+
+    def test_paint_replaces_where_valid(self):
+        z, s = br.paint(self.z, self.src, self.ov, "paint", 30)
+        np.testing.assert_array_equal(z, [[0.0, 0.0, 0.0], [0.5, 10.0, -1.0]])
+        np.testing.assert_array_equal(s, [[30, 30, 30], [1, 30, 1]])
+
+    def test_min_never_raises_and_fills_nodata(self):
+        z, s = br.paint(self.z, self.src, self.ov, "min", 33)
+        np.testing.assert_array_equal(z, [[0.0, -2.0, 0.0], [0.5, 3.0, -1.0]])
+        np.testing.assert_array_equal(s, [[33, 1, 33], [1, 1, 1]])
+
+    def test_max_never_digs_and_fills_nodata(self):
+        z, s = br.paint(self.z, self.src, self.ov, "max", 60)
+        np.testing.assert_array_equal(z, [[1.0, 0.0, 0.0], [0.5, 10.0, -1.0]])
+        np.testing.assert_array_equal(s, [[1, 60, 60], [1, 60, 1]])
+
+    def test_add_raises_composed_ground_only(self):
+        ov = np.array([[10.0, np.nan, 10.0], [0.0, 10.0, np.nan]])
+        z, s = br.paint(self.z, self.src, ov, "add", 80)
+        np.testing.assert_array_equal(z, [[11.0, -2.0, np.nan], [0.5, 13.0, -1.0]])
+        np.testing.assert_array_equal(s, [[80, 1, 0], [1, 80, 1]])  # a zero height marks nothing
+
+    def test_unknown_mode_refused(self):
+        with self.assertRaises(ValueError):
+            br.paint(self.z, self.src, self.ov, "lift", 30)
+
+
+class TestMarkersAndIds(unittest.TestCase):
+    def test_marker_round_trip(self):
+        m = br.rule_method("min", "r3_dem_lower")
+        self.assertEqual(br.parse_rule_method(m), ("min", 33))
+        self.assertIsNone(br.parse_rule_method(None))
+        self.assertIsNone(br.parse_rule_method("overlay"))  # the old wrapper's marker = base tier
+        with self.assertRaises(ValueError):
+            br.parse_rule_method("rule:min:99")
+        with self.assertRaises(ValueError):
+            br.rule_method("lower", "r3_enc")
+
+    def test_ids_unique_and_fit_uint8(self):
+        ids = [s.id for s in br.SOURCES]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(all(0 < i < 256 for i in ids))
+
+    def test_manning_from_src(self):
+        man = np.full((2, 3), 0.12)
+        src = np.array([[1, 30, 50], [60, 80, 20]], dtype=np.uint8)
+        got = br.manning_from_src(man, src)
+        np.testing.assert_allclose(got, [[0.12, 0.02, 0.02], [0.02, 0.12, 0.12]])
+
+
+class TestComposer(unittest.TestCase):
+    def setUp(self):
+        from hydromt_sfincs.workflows.merge import merge_multi_dataarrays
+
+        self.orig = merge_multi_dataarrays
+
+    def _compose(self, entries, like):
+        return br.compose_block(self.orig, entries, da_like=like, kind="dep")
+
+    def test_no_rule_entry_is_hydromt_exactly(self):
+        base = _raster(np.random.default_rng(0).uniform(-3, 3, (40, 40)))
+        like = _raster(np.zeros((20, 20)), res=6.0)
+        ref = self.orig(da_list=[{"da": base}], da_like=like)
+        got = self._compose([{"da": base}], like)
+        np.testing.assert_array_equal(got.values, ref.values)
+        self.assertTrue((br.LAST["dep"] == br.BASE_ID).all())
+
+    def test_paint_order_decides_not_list_order(self):
+        base = _raster(np.full((12, 12), 1.0))
+        a = np.full((12, 12), np.nan)
+        a[:, :6] = -2.0  # a sounding on the west half
+        b = np.full((12, 12), np.nan)
+        b[:6, :] = -5.0  # an assumed section across the north half, lower-only
+        water = np.ones((12, 12))
+        like = _raster(np.zeros((12, 12)))
+        got = self._compose(
+            [
+                {"da": base},  # R5 listed BEFORE the sounding: PAINT_ORDER still paints it after
+                {"da": _raster(b), "merge_method": br.rule_method("min", "r5_assumed_section")},
+                {"da": _raster(a), "merge_method": br.rule_method("paint", "r3_ehydro")},
+                {"da": _raster(water), "merge_method": br.WATER_MASK_METHOD},
+            ],
+            like,
+        )
+        z, s = got.values, br.LAST["dep"]
+        self.assertTrue(np.all(z[:6] == -5.0) and np.all(s[:6] == 50))
+        self.assertTrue(np.all(z[6:, :6] == -2.0) and np.all(s[6:, :6] == 30))
+        self.assertTrue(np.all(z[6:, 6:] == 1.0) and np.all(s[6:, 6:] == br.BASE_ID))
+
+
+    def test_rotated_lattice_takes_the_pixel_under_each_centre(self):
+        from hydromt_sfincs import utils
+
+        res, nx, ny = 3.0, 120, 120
+        x0, y1 = 500000.0, 4400000.0
+        ids = np.arange(nx * ny, dtype=np.float64).reshape(ny, nx)
+        prod = _raster(ids, x0=x0, y1=y1, res=res)
+        base = _raster(np.zeros((ny, nx)), x0=x0, y1=y1, res=res)
+        like = utils.make_regular_grid(
+            x0=x0 + 180.0, y0=y1 - 60.0, dx=25.0, dy=25.0, mmax=6, nmax=6,
+            rotation=320.833, refi=16, crs=32618,
+        )  # fmt: skip
+        got = self._compose(
+            [{"da": base}, {"da": prod, "merge_method": br.rule_method("paint", "r2_lidar")}], like
+        ).values
+        xc, yc = like["xc"].values, like["yc"].values
+        col = np.floor((xc - x0) / res).astype(int)
+        row = np.floor((y1 - yc) / res).astype(int)
+        inside = (col >= 0) & (col < nx) & (row >= 0) & (row < ny)
+        self.assertGreater(inside.sum(), 5000)  # most of the turned block lies on the product
+        exp = ids[row[inside], col[inside]]
+        # nearest through the affine: exact except where a centre sits on a pixel edge
+        self.assertGreater(np.mean(got[inside] == exp), 0.999)
+
+
+class TestComposeProducts(unittest.TestCase):
+    """The R3 sounding priority and the mapped-water condition, on bare arrays."""
+
+    def setUp(self):
+        self.z = np.zeros((1, 4))
+        self.src = np.full((1, 4), br.BASE_ID, np.uint8)
+        self.water = np.array([[True, True, True, False]])
+
+    def _run(self, prods):
+        return br.compose_products(self.z, self.src, prods.get, self.water)
+
+    def test_bluetopo_only_where_no_ehydro_and_lower_only(self):
+        e = np.array([[-1.0, np.nan, np.nan, -1.0]])
+        b = np.array([[-9.0, -3.0, 2.0, -9.0]])  # raising (2.0) refused; dry pixel 4 refused
+        z, s = self._run({"r3_ehydro": e, "r3_bluetopo": b})
+        np.testing.assert_array_equal(z, [[-1.0, -3.0, 0.0, 0.0]])
+        np.testing.assert_array_equal(s, [[30, 31, 1, 1]])
+
+    def test_enc_only_where_no_survey_tier(self):
+        b = np.array([[-3.0, np.nan, np.nan, np.nan]])
+        n = np.array([[-9.0, -2.0, np.nan, -2.0]])
+        z, s = self._run({"r3_bluetopo": b, "r3_enc": n})
+        np.testing.assert_array_equal(z, [[-3.0, -2.0, 0.0, 0.0]])
+        np.testing.assert_array_equal(s, [[31, 32, 1, 1]])
+
+    def test_dem_lower_may_lower_a_survey(self):
+        e = np.array([[-1.0, -1.0, np.nan, np.nan]])
+        d = np.array([[-1.5, -0.5, np.nan, np.nan]])
+        z, s = self._run({"r3_ehydro": e, "r3_dem_lower": d})
+        np.testing.assert_array_equal(z[0, :2], [-1.5, -1.0])
+        np.testing.assert_array_equal(s[0, :2], [33, 30])
+
+    def test_pass1_stops_before_r4(self):
+        r5 = np.full((1, 4), -9.0)
+        z, _ = br.compose_products(self.z, self.src, {"r5_sections": r5}.get, self.water, br.PASS1)
+        np.testing.assert_array_equal(z, self.z)
+
+    def test_sounding_tier_without_water_mask_refused(self):
+        with self.assertRaises(ValueError):
+            br.compose_products(self.z, self.src, {"r3_enc": self.z}.get, None)
+
+
+
+class TestLidarDateRule(unittest.TestCase):
+    """R2's priority list (user DECISION 2026-12-20): newest flown by D first, then the earliest after D."""
+
+    def test_2012_before_newest_first_then_after_oldest_first(self):
+        s = br.lidar_sources("2012")
+        years = [x.year for x in s]
+        d = br.BED_DATES["2012"].year
+        k = next(i for i, y in enumerate(years) if y > d)
+        self.assertTrue(all(y <= d for y in years[:k]))
+        self.assertTrue(all(y > d for y in years[k:]))
+        self.assertEqual(years[:k], sorted(years[:k], reverse=True))
+        self.assertEqual(years[k:], sorted(years[k:]))
+
+    def test_strict_list_has_nothing_after_D(self):
+        d = br.BED_DATES["2012"].year
+        self.assertTrue(all(x.year <= d for x in br.lidar_sources("2012", after=False)))
+
+    def test_2026_is_the_modern_projects_newest_first(self):
+        s = br.lidar_sources("2026")
+        self.assertEqual({x.name for x in s}, {x.name for x in br.LIDAR_MODERN})
+        self.assertEqual([x.year for x in s], sorted((x.year for x in s), reverse=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

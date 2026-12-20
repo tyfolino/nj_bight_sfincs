@@ -1,0 +1,402 @@
+"""The rule-built Model 3.0 beds: ONE ordered recipe, the bed date D its only parameter.
+
+Step 2 of goal 1 (user 2026-12-19; plan ``logs/bed_rules_2026-12-20/README.md``). The nine bed rules
+R1–R9 of ``logs/grid_rules_2026-12-19/bed/REPORT.md`` §3 replace the hand-built 49 / 55-entry stacks.
+
+How the bed is held
+-------------------
+There is no domain-wide merged DEM (a 1 m one would be ~25 G pixels). Each rule writes a PRODUCT
+raster (native resolution, its own CRS, NaN where the rule says nothing), and ONE composer paints them
+in rule order onto whatever lattice is asked for:
+
+* R1 base tiers go through hydromt's own ``merge_multi_dataarrays`` (CUDEM → 3DEP → GMRT, hydromt's
+  resampling, exactly as every earlier bed);
+* every later rule is an OVERLAY entry, painted with NEAREST through the target's affine (the
+  subgrid lattices are rotated: never ``x0 + col * res``, never a boundless read — CLAUDE.md §5),
+  one of three modes:
+
+  ``paint``  value replaces the block where the product is valid;
+  ``min``    lower-only: value replaces the block only where lower (or the block has no value);
+  ``add``    the product is a height added to the block (R8 buildings +10 m on the composed ground).
+
+* each entry carries a SOURCE id; the composer returns the winning id per pixel beside z. R9's
+  roughness (n 0.02 where a sounding / R4 / R5 / R6 wins) reads it, and the vintage table counts it.
+
+hydromt's elevation-list parser keeps only ``zmin / zmax / reproj_method / merge_method / offset`` of
+each entry, so an overlay's mode and source id travel in ``merge_method`` as ``"rule:<mode>:<id>"``.
+
+The same composer serves (a) 25 m min-pooled tiles for the mesh fill and gates (S2) and (b) the
+subgrid blocks of ``nj_sfincs.subgrid_parallel`` (S3), installed by :func:`install_rule_merge`.
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass
+
+import numpy as np
+
+# --------------------------------------------------------------------------------------------------
+# source ids
+# --------------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Source:
+    id: int
+    name: str
+    rule: str
+    water_bed: bool  # R9: n 0.02 where this source wins
+
+
+#: Fixed ids (uint8 in every src raster; 0 = no data). Changing an id changes every src raster:
+#: add new ones, never renumber.
+SOURCES = (
+    Source(1, "r1_base", "R1", False),
+    Source(20, "r2_lidar", "R2", False),
+    Source(21, "r2_ncmp2010_shoreface", "R2", False),
+    Source(30, "r3_ehydro", "R3", True),
+    Source(31, "r3_bluetopo", "R3", True),
+    Source(32, "r3_enc", "R3", True),
+    Source(33, "r3_dem_lower", "R3", True),
+    Source(40, "r4_continuity", "R4", True),
+    Source(50, "r5_assumed_section", "R5", True),
+    Source(60, "r6_lake_pool", "R6", True),
+    Source(70, "r7_crossing", "R7", False),
+    Source(80, "r8_building", "R8", False),
+)
+BY_ID = {s.id: s for s in SOURCES}
+BY_NAME = {s.name: s for s in SOURCES}
+WATER_IDS = np.array(sorted(s.id for s in SOURCES if s.water_bed), dtype=np.uint8)
+BASE_ID = BY_NAME["r1_base"].id
+
+MODES = ("paint", "min", "max", "add")
+
+BED_DATES = {"2012": dt.date(2012, 10, 29), "2026": dt.date(2026, 12, 31)}
+
+
+def rule_method(mode: str, source: str) -> str:
+    """The ``merge_method`` string of an overlay entry: ``rule:<mode>:<id>``."""
+    if mode not in MODES:
+        raise ValueError(f"unknown mode {mode!r} (valid: {MODES})")
+    return f"rule:{mode}:{BY_NAME[source].id}"
+
+
+def parse_rule_method(method: str | None) -> tuple[str, int] | None:
+    """``"rule:min:33"`` → ``("min", 33)``; anything else (a base tier) → None."""
+    if not method or not str(method).startswith("rule:"):
+        return None
+    _, mode, sid = str(method).split(":")
+    if mode not in MODES or int(sid) not in BY_ID:
+        raise ValueError(f"bad rule merge_method {method!r}")
+    return mode, int(sid)
+
+
+# --------------------------------------------------------------------------------------------------
+# the paint step (pure numpy: unit-tested)
+# --------------------------------------------------------------------------------------------------
+
+
+def paint(
+    z: np.ndarray, src: np.ndarray, ov: np.ndarray, mode: str, sid: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Paint one overlay ``ov`` (NaN = says nothing) onto ``z`` / ``src``; returns new arrays.
+
+    paint: z = ov where ov valid.   min: z = ov where ov valid and (z is NaN or ov < z).
+    max:   z = ov where ov valid and (z is NaN or ov > z)  (R6: a lake pool fills pits, never digs).
+    add:   z = z + ov where ov valid and z valid (a height on the composed ground).
+    The src of a changed pixel becomes ``sid``; ``add`` marks only pixels it raised (ov > 0).
+    """
+    z = np.array(z, dtype=np.float64, copy=True)
+    src = np.array(src, dtype=np.uint8, copy=True)
+    valid = np.isfinite(ov)
+    if mode == "paint":
+        hit = valid
+        z[hit] = ov[hit]
+    elif mode == "min":
+        with np.errstate(invalid="ignore"):
+            hit = valid & (~np.isfinite(z) | (ov < z))
+        z[hit] = ov[hit]
+    elif mode == "max":
+        with np.errstate(invalid="ignore"):
+            hit = valid & (~np.isfinite(z) | (ov > z))
+        z[hit] = ov[hit]
+    elif mode == "add":
+        hit = valid & np.isfinite(z)
+        z[hit] = z[hit] + ov[hit]
+        hit &= ov > 0
+    else:
+        raise ValueError(f"unknown mode {mode!r}")
+    src[hit] = sid
+    return z, src
+
+
+def manning_from_src(man: np.ndarray, src: np.ndarray, n_water: float = 0.02) -> np.ndarray:
+    """R9: n 0.02 wherever the winning source is a water bed (sounding, R4, R5, R6)."""
+    out = np.array(man, dtype=np.float64, copy=True)
+    out[np.isin(src, WATER_IDS)] = n_water
+    return out
+
+
+# --------------------------------------------------------------------------------------------------
+# the ONE paint order (both routes: north-up tiles and the subgrid blocks)
+# --------------------------------------------------------------------------------------------------
+
+#: (product, mode, source name, condition), painted in this order onto the R1 base.
+#: condition ``water``: only inside mapped water (NHD water polygons; R3 "in mapped water");
+#: ``water_unsurveyed``: mapped water where no EARLIER sounding tier has a value (R3's priority
+#: eHydro > BlueTopo > ENC; BlueTopo and ENC are lower-only: a chart band's DRVAL1 is the shallowest
+#: depth of the band, and BlueTopo is "lower-only in mapped water", REPORT row 116).
+#: r3_dem_lower is already restricted to stream / canal polygons by its product (over-digging guard).
+PAINT_ORDER = (
+    ("r2_lidar", "paint", "r2_lidar", None),
+    ("r3_ehydro", "paint", "r3_ehydro", "water"),
+    ("r3_bluetopo", "min", "r3_bluetopo", "water_unsurveyed"),
+    ("r3_enc", "min", "r3_enc", "water_unsurveyed"),
+    ("r3_dem_lower", "min", "r3_dem_lower", None),
+    ("r6_lakes", "max", "r6_lake_pool", None),
+    ("r4_continuity", "min", "r4_continuity", None),
+    ("r5_sections", "min", "r5_assumed_section", None),
+    ("r7_crossings", "min", "r7_crossing", None),
+    ("r8_buildings", "add", "r8_building", None),
+)
+PRODUCTS = tuple(p for p, *_ in PAINT_ORDER)
+SOUNDING_TIERS = ("r3_ehydro", "r3_bluetopo", "r3_enc")
+#: pass 1 = everything R4 / R5 / R7 are computed ON (they need the composed bed)
+PASS1 = PRODUCTS[: PRODUCTS.index("r4_continuity")]
+PRODUCT_OF_ID = {BY_NAME[sname].id: prod for prod, _m, sname, _c in PAINT_ORDER}
+WATER_MASK_METHOD = "rule:mask:water"
+
+
+def compose_products(z, src, read, water=None, products=PRODUCTS):
+    """Paint the rule products onto the base ``z`` / ``src`` (R1 already in them) in PAINT_ORDER.
+
+    ``read(product)`` returns that product on the target lattice (NaN = says nothing) or None;
+    ``water`` is the mapped-water mask on the same lattice (needed by the R3 sounding tiers).
+    Only products in ``products`` are painted (e.g. :data:`PASS1`). Returns (z, src)."""
+    z = np.array(z, dtype=np.float64, copy=True)
+    src = np.array(src, dtype=np.uint8, copy=True)
+    surveyed = np.zeros(z.shape, bool)
+    for prod, mode, sname, cond in PAINT_ORDER:
+        if prod not in products:
+            continue
+        ov = read(prod)
+        if ov is None:
+            continue
+        ov = np.array(ov, dtype=np.float64, copy=True)
+        if cond is not None:
+            if water is None:
+                raise ValueError(f"{prod} needs the mapped-water mask")
+            ov[~water] = np.nan
+            if cond == "water_unsurveyed":
+                ov[surveyed] = np.nan
+        if prod in SOUNDING_TIERS:
+            surveyed |= np.isfinite(ov)
+        z, src = paint(z, src, ov, mode, BY_NAME[sname].id)
+    return z, src
+
+
+# --------------------------------------------------------------------------------------------------
+# the composer: hydromt's merge for R1, then the rule overlays
+# --------------------------------------------------------------------------------------------------
+
+#: The last block's source ids, per kind ("dep" / "man"), for the caller that asks right after
+#: the merge (the subgrid worker writes it beside the dep tif). One worker = one process.
+LAST: dict[str, np.ndarray] = {}
+
+
+def compose_block(orig_merge, da_list, gdf_list=None, da_like=None, kind="dep", **kw):
+    """R1 through hydromt (``orig_merge`` on the non-rule entries), then the rule products in
+    PAINT_ORDER (:func:`compose_products`), each resampled NEAREST onto ``da_like``'s lattice.
+    A ``rule:mask:water`` entry is the mapped-water mask. Returns the merged DataArray; the source
+    ids are left in ``LAST[kind]``."""
+    base, prods, water_da = [], {}, None
+    for d in da_list:
+        m = d.get("merge_method")
+        if m == WATER_MASK_METHOD:
+            water_da = d["da"]
+            continue
+        r = parse_rule_method(m)
+        if r is None:
+            base.append(d)
+        else:
+            prods[PRODUCT_OF_ID[r[1]]] = d["da"]
+    out = orig_merge(da_list=base, gdf_list=gdf_list or [], da_like=da_like, **kw)
+    nodata = out.raster.nodata
+    z = out.values.astype(np.float64)
+    if nodata is not None and np.isfinite(nodata):
+        z[z == nodata] = np.nan
+    src = np.where(np.isfinite(z), BASE_ID, 0).astype(np.uint8)
+    water = None
+    if water_da is not None:
+        w = _nearest_on(water_da, out)
+        water = np.zeros(z.shape, bool) if w is None else (np.nan_to_num(w) > 0)
+    z, src = compose_products(z, src, lambda p: _nearest_on(prods[p], out) if p in prods else None, water)
+    out = out.copy(data=z.astype(out.dtype, copy=False))
+    out.raster.set_nodata(nodata)
+    LAST[kind] = src
+    return out
+
+
+def _nearest_on(da, like) -> np.ndarray | None:
+    """``da`` clipped to ``like``'s footprint and resampled NEAREST onto it (NaN outside)."""
+    bb = like.raster.transform_bounds(da.raster.crs)
+    try:
+        clip = da.raster.clip_bbox(bb, buffer=2)
+    except (ValueError, IndexError):
+        return None
+    if np.any(np.array(clip.shape) <= 2):
+        return None
+    ov = clip.load().raster.reproject_like(like, method="nearest").raster.mask_nodata()
+    v = ov.values.astype(np.float64)
+    return v if np.isfinite(v).any() else None
+
+
+def install_rule_merge() -> None:
+    """Replace the quadtree builder's ``merge_multi_dataarrays`` with :func:`compose_block`.
+
+    Base tiers are merged by the ORIGINAL function, untouched; ``rule:`` entries are painted after.
+    The subgrid worker sets ``subgrid_parallel._CUR[0]`` to "dep" / "man" before each call; the
+    source ids are kept per kind."""
+    from hydromt_sfincs.components.quadtree import (  # noqa: PLC0415
+        subgrid_quadtree_builder as bld,
+    )
+
+    from nj_sfincs import subgrid_parallel as sp  # noqa: PLC0415
+
+    orig = bld.merge_multi_dataarrays
+
+    def merge(da_list, gdf_list=[], da_like=None, **kw):  # noqa: B006
+        return compose_block(orig, da_list, gdf_list, da_like, kind=sp._CUR[0] or "dep", **kw)
+
+    bld.merge_multi_dataarrays = merge
+    print("    rule merge installed (hydromt R1, then nearest rule overlays + source ids)")
+
+
+# --------------------------------------------------------------------------------------------------
+# R2: land lidar, the last flown before D
+# --------------------------------------------------------------------------------------------------
+
+DATA_ROOT = "/scratch/tpj8/nj_bight_sfincs_data"
+FT = 1200.0 / 3937.0  # US survey foot -> m
+R2_TRIM_PX = 2  # product pixels trimmed at each source's NoData edge (3 m product: 6 m)
+R2_RES = 3.0  # m, the R2 product lattice (as the 2026 bed's modern land, build_modern_land.py)
+
+
+@dataclass(frozen=True)
+class LidarSource:
+    """One lidar DEM project. ``files`` = glob patterns (GDAL paths); ``geoid`` = the geoid its
+    heights were processed with ("GEOID12B" = no shift); ``topobathy`` = may hold the shoreface."""
+
+    name: str
+    year: int
+    files: tuple
+    factor: float = 1.0
+    topobathy: bool = False
+    geoid: str = "GEOID12B"
+
+
+def _usgs1m(project: str) -> tuple:
+    return (
+        f"{DATA_ROOT}/modern_2026/raw/usgs_3dep_1m/USGS_*_{project}.tif",
+        f"{DATA_ROOT}/bed_rules_nj3r/raw/lidar1m/USGS_*_{project}.tif",
+    )
+
+
+#: 2015+ projects of the 2026 bed's modern land (build_modern_land.SOURCES, user 10-28/30) plus the 1 m
+#: projects pulled for nj3r's inland catchments (12-20). Newest first is NOT assumed: sorted by year.
+LIDAR_MODERN = (
+    LidarSource("usgs_nj_ne6county", 2024, _usgs1m("NJ_NE6County_B23")),
+    LidarSource("pa_17county", 2024, (f"{DATA_ROOT}/modern_2026/raw/pa_17county_2024_5/*.tif",)),
+    LidarSource("usgs_de_statewide", 2023, _usgs1m("DE_Statewide_B23")),
+    LidarSource("philadelphia", 2022, (f"{DATA_ROOT}/modern_2026/raw/philadelphia_2022/*.tif",), FT),
+    LidarSource("usace_ncmp_2022", 2022, (f"{DATA_ROOT}/modern_2026/raw/usace_ncmp_2022/*.tif",), 1.0, True),
+    LidarSource("usgs_ny_se4county", 2022, _usgs1m("NY_SouthEast4County_A22")),
+    LidarSource("usgs_md_va_kgeorge", 2020, _usgs1m("MD_VA_NorthChesapeakeBay_KGeorge_2020_D20")),
+    LidarSource("usace_capemay_ac_2020", 2020, (f"{DATA_ROOT}/modern_2026/raw/usace_capemay_ac_2020/*.tif",), 1.0, True),
+    LidarSource("usace_nan_2020", 2020, (f"{DATA_ROOT}/modern_2026/raw/usace_nan_2020/*.tif",), 1.0, True),
+    LidarSource("usgs_south_nj_fema", 2019, _usgs1m("NJ_South_Jersey_Lidar_2018_B18_FEMA")),
+    LidarSource("usgs_south_nj", 2018, _usgs1m("NJ_South_Jersey_Lidar_2018_B18")),
+    LidarSource("usace_ncmp_2017", 2017, (f"{DATA_ROOT}/modern_2026/raw/usace_ncmp_2017/*.tif",), 1.0, True),
+    LidarSource("nyc_2017", 2017, (f"{DATA_ROOT}/modern_2026/raw/nyc_topobathy_2017/*.tif",), FT, True),
+    LidarSource("usgs_nw_nj", 2017, _usgs1m("NJ_NW_New_Jersey_6_County_Lidar_2017_B17")),
+    LidarSource("usgs_dvrpc_2015", 2015, _usgs1m("DE_DelawareValley_HD_2015")
+                + _usgs1m("DE_DelawareValleyHD_5A_2015") + (
+        f"{DATA_ROOT}/modern_2026/raw/usgs_3dep_1m/USGS_*_DE_Delaware*.tif",)),
+    LidarSource("usgs_nj_sdl5_2014", 2014, _usgs1m("NJ_SdL5_2014")),
+    LidarSource("usgs_md_pa_sandysupp_2014", 2014, _usgs1m("MD_PA_SandySupp_2014")),
+    LidarSource("usgs_de_snds_2013", 2013, _usgs1m("DE_Snds_2013")),
+    LidarSource("usgs_ny_cmpg_2013", 2013, _usgs1m("NY_CMPG_2013")),
+)
+
+#: The 2012 bed's open-coast topobathy (USACE NCMP 2010): below MHHW only on the shoreface (R2).
+LIDAR_NCMP2010 = LidarSource(
+    "usace_ncmp_2010", 2010, ("/cache/home/tpj8/nj_bight_sfincs/data/elevation_v3/usace_nj_2010_topobathy_v3.tif",),
+    1.0, True,
+)
+
+#: NYC's 1 ft bare-earth DEM from the spring-2010 citywide lidar (NYC Open Data dpc8-z3jc; user 2026-12-20), warped to a
+#: 1 m UTM 18N GeoTIFF by logs/bed_rules_2026-12-20/nyc2010_dl.slurm. Values US ft NAVD88; geoid not stated in the
+#: metadata, GEOID09 assumed (the 2010 standard). The only pre-Sandy lidar over Staten Island.
+LIDAR_NYC2010 = LidarSource(
+    "nyc_2010", 2010, (f"{DATA_ROOT}/bed_rules_nj3r/raw/nyc2010/out/nyc_dem_2010_1m_ft.tif",), FT, False, "GEOID09",
+)
+
+
+def ned_geoid(year: int) -> str:
+    """The geoid a pre-Sandy NED 1/9" project was processed with, by flight year (stated default;
+    GEOID09 was released in 2009, GEOID12A in 2012)."""
+    return "GEOID03" if year <= 2008 else ("GEOID09" if year <= 2011 else "GEOID12B")
+
+
+def ned_sources() -> tuple:
+    """Every downloaded NED 1/9" project (zips ``ned19_<tile>_<project>_<year>.zip``), one source each."""
+    import glob
+    import re
+
+    groups: dict[str, list] = {}
+    for z in sorted(glob.glob(f"{DATA_ROOT}/bed_rules_nj3r/raw/ned19/ned19_*.zip")):
+        m = re.match(r"ned19_n\d\dx\d\d_w\d\d\dx\d\d_(.+)_(\d{4})\.zip$", z.rsplit("/", 1)[-1])
+        if m:
+            groups.setdefault(f"{m.group(1)}_{m.group(2)}", []).append(z)
+    out = []
+    for proj, zips in groups.items():
+        yr = int(proj.rsplit("_", 1)[1])
+        out.append(LidarSource(f"ned19_{proj}", yr, tuple(f"/vsizip/{z}" for z in zips), 1.0, False, ned_geoid(yr)))
+    return tuple(out)
+
+
+def lidar_sources(date: str, after: bool = True) -> tuple:
+    """R2's candidates for bed ``date`` in PRIORITY order (the first with a value at a pixel wins):
+    every project flown no later than D's year, newest first; then, with ``after`` (user DECISION
+    2026-12-20), every project flown after D, OLDEST first, so ground no lidar saw before D takes the
+    earliest lidar after it. The same date rule as R3's eHydro pick: nearest before D, else nearest after.
+    ``after=False`` is the strict "flown by D" list (R3's DEM-lower minimum: a min over post-D surfaces
+    would let them dig everywhere, not only where nothing earlier exists)."""
+    d = BED_DATES[date]
+    # 2012: pre-Sandy NCMP 2010 + NYC 2010 + NED 1/9", then the modern projects as the after-D fallback.
+    # 2026: the modern projects only (unchanged; nothing is flown after D).
+    cands = (LIDAR_NCMP2010, LIDAR_NYC2010, *ned_sources(), *LIDAR_MODERN) if date == "2012" else LIDAR_MODERN
+    before = sorted((s for s in cands if s.year <= d.year), key=lambda s: -s.year)
+    later = sorted((s for s in cands if s.year > d.year), key=lambda s: s.year) if after else []
+    return tuple(before + later)
+
+
+def r2_accept(z, mhhw, water, shoreface, topobathy: bool):
+    """Where may a lidar pixel be the ground? At or above MHHW and outside mapped water; a topobathy
+    project also on the open-ocean shoreface. NaN MHHW (beyond VDatum + 2 km) counts as land."""
+    with np.errstate(invalid="ignore"):
+        land = (np.isnan(mhhw) | (z >= mhhw)) & ~water
+    ok = np.isfinite(z) & land
+    if topobathy:
+        ok |= np.isfinite(z) & shoreface
+    return ok
+
+
+def trim_edges(valid: np.ndarray, px: int = R2_TRIM_PX) -> np.ndarray:
+    """Drop ``px`` pixels at each NoData edge of one source (a lidar DEM dives or rings there)."""
+    from scipy import ndimage
+
+    if px <= 0:
+        return valid
+    return ndimage.binary_erosion(valid, structure=np.ones((3, 3)), iterations=px, border_value=1)

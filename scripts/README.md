@@ -91,6 +91,7 @@ Every script reads `NJ_DOMAIN` unless its row names a domain. Run from the repo 
 | `check_dem_clip.py` | A clipped DEM vs reference DEMs at random land points | live |
 | `check_naccs_vs_sensors.py` | NACCS forcing product vs interior storm-tide sensors (forcing diagnostic) | live |
 | `check_buildings_adequacy.py` | Adequacy checks before burning building footprints | live |
+| `check_gauge_paths.py` | Plan S4: each nj3r inflow gauge's NHDPlus HR main path to tidal water, profiled on `--bed` (12.5 m, min ±1 cell across): sills > 0.3 m above their pool (running max from downstream) + NID dams within 100 m; writes `gauge_paths.csv`, `gauge_path_sills.csv`, a per-sample parquet. Reads nj3r inputs, no `NJ_DOMAIN` | live |
 | `noisy_faces.py` | Per-bed, per-water-level list of noisy bank faces from a tide run's own `sfincs_map.nc` (deep + > 0.10 m over the q20 of submerged neighbours; classed noisy / quiet by the 6 h snapshot residual); writes `<bed>_<run>_noisy.{npz,npy,json}` (the `.npy` = `mhhw_maps.py --noisy` format), `--union` across levels; replaces the 11-02 `fT` list (logs/bank_face_sweep_2026-11-15/ROOT_CAUSE.md). Any domain (reads the run dir) | live |
 | `plot_waterlevel_boundary.py` | Map the built water-level boundary by arm (v1.5 layout) | frozen |
 
@@ -104,7 +105,9 @@ Every script reads `NJ_DOMAIN` unless its row names a domain. Run from the repo 
 | `build_coarse_bed.py` | A domain's 25 m coarse bed from its elevation list | live |
 | `burn_building_footprints.py` | Building-block elevation tier for the subgrid | live |
 | `build_cn_nj.py` | Curve Number raster for infiltration; `--ksat` = the SSURGO ksat raster for `cnb` | live |
+| `bed_rules_landcover.py` | nj3r rule beds R8 / R9 products per bed date: building +10 m height raster (NJDEP 2012 / USA Structures 2025, 3 m), Manning n and curve number from Annual NLCD C1V2 (2012 / 2025) × SSURGO (30 m) | live |
 | `build_lake_fix_overlay.py` | lower-only coastal-lake bed overlay (10 ft lidar under the USACE 2010 lake fill; 10-15 audit) | live |
+| `build_bed_rules.py` | nj3r rule beds (Step 2): stages masks / base25 / datums / products (R2 lidar, R3 eHydro + BlueTopo + ENC + DEM lower-only, R6 lakes, pass 1, R4 continuity, R5 assumed sections, R7 crossings), the bed date D the only parameter; composer order in `nj_sfincs/bedrules.py` | live |
 | `build_breach_overlay_v4.py` | lower-only breach bed overlays for the `bed-breach` arms: Wreck Pond a stated channel (0.0 / 1.65 m), Mantoloking the EAARL post-Sandy surface, in the user's polygons | live |
 | `eurotop_overtopping.py` | EurOtop (2018) mean wave-overtopping q over a front, from a finished run's own toe Hm0 / Tp / zs (segments CSV + crest columns), scenario table (crest ±0.5, Hm0 ±20 %, pre crest, setup-free SWL, vertical wall) + Stockdon R2% check; writes a one-point discharge NetCDF for `Experiment.extra_discharge` (2026-10-17, Deal Lake, `logs/overtopping_2026-10-17/`) | live |
 | `build_refinement_v4.py` | v4 quadtree refinement polygons from a readable recipe; diffs names vs v3 | live |
@@ -130,6 +133,7 @@ Every script reads `NJ_DOMAIN` unless its row names a domain. Run from the repo 
 
 | script | what it does | status |
 |---|---|---|
+| `download_bed_sources_nj3r.py` | `list` / `fetch` every Step 2 bed source with md5 receipts (NED 1/9", 3DEP 1 m, eHydro, ENC, geoid grids, CUDEM extras, NBI, NID, NLD) into `bed_rules_nj3r/raw/` | live |
 | `download_usgs_sandy_discharge.py` | River discharge at USGS gauges; the per-domain source lists and area scaling | live |
 | `download_usgs_sandy_tidal.py` | USGS tidal water levels for validation | live |
 | `download_noaa_sandy_wl.py` | NOAA CO-OPS water levels (forcing anchors + validation) | live |

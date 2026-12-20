@@ -15,5 +15,12 @@ them. There are no hand edits: each file comes from one script, run on public da
 | `refinement_nj3r.geojson` | the 6,179 refinement polygons (Table S3), 45 MB | `step1d/build_refinement_rules.py` |
 | `fill_level_nj3r.tif` | the edge-rule level: NACCS Sandy peak (nearest wet save point, NAVD88) + 3 m, 100 m | `step1/fill_level_nj3.py` |
 
+**Refreshed 2026-12-20 on the rule-built bed (Step 2):** the Step 1 chain re-run in
+`logs/grid_rules_2026-12-20_rulebed/` with the flood fill on the per-cell minimum of the two rule beds
+(`bed_rules_nj3r/bed25/bed25_min_lower.tif`, `scripts/build_bed_rules.py`). Changed: `region_nj3r.geojson`
+(15,764 km², was 15,745), `snapwave_area_nj3r.geojson` (8,153 km², was 8,066), `refinement_nj3r.geojson` (6,291
+polygons, was 6,179), `fill_level_nj3r.tif` (same NACCS field on the larger grid). Unchanged: inflows, Table S1,
+wave band, forced line.
+
 Checksums are in `MD5SUMS`. The river discharge built from `inflows_nj3r.csv` is in
 `data/discharge_nj3r/usgs_sandy_discharge_nj3r.nc` (catalog `usgs_sandy_discharge_nj3r`).

@@ -77,6 +77,7 @@ KEEP_FILES = {
     "sfincs_cnb.json",
     "face_z_report.json",  # a face_z_from domain's swap record (setup_face_z.py, §63)
     "extra_discharge.json",  # an arm's added point sources (model.append_extra_discharge)
+    "discharge_from.json",  # which river discharge file an arm read (discharge_from arms, 2.1.0)
     "sfincs.drn",  # drainage structures: culverts / check valves (an input, bytes)
     ".j3_staged",  # empty marker the J3 gate staging leaves (nj2_bed2012 slr-* arms, 11-16)
     ".exp1_ok",  # Experiment 1 staging markers (nj2w_oldcut_bed2012, 11-22)
