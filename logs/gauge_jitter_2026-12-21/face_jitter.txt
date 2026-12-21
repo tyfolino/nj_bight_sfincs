@@ -1,0 +1,122 @@
+/cache/home/tpj8/nj_bight_sfincs/logs/gauge_jitter_2026-12-21/face_jitter.py:45: RuntimeWarning: All-NaN slice encountered
+  wet = np.all(np.isfinite(zs), axis=0) & (np.nanmin(zs, axis=0) > zmin + 0.05)
+/cache/home/tpj8/nj_bight_sfincs/logs/gauge_jitter_2026-12-21/face_jitter.py:50: RuntimeWarning: Mean of empty slice
+  zsm = np.nanmean(zs, axis=0)
+map: 73 times every 300 s; J at 600 s spacing
+wet faces 2,697,070; noisy (J>0.05) 97,470 (3.614 % of wet)
+
+-- noisy rate by level (cell size)
+   class                          wet faces    noisy   rate %  share of noisy %
+   L1 200.0 m                             1        0    0.000               0.0
+   L2 100.0 m                            16        0    0.000               0.0
+   L3 50.0 m                      1,365,982   22,128    1.620              22.7
+   L4 25.0 m                      1,297,476   74,013    5.704              75.9
+   L5 12.5 m                         33,595    1,329    3.956               1.4
+
+-- noisy rate by level jump to a neighbour
+   class                          wet faces    noisy   rate %  share of noisy %
+   no jump                        2,547,114   81,097    3.184              83.2
+   has a coarser nbr                101,411   12,270   12.099              12.6
+   has a finer nbr                   48,299    4,092    8.472               4.2
+   both                                 246       11    4.472               0.0
+
+-- noisy rate by distance to a level jump
+   class                          wet faces    noisy   rate %  share of noisy %
+   on a jump face                   149,956   16,373   10.919              16.8
+   0-100 m                          358,785   20,346    5.671              20.9
+   100-500 m                        609,221   23,316    3.827              23.9
+   > 500 m                        1,579,108   37,435    2.371              38.4
+
+-- noisy rate by wet-area fraction at mean level
+   class                          wet faces    noisy   rate %  share of noisy %
+   < 0.1 (sliver)                    93,499    5,099    5.454               5.2
+   0.1-0.3                          118,392    6,196    5.233               6.4
+   0.3-0.7                          161,012    8,219    5.105               8.4
+   0.7-1                            132,344    7,814    5.904               8.0
+   fully wet                      2,191,823   70,142    3.200              72.0
+
+-- noisy rate by bed contrast to deepest nbr (zmin - nbr zmin)
+   class                          wet faces    noisy   rate %  share of noisy %
+   < 1 m                          2,506,827   80,620    3.216              82.7
+   1-3 m                            157,627   10,749    6.819              11.0
+   3-6 m                             25,299    4,208   16.633               4.3
+   >= 6 m                             7,317    1,893   25.871               1.9
+
+-- noisy rate by mean depth (zs - zmin)
+   class                          wet faces    noisy   rate %  share of noisy %
+   < 1 m                            245,873    6,066    2.467               6.2
+   1-3 m                            935,054   32,842    3.512              33.7
+   3-8 m                          1,019,796   49,976    4.901              51.3
+   >= 8 m                           496,347    8,586    1.730               8.8
+
+-- noisy rate by distance to a river source
+   class                          wet faces    noisy   rate %  share of noisy %
+   < 500 m                            2,896       10    0.345               0.0
+   0.5-2 km                          18,191    1,294    7.113               1.3
+   >= 2 km                        2,675,983   96,166    3.594              98.7
+
+-- noisy rate by distance to a weir vertex
+   class                          wet faces    noisy   rate %  share of noisy %
+   < 200 m                            8,869      207    2.334               0.2
+   0.2-1 km                          33,506      872    2.603               0.9
+   >= 1 km                        2,654,695   96,391    3.631              98.9
+
+-- noisy rate by distance to the forced boundary
+   class                          wet faces    noisy   rate %  share of noisy %
+   < 1 km                           148,989      350    0.235               0.4
+   1-5 km                           868,345   46,188    5.319              47.4
+   >= 5 km                        1,679,736   50,932    3.032              52.3
+
+-- noisy rate by sliver x contrast x jump
+   class                          wet faces    noisy   rate %  share of noisy %
+   sliver+contrast+jump               1,924      774   40.229               0.8
+   sliver+contrast, no jump           3,091      765   24.749               0.8
+   sliver, low contrast             206,876    9,756    4.716              10.0
+   not sliver, contrast              27,601    4,562   16.528               4.7
+   neither                        2,457,578   81,613    3.321              83.7
+
+-- 4971 clusters of noisy faces; top 40 by max J x sqrt(size)
+     maxJ     n       lon      lat levels        wfrac  contr jump    dsrc  depth
+    3.820  2185  -75.0344  40.0134 [np.int64(3), np.int64(4)]   1.00   0.96 T       2984   6.36
+    3.520   868  -75.1321  39.9173 [np.int64(3), np.int64(4)]   1.00   1.27 T       6424   9.33
+    4.154   494  -74.8742  40.0806 [np.int64(3), np.int64(4)]   1.00   1.76 T       8467   8.24
+    2.426  1152  -75.2141  39.8649 [np.int64(3), np.int64(4)]   1.00   0.62 T       6924   5.30
+    3.190   637  -75.1590  39.8858 [np.int64(3), np.int64(4)]   1.00   0.64 T       7074   6.41
+    3.456   347  -74.1158  40.8569 [np.int64(3), np.int64(4)]   0.86   0.00 T       2978   3.13
+    2.539   482  -75.2423  39.8559 [np.int64(3), np.int64(4)]   1.00   1.16 T       7737   7.67
+    3.311   276  -75.2281  39.8258 [np.int64(3), np.int64(4)]   1.00   0.00 T       9237   2.08
+    1.991   753  -74.1384  40.7386 [np.int64(3), np.int64(4)]   0.96   1.07 T       5825   3.01
+    3.351   262  -74.1121  40.7688 [np.int64(3), np.int64(4)]   0.99   0.00 T       5268   2.28
+    2.526   353  -75.0249  39.2344 [np.int64(3), np.int64(4)]   0.99   1.11 T      18555   6.91
+    3.091   209  -74.1326  40.8192 [np.int64(3), np.int64(4)]   0.83   0.00 T       4059   3.12
+    2.068   458  -74.0976  40.6479 [np.int64(3), np.int64(4)]   1.00   2.03 T       8409  12.69
+    4.183    75  -75.5557  39.7361 [np.int64(3), np.int64(4)]   0.76   1.36 T       3983   5.56
+    3.122   133  -74.1586  40.7654 [np.int64(3), np.int64(4)]   0.83   1.55 T       2415   3.37
+    2.070   261  -74.0825  40.7866 [np.int64(3), np.int64(4)]   0.93   0.59 T       7043   2.30
+    1.609   420  -75.2102  40.0154 [np.int64(3), np.int64(4)]   0.80   0.00 T       4557   2.29
+    1.413   535  -75.1904  39.8918 [np.int64(3), np.int64(4)]   1.00   0.12 T       5173   6.33
+    2.221   206  -74.4280  39.3887 [np.int64(3), np.int64(4)]   1.00   1.19 T       8737   6.66
+    1.379   521  -75.0996  39.9736 [np.int64(3), np.int64(4)]   1.00   0.94 T       4165  10.68
+    2.039   236  -75.1166  39.9667 [np.int64(3), np.int64(4)]   1.00   0.85 T       5385   9.25
+    3.247    76  -75.5125  39.1448 [np.int64(3), np.int64(4), np.int64(5)]   1.00   0.00 T       2035   2.10
+    2.758    99  -74.1233  40.8242 [np.int64(3), np.int64(4)]   0.87   0.80 T       5368   3.20
+    2.388   132  -74.3912  39.3961 [np.int64(3), np.int64(4)]   1.00   1.26 T      11326   5.92
+    2.716   102  -74.7950  40.2300 [np.int64(3), np.int64(4)]   1.00   0.00 T       1307   2.64
+    2.455   120  -74.1234  40.8389 [np.int64(3), np.int64(4)]   0.88   0.00 T       4848   3.24
+    1.530   305  -74.8980  40.0740 [np.int64(3), np.int64(4)]   1.00   1.02 T       6958   4.51
+    2.120   157  -73.9557  40.7386 [np.int64(3), np.int64(4)]   0.81   1.23 T      18509   5.96
+    1.209   478  -74.9358  38.9650 [np.int64(3), np.int64(4)]   0.90   0.53 T      38971   4.27
+    2.997    77  -75.3512  39.7113 [np.int64(3), np.int64(4)]   0.74   0.00 T       7514   2.08
+    3.485    56  -74.0361  40.8687 [np.int64(3), np.int64(4)]   0.67   0.00 T       4259   2.37
+    5.207    25  -74.7103  40.1574 [np.int64(3), np.int64(4)]   0.71   0.00 T       7997   2.39
+    2.530    97  -74.1498  40.6982 [np.int64(3), np.int64(4)]   0.91   0.67 T       6407  12.26
+    1.320   354  -74.2035  40.6185 [np.int64(3), np.int64(4)]   1.00   1.36 T       5476   4.97
+    1.581   243  -74.8469  40.0971 [np.int64(3), np.int64(4)]   1.00   3.43 T      11674   6.37
+    2.300   114  -74.9670  40.0581 [np.int64(3), np.int64(4)]   1.00   1.01 T       1144   2.94
+    0.637  1407  -75.3143  38.9408 [np.int64(3), np.int64(4)]   1.00   0.08 T      16380   1.46
+    2.620    83  -74.0579  40.8059 [np.int64(3), np.int64(4)]   1.00   0.00 T       9376   2.41
+    2.295   102  -74.2586  40.5139 [np.int64(3), np.int64(4)]   0.90   0.80 T       4007   2.03
+    1.284   315  -74.1879  39.8232 [np.int64(3), np.int64(4)]   0.83   0.01 T       4928   1.16
+   cluster sizes: 1 face 2806, 2-5 1426, 6-50 597, > 50 142
+
+wrote /cache/home/tpj8/nj_bight_sfincs/logs/gauge_jitter_2026-12-21/out/noisy_faces_map.png, noisy_faces.csv, face_jitter.npz
