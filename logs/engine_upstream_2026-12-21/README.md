@@ -121,7 +121,7 @@ The gate runs on the nj2w 2012 final bed, using the 2.1.0 premier's inputs with 
 - Built 12-21 (sha256 `b1a6cee4…a3a8`, stamp `diff=62fd1ec27e6a01e4`, log `/scratch/tpj8/sfincs-build/build_up-2c4301b6-seeds-1.log`).
 - **Repeat test: job 65680304** (`repeat.slurm`, 64 c, 6 h). Four 1 h cold cuts of the premier inputs run side by side: Q1 / Q2 on seeds, which must be bit-identical (`engine_gate compare` STRICT, exit 0), and P1 / P2 on stock, which are expected to differ through the unseeded draws. Results go to `out/repeat_*`. It is separate from the gate because SLURM spools a batch script at submit time, so an edit to `gate.slurm` would not have reached the queued job.
 
-## 5. Plan: the wavefront-sweep port (NOT started)
+## 5. Plan: the wavefront-sweep port (the plan as written; what was built is §6)
 
 Upstream's sweep (`snapwave_solver.f90` ~l. 891) has changed since swomp-2 was written:
 - **#462:** Neumann nodes are updated directly after their inner node WITHIN each sweep (inverse map
@@ -145,9 +145,102 @@ Upstream's sweep (`snapwave_solver.f90` ~l. 891) has changed since swomp-2 was w
 The order after that, as 12-18: flux form if the gate still shows spikes → readers / keys fixes in nj_sfincs →
 PRs against the work branch, rebased at the time.
 
+## 6. Sweep port — BUILT; toys BIT-IDENTICAL; real-domain + pace job 65687051 (`swomp.slurm`)
+
+### What (`nj-swomp_on_2c4301b-seeds.patch`, 689 lines, on the seeds tree)
+
+| | |
+|---|---|
+| source | `/scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp` (copy of the seeds tree, branch `nj-swomp-on-2c4301b-seeds`, uncommitted on 2c4301b; the patch is `diff -ru` seeds → swomp and reproduces the tree) |
+| binary | `~/nj_sandy_sfincs/sfincs-native/up-2c4301b6-seeds-swomp-1-gf11/bin/sfincs`, sha256 `43b2fd9e…211c`, stamp `diff=aed255ef3a948277`, same script / flags (`hpc/build_sfincs_native.sh`, gfortran 11.5, `-fopenmp -O3 -fallow-argument-mismatch -w`); log `/scratch/tpj8/sfincs-build/build_up-2c4301b6-seeds-swomp-1.log` |
+| Build-Revision | `… stable_snapwave_version nj-igseed-1 nj-wmseed-1 nj-swomp-1 nj-swomp-2` |
+| switch | unchanged from swomp-2: the level schedule is ON when threads > 1 and `NJ_SWOMP_WAVEFRONT` is unset, or `NJ_SWOMP_WAVEFRONT=1` (also at 1 thread); any other value = the serial sweep; always off with vegetation. Log line on the first call unchanged (`nj-swomp-2 wavefront sweep, levels per direction: …`, which `nj_sfincs.run.run_env` greps) |
+
+**The level schedule (`swomp_levels`), what changed against swomp-2:**
+- swomp-2 switched the schedule OFF whenever Neumann nodes existed (the copy into `kn` was the one write outside a
+  node's own entries). Upstream #462 moved that copy INTO the sweep (end of the inner node's body). The port
+  keeps it there, done by the thread that owns the inner node, and orders on the WRITER of each upwind location:
+  the node itself when inner, its inner node when it is a Neumann node (`neumannconnected`), nobody otherwise.
+  For every (reader k, writer w of an upwind node of k, w ≠ k), the one later in the serial order gets the strictly
+  higher level. That is **both** directions: a reader after w reads this sweep's copy (§5 item 2), and a reader
+  BEFORE w must read the previous sweep's copy, so it is held at a lower level than w (§5 item 2 missed this
+  anti-dependency). A node never orders against its own Neumann nodes (it reads them before it writes them).
+  A node with two writers (inner AND a Neumann node of another) cannot occur (inner = msk 1, Neumann = msk 3);
+  if it ever did, the port logs it and runs the serial sweep.
+- #463 needs no reduction: upstream keeps the held-back flag as a per-node array (`nofreeze(k)`), summed after
+  the sweep (`nnofreeze = sum(nofreeze)`), so each node writes only its own entry.
+- swomp-2's `Hk` hand-off (the scalar that leaked into the output loop) is gone: upstream recomputes `Hk` from
+  `H(k)` per node and nothing after the sweep reads it. Every per-node scalar and scratch array is private.
+- **An upstream race, fixed in the port:** upstream's start-of-sweep loop is ONE `omp parallel do` in which a
+  Neumann node copies `ee(:, kn)` while the thread that owns `kn` may be clipping it (`max(ee, waveps)`), so with
+  Neumann nodes and > 1 thread the copy depends on timing. The port runs that loop in three passes (Neumann nodes
+  with `kn > k`, then all other nodes, then Neumann nodes with `kn < k`), which is the serial index-order result
+  at any thread count; without Neumann nodes it is upstream's single loop. (Does not affect our domains: nj2w and
+  nj3r have no Neumann nodes, `snapwave_mask` ∈ {0, 1, 2}.)
+- **swomp-1 parts still needed on upstream, ported unchanged in intent:** the two refraction loops (per node), the
+  4 sorts (4-way), the `inner` loop, the wind re-initialisation loop (per node, `compute_celerities`), the
+  `eeold` / `eeold_ig` copy, `swomp_maxval` for `maxval(ee)` / `maxval(diff)` (+ the IG pair), `swomp_zero2`
+  first-touch zeroing, the parallel `make_theta_grid` / `update_wind_field` copies (`snapwave_boundaries.f90`,
+  the swomp-1 hunks applied with offset), and the chunked nearest-point search in `find_matching_cells`
+  (`sfincs_snapwave.f90`, by hand: upstream added `snapwave_extrapolated`). Not needed: the IG source term and
+  the output loops, which upstream already parallelised per node.
+
+### Acceptance
+
+Bit-identical here means `swomp_bitcmp.py`: every variable of `sfincs_map.nc` and `sfincs_his.nc` byte-equal
+(timing variables excepted), every restart file byte-equal, and the same SnapWave iteration lines. That is
+stricter than `engine_gate compare`'s STRICT (a 1e-6 m tolerance).
+
+**(a) + (b) toys: DONE, all BIT-IDENTICAL** (`out/swomp_toys_hal0404.txt`; runs in
+`/scratch/tpj8/engine_gate/engine_upstream_2026-12-21/swomp/toy_hal0404/`, run on hal0404 (emeraldrapids) at
+1–8 threads because the queue put the job at ~02:00). The toy is 4,560 faces on 2 quadtree levels (a refined
+nearshore band), with IG + a wavemaker. Four cases: as is; wind on with 5° bins; **Neumann sides**
+(`snapwave_mask` 3 on the 96 east- and west-edge cells, including where the level changes); Neumann + wind 5°.
+Each is compared against the serial seeds build at 1 thread:
+- the serial build at 8 threads;
+- the port at 1 thread (the serial path), at 1 thread with the level schedule forced on, and at 2, 4 and 8
+  threads.
+
+That is 24 of 24 bit-identical (18 / 74 / 18 / 134 iteration lines, 3 restart files each). Levels per direction:
+267 336 384 234 at 10°, 419 394 414 374 at 5°.
+- Negative control: Neumann vs no Neumann (serial build) DIFFERS (point_zs up to 5 cm), so the comparison sees
+  real differences.
+- ⚠️ **The toy cannot see the Neumann edges.** A diagnostic build with the Neumann writer edges cut was ALSO
+  bit-identical on both Neumann toys (`out/swomp_toys_hal0404_diag_noneuedge.txt`; the build has since been
+  deleted). Here every reader of a Neumann node also reads that node's inner node directly, so the constraint is
+  already there. The edges were therefore tested on their own: `swomp_levels_test.f90` (compiled from the
+  subroutine text, verbatim) runs 400 random graphs (n 50–450, 75 % inner, 60 % of the rest Neumann-connected to
+  a random inner node anywhere, random upwind pairs). It compares a nonlinear Gauss–Seidel update plus the #462
+  copy in serial order with the same update run level by level in REVERSED order within each level:
+  - full schedule: **0 / 400 differ**;
+  - Neumann edges cut: 399 / 400 differ;
+  - forward edges only (the §5 plan): 396 / 400 differ.
+
+  Output in `out/swomp_levels_test.txt`.
+
+**(b) at 16 / 64 threads, the real domains, and (c) pace: job 65687051** (`swomp.slurm`, 64 c, 200 G, 4 h,
+emeraldrapids like R0; expected start ~12-22 02:00). It replaces 65686355, which I cancelled while it was still
+pending (8 h limit, start ~03:35):
+- T: the toy matrix again, on one node, adding 16 and 64 threads → `out/swomp_toys.txt`.
+- W64: nj2w 1 h cold (breaking_fix spin = Q1's inputs; inp identical but `tstop`), port at 64 threads vs **Q1**
+  (seeds serial, 16 threads; Q1 = Q2 per job 65680304) → `out/swomp_W64_vs_Q1.txt`. Pace against **R0** (stock
+  serial, 64 threads, alone, hal0395 emeraldrapids): 3,780 s wall = 1,752 s "input" + 2,024 s simulation (SnapWave
+  1,955 s). The input is mostly upstream's serial MINVAL/MINLOC nearest-point search (swomp-1 fixed it on v2.3.3).
+- J64 / JS64: nj3r_bed2012b waves-on premier (`p4-premier+river-iv+struct-registry2012`, its inputs hard-linked
+  while job 65680919 runs it; the 30-min young-map guard waived because make never links outputs), 1 h cold, port
+  vs serial at 64 threads on the same node → `out/swomp_J64_vs_JS64.txt` + pace. 🔴 Upstream ignores
+  `snapwave_nj_fluxform` (ours), so this cut is upstream physics + gammax 2.
+- W16 last: the port at 16 threads vs Q1.
+
+**RESULT (W / J / pace): pending.**
+
 ## Disk (12-21)
 
 - Builds ~250 MB (`up-*` build dirs) and sources 0.5 GB under `/scratch/tpj8/sfincs-build/`.
 - The gate dirs hard-link their inputs. Each cut adds its own map (~2 GB per 12 h cut, less for the short ones),
   and `snapwave.upw` (4.6 GB) is deleted after every solve, so expect ≲ 12 GB in all. `du` is printed at the end
   of the job.
+- Sweep port (§6): about 0.9 GB of new files so far: the source tree `up-src-2c4301b-seeds-swomp` 348 M, its build
+  dir 137 M, the install 10 M, the toys 0.4 G. The W / J cut dirs hard-link their inputs (`du` shows 80 G, but
+  that is shared inodes). Job 65687051 adds about 1.5 G of maps plus up to 6 G of `snapwave.upw` while each cut
+  runs (deleted after each solve). The diagnostic no-Neumann-edge build has been deleted.

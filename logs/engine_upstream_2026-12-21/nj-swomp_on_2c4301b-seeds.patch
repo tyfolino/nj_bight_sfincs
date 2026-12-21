@@ -1,0 +1,689 @@
+diff -ru '--exclude=.git' up-src-2c4301b-seeds/source/src/sfincs_lib.f90 up-src-2c4301b-seeds-swomp/source/src/sfincs_lib.f90
+--- a/source/src/sfincs_lib.f90	2026-12-21 10:55:25.791611000 -0500
++++ b/source/src/sfincs_lib.f90	2026-12-21 13:39:11.432654788 -0500
+@@ -142,7 +142,7 @@
+    !
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    !
+-   build_revision = "$Rev: v2.5.1beta Hautacam+branch:stable_snapwave_version nj-igseed-1 nj-wmseed-1"
++   build_revision = "$Rev: v2.5.1beta Hautacam+branch:stable_snapwave_version nj-igseed-1 nj-wmseed-1 nj-swomp-1 nj-swomp-2"
+    build_date     = "$Date: 2026-12-18"
+    !
+    call write_startup_log()
+diff -ru '--exclude=.git' up-src-2c4301b-seeds/source/src/sfincs_snapwave.f90 up-src-2c4301b-seeds-swomp/source/src/sfincs_snapwave.f90
+--- a/source/src/sfincs_snapwave.f90	2026-12-21 10:55:25.650628880 -0500
++++ b/source/src/sfincs_snapwave.f90	2026-12-21 13:39:03.980049000 -0500
+@@ -252,6 +252,7 @@
+    !
+    use sfincs_data
+    use quadtree
++   !$ use omp_lib                ! nj-swomp-1
+    !
+    implicit none
+    !
+@@ -264,6 +265,12 @@
+    !
+    real*4 :: distances(np)
+    integer :: closest_index(1)
++   ! nj-swomp-1: per-thread partial minima for the nearest-point search
++   integer :: ith, nth, nteam, nteam_sh, i0, i1, ibest
++   real*4  :: dbest
++   logical :: gbest
++   real*4,  dimension(:), allocatable :: part_d
++   integer, dimension(:), allocatable :: part_i
+    !
+    logical :: nearest_warning
+    !   
+@@ -304,34 +311,74 @@
+              !
+              dstmin = 1.0e6
+              !
+-             ! Calculate the distance for each coordinate
+-             !$omp parallel &
+-             !$omp private ( ip, dst )
+-             !$omp do
+-             do ip = 1, np
++             ! nj-swomp-1: the distance loop was already parallel, but MINVAL and MINLOC over all np
++             ! SFINCS points ran serially once per band node (155,787 nodes on v4: ~25 of the 27
++             ! min "Time in input"). Now each thread keeps the FIRST minimum of its contiguous
++             ! chunk (same dst expression), and the chunks are combined in order with a strict
++             ! '<': that is MINVAL's value and MINLOC's first index exactly (NaNs skipped as
++             ! the intrinsics do; all-NaN leaves ipsf = 0 as before, since NaN < dstmin fails).
++             nth = 1
++             !$ nth = omp_get_max_threads()
++             if (.not. allocated(part_d)) allocate(part_d(nth), part_i(nth))
++             part_i   = 0
++             nteam_sh = 1
++             ! chunk bounds from the ACTUAL team size (the runtime may give fewer than nth)
++             !$omp parallel private(ith, nteam, i0, i1, ip, dst, dbest, ibest, gbest) num_threads(nth)
++             ith   = 0
++             nteam = 1
++             !$ ith   = omp_get_thread_num()
++             !$ nteam = omp_get_num_threads()
++             !$omp master
++             nteam_sh = nteam
++             !$omp end master
++             i0 = int((int(ith, 8)*np)/nteam) + 1
++             i1 = int((int(ith + 1, 8)*np)/nteam)
++             gbest = .false.
++             dbest = 0.0
++             ibest = 0
++             do ip = i0, i1
+                  !
+                  dst = sqrt((z_xz(ip) - xsw)**2 + (z_yz(ip) - ysw)**2)
+                  !
+-                 distances(ip) = dst
++                 if (.not. gbest) then
++                    if (dst == dst) then
++                       dbest = dst
++                       ibest = ip
++                       gbest = .true.
++                    endif
++                 elseif (dst < dbest) then
++                    dbest = dst
++                    ibest = ip
++                 endif
+                  !
+              enddo
+-             !$omp end do         
+-             !$omp end parallel             
++             part_d(ith + 1) = dbest
++             part_i(ith + 1) = ibest
++             !$omp end parallel
+              !
+-             ! Find the minimum distance
+-             min_distance = minval(distances)         
++             ! Find the minimum distance (combine the chunks in order)
++             ibest = 0
++             do ith = 1, nteam_sh
++                if (part_i(ith) == 0) cycle
++                if (ibest == 0) then
++                   min_distance = part_d(ith)
++                   ibest = part_i(ith)
++                elseif (part_d(ith) < min_distance) then
++                   min_distance = part_d(ith)
++                   ibest = part_i(ith)
++                endif
++             enddo
+              !
++             if (ibest > 0) then
+              if (min_distance < dstmin) then
+                  !
+-                 ! Find the index of the minimum distance
+-                 closest_index = minloc(distances)
+-                 !
+-                 ! To conform shapes
+-                 ipsf = closest_index(1)
++                 ! The (first) index of the minimum distance
++                 ipsf = ibest
+                  !
+                  snapwave_extrapolated(ipsw) = .true.
+                  !
+              endif       
++             endif
+              !        
+          endif         
+       endif
+diff -ru '--exclude=.git' up-src-2c4301b-seeds/source/src/snapwave/snapwave_boundaries.f90 up-src-2c4301b-seeds-swomp/source/src/snapwave/snapwave_boundaries.f90
+--- a/source/src/snapwave/snapwave_boundaries.f90	2026-12-21 10:55:25.664386649 -0500
++++ b/source/src/snapwave/snapwave_boundaries.f90	2026-12-21 13:38:51.001529344 -0500
+@@ -911,12 +911,15 @@
+    !
+    ! Initialize the distribution array of wind input
+    ! 
++   ! nj-swomp-1: per-node (the sum is within the node) -> OpenMP; u10dmean above stays serial
++   !$omp parallel do schedule(static) private(k, windspread360k)
+    do k = 1,no_nodes
+       windspread360k = (cos(theta360-u10dir(k)))**2.0
+       where(cos(theta360-u10dir(k))<0.0) windspread360k = 0.0
+       windspread360k = (windspread360k/sum(windspread360k))/dtheta ! normalized and converted to input per rad
+       windspread360(:,k) = windspread360k
+    enddo
++   !$omp end parallel do
+    !   
+ end subroutine update_wind_field
+ !
+@@ -948,10 +951,14 @@
+    enddo
+    !
+    do itheta = 1, ntheta
+-      !
+       theta(itheta) = theta360(i360(itheta))
+-      !
+-      do k = 1, no_nodes
++   enddo
++   !
++   ! nj-swomp-1: pure copies, now node-outer (was itheta-outer: stride-ntheta access over
++   ! ~6 x 72 x no_nodes words per call) and in parallel. Copies are exact in any order.
++   !$omp parallel do schedule(static) private(k, itheta)
++   do k = 1, no_nodes
++      do itheta = 1, ntheta
+          w(1, itheta, k)    = w360(1, i360(itheta), k)
+          w(2, itheta, k)    = w360(2, i360(itheta), k)
+          prev(1, itheta, k) = prev360(1, i360(itheta), k)
+@@ -960,13 +967,15 @@
+          !
+          windspreadfac(itheta, k) = windspread360(i360(itheta), k)
+       enddo
+-      !
+    enddo  
++   !$omp end parallel do
+    !
+    if (wind) then
+        !
+        ! initialization of distribution array of wind input
+        !
++       ! nj-swomp-1: per-node -> OpenMP
++       !$omp parallel do schedule(static) private(k)
+        do k = 1, no_nodes
+           windspreadfac(:,k)=(cos(theta-u10dir(k)))**mwind
+           where(cos(theta-u10dir(k))<0.0) windspreadfac(:,k)=0.0
+@@ -976,6 +985,7 @@
+              windspreadfac(:,k)=0.0
+           endif  
+        enddo
++       !$omp end parallel do
+        !
+    endif
+    !
+diff -ru '--exclude=.git' up-src-2c4301b-seeds/source/src/snapwave/snapwave_solver.f90 up-src-2c4301b-seeds-swomp/source/src/snapwave/snapwave_solver.f90
+--- a/source/src/snapwave/snapwave_solver.f90	2026-12-21 10:55:25.685612408 -0500
++++ b/source/src/snapwave/snapwave_solver.f90	2026-12-21 13:38:35.258616000 -0500
+@@ -180,16 +180,31 @@
+       enddo
+       !$omp end parallel do
+       !   
++      ! nj-swomp-1: the two O(ntheta*no_nodes) refraction loops, parallel over nodes. The
++      ! per-element expression is unchanged (itheta outer, node inner); sinhf has no libmvec
++      ! variant, so the node loop is scalar before and after. sin/cos(theta(itheta)) are
++      ! node-invariant scalars. The O(no_nodes) whole-array statements above stay serial ON
++      ! PURPOSE: gfortran vectorizes them with libmvec expf/powf, whose last bit differs from
++      ! scalar libm, so re-chunking them across threads could move elements between the vector
++      ! body and the scalar remainder.
+       do itheta = 1, ntheta
+          !
+-         ctheta(itheta,:)    = sig / sinh(min(2 * kwav * depth, 50.0)) * (dhdx * sin(theta(itheta)) - dhdy * cos(theta(itheta)))
++         !$omp parallel do schedule(static) private(k)
++         do k = 1, no_nodes
++            ctheta(itheta,k)    = sig(k) / sinh(min(2 * kwav(k) * depth(k), 50.0)) * (dhdx(k) * sin(theta(itheta)) - dhdy(k) * cos(theta(itheta)))
++         enddo
++         !$omp end parallel do
+          !
+       enddo
+       !
+       if (igwaves) then
+          !
+          do itheta = 1, ntheta
+-            ctheta_ig(itheta,:) = sigm_ig / sinh(min(2 * kwav_ig * depth, 50.0)) * (dhdx * sin(theta(itheta)) - dhdy * cos(theta(itheta)))
++            !$omp parallel do schedule(static) private(k)
++            do k = 1, no_nodes
++               ctheta_ig(itheta,k) = sigm_ig(k) / sinh(min(2 * kwav_ig(k) * depth(k), 50.0)) * (dhdx(k) * sin(theta(itheta)) - dhdy(k) * cos(theta(itheta)))
++            enddo
++            !$omp end parallel do
+          enddo
+          !
+       else
+@@ -404,6 +419,7 @@
+    use snapwave_infragravity, only: determine_infragravity_source_sink_term
+    use snapwave_vegetation, only: vegatt, momeqveg, swvegnonlin
+    use hpsort_eps, only: hpsort_eps_epw
++   !$ use omp_lib                ! nj-swomp-1
+    !
+    implicit none
+    !
+@@ -574,6 +590,18 @@
+    real*4                                     :: depthlimfac
+    real*4                                     :: waveps=0.0001
+    !
++   ! nj-swomp-2: wavefront (level) schedule of the Gauss-Seidel sweep -- see swomp_levels
++   logical                                    :: wavefront              ! run the sweep level by level, in parallel
++   integer, dimension(:,:), allocatable       :: lvorder                ! per sweep: serial positions, grouped by level
++   integer, dimension(:,:), allocatable       :: lvstart                ! per sweep: first slot of each level in lvorder
++   integer, dimension(4)                      :: nlev                   ! per sweep: number of levels
++   integer, dimension(4)                      :: nshare                 ! per sweep: nodes with two writers (0 expected)
++   integer                                    :: lv, ic, nthr
++   logical                                    :: has_neumann            ! any Neumann node connected
++   integer                                    :: ipass, ipk             ! start-of-sweep loop passes (Neumann order)
++   character(len=8)                           :: swenv
++   integer                                    :: swst
++   !
+    ! Allocate local arrays
+    !
+    waveps = 0.0001
+@@ -581,7 +609,7 @@
+    allocate(ok(no_nodes)); ok=0
+    allocate(nofreeze(no_nodes)); nofreeze=0
+    allocate(indx(no_nodes,4)); indx=0
+-   allocate(eeold(ntheta,no_nodes)); eeold=0.0
++   allocate(eeold(ntheta,no_nodes)); call swomp_zero2(eeold, ntheta, no_nodes)   ! nj-swomp-1
+    allocate(dee(ntheta)); dee=0.0
+    allocate(eeprev(ntheta)); eeprev=0.0
+    allocate(cgprev(ntheta)); cgprev=0.0
+@@ -602,11 +630,11 @@
+       allocate(DoverE_ig(no_nodes)); DoverE_ig=0.0
+       allocate(E_ig(no_nodes)); E_ig=waveps
+       allocate(sigm_ig(no_nodes)); sigm_ig=0.0
+-      allocate(depthprev(ntheta,no_nodes)); depthprev=0.0
+-      allocate(beta_local(ntheta,no_nodes)); beta_local=0.0
+-      allocate(alphaig_local(ntheta,no_nodes)); alphaig_local=0.0
+-      allocate(gam_local(ntheta,no_nodes)); gam_local=0.0
+-      allocate(eeold_ig(ntheta,no_nodes)); eeold_ig=0.0
++      allocate(depthprev(ntheta,no_nodes)); call swomp_zero2(depthprev, ntheta, no_nodes)          ! nj-swomp-1
++      allocate(beta_local(ntheta,no_nodes)); call swomp_zero2(beta_local, ntheta, no_nodes)        ! nj-swomp-1
++      allocate(alphaig_local(ntheta,no_nodes)); call swomp_zero2(alphaig_local, ntheta, no_nodes)  ! nj-swomp-1
++      allocate(gam_local(ntheta,no_nodes)); call swomp_zero2(gam_local, ntheta, no_nodes)          ! nj-swomp-1
++      allocate(eeold_ig(ntheta,no_nodes)); call swomp_zero2(eeold_ig, ntheta, no_nodes)            ! nj-swomp-1
+       allocate(diff_ig(no_nodes)); diff_ig=0.0
+       allocate(ok_ig(no_nodes)); ok_ig=0
+    endif
+@@ -620,7 +648,7 @@
+    !
+    allocate(diff(no_nodes)); diff=0.0
+    allocate(ra(no_nodes)); ra=0.0
+-   allocate(srcig_local(ntheta,no_nodes)); srcig_local = 0.0
++   allocate(srcig_local(ntheta,no_nodes)); call swomp_zero2(srcig_local, ntheta, no_nodes)   ! nj-swomp-1
+    !
+    ! Inverse of neumannconnected: for each inner node, the Neumann nodes connected to it
+    ! (entries neu_start(k) to neu_start(k + 1) - 1 of neu_list). Used to update the Neumann
+@@ -672,10 +700,10 @@
+    ok       = 0
+    nofreeze = 0
+    indx     = 0
+-   eemax    = maxval(ee)
++   eemax    = swomp_maxval(ee, ntheta*no_nodes)              ! nj-swomp-1: = maxval(ee), bit for bit
+    if (igwaves) then
+       ok_ig   = 0
+-      eemax_ig = maxval(ee_ig)
++      eemax_ig = swomp_maxval(ee_ig, ntheta*no_nodes)        ! nj-swomp-1
+    endif
+    dtheta = theta(2) - theta(1)
+    !
+@@ -728,6 +756,8 @@
+          !
+       enddo
+       !
++      ! nj-swomp-1: per node (each node writes only its own entries) -> OpenMP
++      !$omp parallel do schedule(static) private(k)
+       do k = 1, no_nodes
+          !
+          sig(k) = 2 * pi / Tp(k)
+@@ -740,22 +770,31 @@
+          call compute_celerities(depth(k), sig(k), sinth, costh, ntheta, gamma, dhdx(k), dhdy(k), sinhkh(k), Hmx(k), kwav(k), cg(k), ctheta(:,k))
+          !
+       enddo
++      !$omp end parallel do
+       !
+    endif
+-   !   
++   !
+    ! Sort coordinates in sweep directions (can we not do this already in snapwave_domain?)
+    !
+    shift = [0, 1, -1, 2]
+    !
++   ! nj-swomp-1: the four sorts are independent (each its own ra copy, its own indx column)
++   ! and each one stays the serial heapsort, so every permutation is bit-identical.
++   nthr = 1
++   !$ nthr = omp_get_max_threads()
++   !$omp parallel do schedule(static,1) private(sweep, ra) num_threads(min(4, nthr))
+    do sweep = 1, 4
+       !
+       ra = x * cos(thetamean + 0.5 * pi * shift(sweep)) + y * sin(thetamean + 0.5 * pi * shift(sweep))
+       call hpsort_eps_epw(no_nodes, ra , indx(:, sweep), 1.0e-6)
+       !
+    enddo
++   !$omp end parallel do
+    !
+    ! Set inner to false for all points at grid edge
+    !
++   ! nj-swomp-1: writes inner(k) only -> OpenMP
++   !$omp parallel do schedule(static) private(k, itheta, k1, k2)
+    do k = 1, no_nodes
+       !
+       do itheta = 1, ntheta
+@@ -778,6 +817,56 @@
+          !
+       enddo
+    enddo  
++   !$omp end parallel do
++   !
++   ! nj-swomp-2: the sweep visits nodes in indx order and reads ee / cg / ee_ig / aa of the
++   ! upwind nodes prev(:,:,k) from the arrays it writes (Gauss-Seidel): an upwind value written
++   ! EARLIER in the order gives this sweep's value, one written LATER the previous sweep's.
++   ! Since #462 a node also writes its Neumann nodes (neu_list: ee, ee_ig, and aa, cg with
++   ! wind), so the WRITER of a node's data is the node itself when inner, its inner node when
++   ! it is a Neumann node, and nobody otherwise. swomp_levels gives every inner node a level
++   ! such that for each pair (reader k, writer of j in prev(:,:,k)) the one later in the order
++   ! has the strictly higher level. Nodes of one level then share no data, and running the
++   ! levels in order -- nodes of a level in any order, on any thread -- reads exactly the
++   ! values the serial sweep reads; the Neumann copy stays with the node that owns it.
++   ! Serial = one level holding every position in order: the original loop, bit for bit.
++   ! On by default with > 1 thread; NJ_SWOMP_WAVEFRONT=1 forces it on (also at 1 thread),
++   ! any other value off. Off with vegetation (vegatt not audited for thread safety).
++   has_neumann = any(neumannconnected /= 0)
++   wavefront = .false.
++   !$ wavefront = nthr > 1
++   call get_environment_variable('NJ_SWOMP_WAVEFRONT', swenv, status=swst)
++   if (swst == 0) wavefront = (trim(swenv) == '1')
++   if (vegetation) wavefront = .false.
++   allocate(lvorder(no_nodes, 4), lvstart(no_nodes + 1, 4))
++   if (wavefront) then
++      !$omp parallel do schedule(static,1) private(sweep) num_threads(min(4, nthr))
++      do sweep = 1, 4
++         call swomp_levels(no_nodes, ntheta, prev, inner, neumannconnected, indx(:, sweep), &
++                           lvorder(:, sweep), lvstart(:, sweep), nlev(sweep), nshare(sweep))
++      enddo
++      !$omp end parallel do
++      if (any(nshare > 0)) then
++         ! a node written by two nodes (inner AND a Neumann node of another): not expected
++         ! (inner = msk 1, Neumann = msk 3); keep the serial sweep rather than guess an order
++         wavefront = .false.
++         write(logstr,'(a,i8,a)')'   nj-swomp-2: ', maxval(nshare), ' nodes with two writers -> serial sweep'
++         call write_log(logstr, 0)
++      elseif (callno == 1) then
++         write(logstr,'(a,4i8)')'   nj-swomp-2 wavefront sweep, levels per direction:', nlev
++         call write_log(logstr, 0)
++      endif
++   endif
++   if (.not. wavefront) then
++      do sweep = 1, 4
++         do ic = 1, no_nodes
++            lvorder(ic, sweep) = ic
++         enddo
++         lvstart(1, sweep) = 1
++         lvstart(2, sweep) = no_nodes + 1
++         nlev(sweep) = 1
++      enddo
++   endif
+    !
+    ! Start iteration
+    !
+@@ -793,9 +882,27 @@
+       !
+       ! At start of each sweep, compute E, H, E_ig and H_ig, and aa
+       !
+-      !$omp parallel do private(kn) schedule(static)
++      ! nj-swomp-2: upstream runs this loop as ONE parallel loop, in which a Neumann node k
++      ! copies ee(:, kn) while the thread that owns its inner node kn may be applying
++      ! ee(:, kn) = max(ee(:, kn), waveps) -- a race: the copy gets the clipped or the
++      ! unclipped value depending on timing (the serial loop gives the clipped value when
++      ! kn < k, the unclipped one when kn > k). With Neumann nodes the loop runs in three
++      ! passes, so that every thread count gives the serial (index-order) result:
++      ! (1) Neumann nodes whose inner node comes later (kn > k: they read ee(:, kn) before it
++      ! is clipped), (2) all other nodes, (3) Neumann nodes with kn < k (they read it after).
++      ! The loop body is unchanged. No Neumann nodes: one pass = upstream's loop.
++      !
++      do ipass = 1, merge(3, 1, has_neumann)
++      !$omp parallel do private(kn, ipk) schedule(static)
+       do k = 1, no_nodes
+          !
++         if (has_neumann) then
++            ipk = 2
++            if (neumannconnected(k) > k) ipk = 1
++            if (neumannconnected(k) /= 0 .and. neumannconnected(k) < k) ipk = 3
++            if (ipk /= ipass) cycle
++         endif
++         !
+          if (ok(k) == 1) cycle
+          !
+          ee(:, k) = max(ee(:, k), waveps)
+@@ -848,20 +955,16 @@
+          !
+       enddo
+       !$omp end parallel do
++      enddo
+       !
+       if (sweep == 1) then
+          !
+-         eeold = ee
+-         !
+-         if (igwaves) then
+-             !
+-             eeold_ig = ee_ig
+-             !
+-         endif
+-         !
++         ! nj-swomp-1: per-node copies (exact in any order) and the per-node sum -> one OpenMP loop
+          !$omp parallel do schedule(static)
+          do k = 1, no_nodes
+             !
++            eeold(:, k) = ee(:, k)
++            if (igwaves) eeold_ig(:, k) = ee_ig(:, k)
+             Eold(k) = sum(eeold(:, k))
+             !
+          enddo
+@@ -890,8 +993,18 @@
+       !
+       !  Loop over all points depending on sweep direction
+       !
+-      do count = 1, no_nodes
++      ! nj-swomp-2: level by level (see above); the body is unchanged. count = the node's
++      ! position in the serial order.
++      !$omp parallel if(wavefront) default(shared) &
++      !$omp private(lv, ic, count, k, k1, k2, kn, ineu, itheta, Ek, Hk, Ak, Ek_ig, Hk_ig, &
++      !$omp         uorbi, Dfk, Dwk, Dvegk, DwT, DwAk, depthlimfac, ek_nosink, dovere_target, &
++      !$omp         Dfk_ig, Dwk_ig, eeprev, cgprev, eeprev_ig, cgprev_ig, aaprev, &
++      !$omp         A, B, C, R, B_aa, R_aa, A_ig, B_ig, C_ig, R_ig)
++      do lv = 1, nlev(sweep)
++      !$omp do schedule(static)
++      do ic = lvstart(lv, sweep), lvstart(lv + 1, sweep) - 1
+          !
++         count = lvorder(ic, sweep)
+          k = indx(count, sweep)
+          !
+          ! Skip non-inner (boundary) nodes
+@@ -1261,6 +1374,9 @@
+          enddo
+          !
+       enddo
++      !$omp end do
++      enddo
++      !$omp end parallel
+       !
+       if (sweep==4) then
+          !
+@@ -1292,11 +1408,11 @@
+          ! Percentage of converged points
+          !
+          percok = sum(ok) / dble(no_nodes) * 100.0
+-         eemax  = maxval(ee)
++         eemax  = swomp_maxval(ee, ntheta*no_nodes)     ! nj-swomp-1: = maxval(ee), bit for bit
+          !
+          ! Relative maximum error
+          !
+-         error = maxval(diff) / eemax
++         error = swomp_maxval(diff, no_nodes) / eemax   ! nj-swomp-1
+          !
+          nnofreeze = sum(nofreeze)
+          !
+@@ -1323,8 +1439,8 @@
+             !$omp end parallel do
+             !
+             percok_ig = sum(ok_ig) / dble(no_nodes) * 100.0
+-            eemax_ig  = maxval(ee_ig)
+-            error_ig  = maxval(diff_ig) / eemax_ig
++            eemax_ig  = swomp_maxval(ee_ig, ntheta*no_nodes)     ! nj-swomp-1
++            error_ig  = swomp_maxval(diff_ig, no_nodes) / eemax_ig   ! nj-swomp-1
+             !
+             write(logstr,'(a,i6,a,f10.5,a,f7.2,a,f10.5,a,f7.2)')'   iteration ', iter / 4 , &
+                ' error = ', error,'   %ok = ', percok,'   error_ig = ', error_ig,'   %ok_ig = ', percok_ig
+@@ -1643,4 +1759,180 @@
+    t = real(dble(count) / dble(count_rate), 4)
+    end subroutine timer
+ 
++   ! ------------------------------------------------------------------------------------------
++   ! nj-swomp-1 / nj-swomp-2 helpers (ported onto upstream 2c4301b, 2026-12-21)
++   ! ------------------------------------------------------------------------------------------
++   subroutine swomp_zero2(a, n1, n2)
++   ! a = 0.0, column by column in parallel (also spreads the first-touch page faults)
++   implicit none
++   integer, intent(in)   :: n1, n2
++   real*4, intent(inout) :: a(n1, n2)
++   integer               :: j
++   !$omp parallel do schedule(static) private(j)
++   do j = 1, n2
++      a(:, j) = 0.0
++   enddo
++   !$omp end parallel do
++   end subroutine swomp_zero2
++
++   subroutine swomp_levels(n, ntheta, prev, inner, nconn, indx, order, start, nlev, nshare)
++   ! nj-swomp-2 (on upstream 2c4301b): level schedule of one sweep direction.
++   ! Writer of node j in the sweep: j itself when inner; its inner node nconn(j) when j is a
++   ! Neumann node whose inner node is inner (the #462 copy at the end of that node's body);
++   ! otherwise nobody (j is never written in the sweep and imposes nothing).
++   ! Visiting inner nodes in sweep order (c = position), each node k gets
++   ! level = max(lb(k), 1 + level of the writer of every upwind node j written EARLIER in the
++   ! order), then pushes lb = its level + 1 onto the writer of every upwind node written LATER
++   ! in the order. So for every pair (reader k, writer w of j in prev(:,:,k), w /= k) the one
++   ! later in the order has the strictly higher level: w earlier -> k reads w's value of this
++   ! sweep, w later -> k reads the previous sweep's, as in the serial sweep. A node never
++   ! orders against itself (it reads its own Neumann copy, if at all, before writing it).
++   ! nshare = nodes with two writers (inner AND a Neumann node of another node): the caller
++   ! then keeps the serial sweep.
++   ! Output: order(start(L):start(L+1)-1) = the positions of level L, ascending. One pass,
++   ! O(2*ntheta*n), integer only.
++   implicit none
++   integer, intent(in)  :: n, ntheta
++   integer, intent(in)  :: prev(2, ntheta, n), indx(n), nconn(n)
++   logical, intent(in)  :: inner(n)
++   integer, intent(out) :: order(n), start(n + 1), nlev, nshare
++   integer, allocatable :: pos(:), lev(:), lb(:), nxt(:), wr(:)
++   integer              :: c, k, j, m, it, L, wj
++   !
++   allocate(pos(n), lev(n), lb(n), wr(n))
++   do c = 1, n
++      pos(indx(c)) = c
++   enddo
++   nshare = 0
++   do j = 1, n
++      wr(j) = 0
++      if (inner(j)) wr(j) = j
++      if (nconn(j) > 0 .and. nconn(j) /= j) then
++         if (inner(nconn(j))) then
++            if (inner(j)) nshare = nshare + 1
++            wr(j) = nconn(j)
++         endif
++      endif
++   enddo
++   lev  = 0
++   lb   = 1
++   nlev = 0
++   do c = 1, n
++      k = indx(c)
++      if (.not. inner(k)) cycle
++      L = lb(k)
++      do it = 1, ntheta
++         do m = 1, 2
++            j = prev(m, it, k)
++            if (j < 1) cycle
++            wj = wr(j)
++            if (wj == 0 .or. wj == k) cycle
++            if (pos(wj) < c) L = max(L, lev(wj) + 1)
++         enddo
++      enddo
++      lev(k) = L
++      nlev   = max(nlev, L)
++      do it = 1, ntheta
++         do m = 1, 2
++            j = prev(m, it, k)
++            if (j < 1) cycle
++            wj = wr(j)
++            if (wj == 0 .or. wj == k) cycle
++            if (pos(wj) > c) lb(wj) = max(lb(wj), L + 1)
++         enddo
++      enddo
++   enddo
++   allocate(nxt(nlev + 1))
++   nxt = 0
++   do c = 1, n
++      k = indx(c)
++      if (inner(k)) nxt(lev(k)) = nxt(lev(k)) + 1
++   enddo
++   start(1) = 1
++   do L = 1, nlev
++      start(L + 1) = start(L) + nxt(L)
++   enddo
++   nxt(1:nlev) = start(1:nlev)
++   do c = 1, n
++      k = indx(c)
++      if (.not. inner(k)) cycle
++      order(nxt(lev(k))) = c
++      nxt(lev(k)) = nxt(lev(k)) + 1
++   enddo
++   deallocate(pos, lev, lb, nxt, wr)
++   end subroutine swomp_levels
++
++   real*4 function swomp_maxval(a, n)
++   ! MAXVAL(a) computed in parallel, bit-identical to gfortran's serial intrinsic:
++   ! the intrinsic takes the first non-NaN element (a >= -Inf), then replaces only on a
++   ! STRICTLY greater element, so it returns the FIRST maximum in array order (this matters
++   ! only for +0/-0) and skips NaNs; all-NaN -> NaN, empty -> -HUGE. Each contiguous chunk
++   ! does the same, and the chunk results are combined in chunk order with the same rule.
++   !$ use omp_lib
++   implicit none
++   integer, intent(in) :: n
++   real*4, intent(in)  :: a(n)
++   integer             :: nt, it, i, i0, i1
++   real*4              :: lim
++   logical             :: got
++   real*4,  allocatable :: part(:)
++   logical, allocatable :: pgot(:)
++   real*4, parameter   :: ninf = -huge(1.0_4)
++   !
++   nt = 1
++   !$ nt = omp_get_max_threads()
++   nt = max(1, min(nt, n / 65536))
++   allocate(part(nt), pgot(nt))
++   !$omp parallel do schedule(static,1) private(it, i, i0, i1, lim, got) num_threads(nt)
++   do it = 1, nt
++      i0  = int((int(it - 1, 8)*n)/nt) + 1
++      i1  = int((int(it, 8)*n)/nt)
++      got = .false.
++      lim = -ieee_inf()
++      do i = i0, i1
++         if (.not. got) then
++            if (a(i) >= lim) then
++               lim = a(i)
++               got = .true.
++            endif
++         elseif (a(i) > lim) then
++            lim = a(i)
++         endif
++      enddo
++      part(it) = lim
++      pgot(it) = got
++   enddo
++   !$omp end parallel do
++   got = .false.
++   lim = -ieee_inf()
++   do it = 1, nt
++      if (.not. pgot(it)) cycle
++      if (.not. got) then
++         lim = part(it)
++         got = .true.
++      elseif (part(it) > lim) then
++         lim = part(it)
++      endif
++   enddo
++   if (got) then
++      swomp_maxval = lim
++   elseif (n > 0) then
++      swomp_maxval = ieee_nan()
++   else
++      swomp_maxval = ninf
++   endif
++   deallocate(part, pgot)
++   contains
++      real*4 function ieee_inf()
++      real*4 :: big
++      big = huge(1.0_4)
++      ieee_inf = big*2.0
++      end function ieee_inf
++      real*4 function ieee_nan()
++      real*4 :: z
++      z = 0.0
++      ieee_nan = transfer(int(z'7FC00000', 4), 1.0_4)
++      end function ieee_nan
++   end function swomp_maxval
++
+ end module snapwave_solver 
