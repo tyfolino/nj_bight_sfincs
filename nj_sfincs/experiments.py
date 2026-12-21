@@ -2364,3 +2364,83 @@ for _dom, _base, _struct in (
     if _dom == "nj2w_bed2026_final":
         EXPERIMENTS_BY_DOMAIN[_dom].update(_paper_slr(_dom, _base, _bed))
 del _P201_12, _P201_26, _dom, _base, _struct
+
+
+# ── 2026-12-20: THE FIRST MODEL 3.0 RUNS (nj3r_bed2012; logs/nj3r_first_runs_2026-12-20/README.md) ──────────────────
+# The waves-off twin of nj2w_bed2012_final's `p4-nowaves+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+
+# weir-seabright` on the RULE-BUILT mesh + 2012 rule bed (the acceptance pair, STATUS GOAL 1). Same recipe, with every
+# domain-bound input swapped for nj3r's own: NACCS on nj3r's forced line (246 points = nj2's 244 + 11325 + 5475), the
+# 65 rule inflows from the USGS 15-min record (same builder as nj2's, gauges per the rule), and the structures COMPOSED
+# from the registry for 2012-10-29, gates shut (= nj2's 52 weir lines with the Keansburg 2010 crests and the Pews stop
+# logs open, + the Cohansey gate / check valve and the 7 adopted Gloucester culverts in the drn). Meteo = the NACCS
+# blend (covers the whole nj3r area); rain AORC v4 (64 far-west faces fall outside it and get none); CN v4.
+_NJ3R_BED12 = "nj3r_bed2012"
+_NJ3R_DIS_IV = DATA / "nj3r_design" / "discharge" / "sfincs_netsrcdisfile_sandy_iv_nj3r.nc"
+_NJ3R_WEIR_2012 = DATA / "nj3r_design" / "structures" / "sfincs_registry_2012-10-29_shut_nj3r.weir"
+_NJ3R_DRN_2012 = DATA / "nj3r_design" / "structures" / "sfincs_registry_2012-10-29_shut_nj3r.drn"
+_NJ2_TWIN = "p4-nowaves+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright"
+if _NJ3R_BED12 in _DOMAINS and HAS_DISCHARGE_FROM and _NJ2_TWIN in EXPERIMENTS_BY_DOMAIN.get("nj2w_bed2012_final", {}):
+    _tw = EXPERIMENTS_BY_DOMAIN["nj2w_bed2012_final"][_NJ2_TWIN]
+    _nw = replace(
+        _tw,
+        name=_paper_name("p4-nowaves", "river-iv", "struct-registry2012"),
+        description="FIRST MODEL 3.0 RUN (2026-12-20): waves off, rain on, on nj3r_bed2012 (rule mesh + 2012 rule bed). "
+        f"The twin of nj2w_bed2012_final/{_NJ2_TWIN} with nj3r's own NACCS line (naccs_sandy_nj3r, 246 points), 65 "
+        "rule inflows at 15 min, and the registry's 2012 storm structures. logs/nj3r_first_runs_2026-12-20/README.md.",
+        waterlevel_geodataset="naccs_sandy_nj3r",
+        n_waterlevel_support=246,
+        subgrid_from=_DOMAINS[_NJ3R_BED12].face_z_from,
+        discharge_from=_NJ3R_DIS_IV,
+        weir_from=_NJ3R_WEIR_2012,
+        drn_from=_NJ3R_DRN_2012,
+    )
+    EXPERIMENTS_BY_DOMAIN[_NJ3R_BED12] = {_nw.name: _nw}
+    # 12-21: the same arm on the 2012 bed rebuilt with rule C-T (the Shark River throat unpaved)
+    if "nj3r_bed2012b" in _DOMAINS:
+        _nb = replace(
+            _nw,
+            description="MODEL 3.0 SANDY RUN 2 (2026-12-21): the first run's arm on nj3r_bed2012b = the 2012 rule bed "
+            "rebuilt with rule C-T (an eHydro survey > 2 m below R2's lidar wins: Shark River throat). "
+            "logs/nj3r_bed2012b_2026-12-21/README.md.",
+            subgrid_from=_DOMAINS["nj3r_bed2012b"].face_z_from,
+        )
+        EXPERIMENTS_BY_DOMAIN["nj3r_bed2012b"] = {_nb.name: _nb}
+        # 12-21 (user: "Now, on miche-2"): THE MODEL 3.0 WAVES-ON PREMIER + its RAIN-OFF twin (MOTF maps surge, so the
+        # rain-off twin is the extent verdict; user 12-21). = run 2 with the 2.1.0 premier's SnapWave (CORA at 69 points,
+        # wind + IG + wavemaker, 5 deg bins, hourly, niter 200, fw 0.01) and the 12-18 3.0 setup (FINDINGS §64): the
+        # SnapWave area BY RULE (snapwave_domain "rule": Domain.snapwave_band + the ocean-connected footprint; no hand
+        # mask patch — the 2.x apex-hole closure is whatever the rule gives), flux form (snapwave_nj_fluxform 1), COLD
+        # start (no warm-start key), snapwave_gammax 2 written explicitly (= the engine default). The wavemaker = the
+        # same rule as 2.x (scripts/build_wavemaker_line.py, nj2's arguments) rebuilt on the 2012b bed. Solve on the
+        # MICHE-2 engine (…-swomp-2-miche-2-gf11), named by the job. logs/nj3r_waves_2026-12-21/README.md.
+        _p21 = EXPERIMENTS_BY_DOMAIN.get("nj2w_bed2012_final", {}).get(
+            "p4-premier+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright"
+        )
+        if _p21 is not None:
+            _w3 = replace(
+                _p21.waves,
+                snapwave_domain="rule",
+                wavemaker_line=DATA / "nj3r_design" / "wavemaker" / "nj3r_wavemaker_2012b_5m_mhw_snapbeach.geojson",
+                snapwave_nj_fluxform=1,
+                snapwave_gammax=2.0,
+            )
+            _pw = replace(
+                _nb,
+                name=_paper_name("p4-premier", "river-iv", "struct-registry2012"),
+                description="MODEL 3.0 WAVES-ON PREMIER (2026-12-21): run 2's arm on nj3r_bed2012b with SnapWave on — the "
+                "2.1.0 premier's wave forcing + the 12-18 3.0 setup (rule SnapWave area, flux form, cold start, gammax 2) "
+                "+ the rule wavemaker on the 2012b bed; miche-2 engine. Pair: nj2w_bed2012_final 2.1.0 premier; waves "
+                "effect: p4-nowaves+river-iv+struct-registry2012. logs/nj3r_waves_2026-12-21/README.md.",
+                waves=_w3,
+            )
+            _pr = replace(
+                _pw,
+                name=_paper_name("p4-premier", "rain-off", "river-iv", "struct-registry2012"),
+                description="The Model 3.0 waves-on premier with RAIN OFF (rivers on): the MOTF extent comparison (user "
+                "12-21). Pair: p4-premier+river-iv+struct-registry2012; 2.0: nj2w_bed2012_final's 2.1.0 rain-off twin.",
+                rain=False,
+            )
+            EXPERIMENTS_BY_DOMAIN["nj3r_bed2012b"].update({_pw.name: _pw, _pr.name: _pr})
+            del _w3, _pw, _pr
+        del _nb, _p21
+    del _tw, _nw

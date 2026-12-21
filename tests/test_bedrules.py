@@ -222,5 +222,63 @@ class TestLidarDateRule(unittest.TestCase):
         self.assertEqual([x.year for x in s], sorted((x.year for x in s), reverse=True))
 
 
+
+class TestAuditFixes(unittest.TestCase):
+    """The 12-20 Fable audit fixes (logs/fable_audit_bedrules_2026-12-20/REPORT.md F2-F4)."""
+
+    def test_r2_first_source_decides_even_when_it_refuses(self):
+        seen = np.zeros(3, bool)
+        trimmed_new = np.array([True, True, False])  # pixel 2: newest has no data
+        ok_new = np.array([True, False, False])  # pixel 1: newest says below MHHW
+        land = np.zeros(3, bool)
+        take, seen = br.r2_take(ok_new, trimmed_new, seen, land)
+        np.testing.assert_array_equal(take, [True, False, False])
+        take_old, seen = br.r2_take(np.ones(3, bool), np.ones(3, bool), seen, land)
+        np.testing.assert_array_equal(take_old, [False, False, True])  # only the void falls through
+
+    def test_r2_refusal_in_water_leaves_the_shoreface_open(self):
+        # re-check N1: a land lidar refuses its sea surface; the older topobathy lidar keeps the shoreface
+        water = np.array([False, True, True])
+        trimmed = np.ones(3, bool)
+        take, seen = br.r2_take(np.array([True, False, False]), trimmed, np.zeros(3, bool), water)
+        np.testing.assert_array_equal(take, [True, False, False])
+        np.testing.assert_array_equal(seen, [True, False, False])
+        take_old, _ = br.r2_take(np.array([True, True, False]), trimmed, seen, water)
+        np.testing.assert_array_equal(take_old, [False, True, False])
+
+    def test_r5_tidal_needs_the_pixel_below_high_water(self):
+        # table QA 12-20: a reach marked tidal by a 25 m minimum keeps its 10 m banks out of the tidal cut
+        tidal = np.array([True, True, True, False])
+        z = np.array([0.5, 1.2, 10.0, 0.0])
+        mhhw = np.array([1.0, 1.0, 1.0, 1.0])
+        np.testing.assert_array_equal(br.r5_tidal(tidal, z, mhhw, 0.25), [True, True, False, False])
+
+    def test_soundings_never_act_where_r2_painted(self):
+        """F2 (12-20) + C-T (12-21): on R2's lidar, only an eHydro survey > LIDAR_SURFACE_GAP_M below
+        it acts (a water-surface return); BlueTopo / ENC never do; off the lidar R3 runs as before."""
+        z = np.array([1.0, 1.0, 1.0, 1.0, 1.0])
+        src = np.full(5, br.BASE_ID, np.uint8)
+        prods = {"r2_lidar": np.array([0.1, -1.8, 0.5, np.nan, np.nan]),
+                 "r3_ehydro": np.array([-7.0, -2.3, np.nan, -3.0, np.nan]),
+                 "r3_enc": np.array([-5.0, -5.0, -3.0, -5.0, -5.0])}  # fmt: skip
+        water = np.ones(5, bool)
+        zz, ss = br.compose_products(z, src, prods.get, water, products=tuple(prods))
+        self.assertEqual(zz[0], -7.0)  # lidar +0.1 over a -7 m survey: the water surface -> survey
+        self.assertEqual(ss[0], br.BY_NAME["r3_ehydro"].id)
+        self.assertEqual(zz[1], -1.8)  # a 0.5 m gap is a bed difference, not a surface return: lidar
+        self.assertEqual(zz[2], 0.5)  # ENC never acts on the lidar, whatever the gap
+        self.assertEqual(zz[3], -3.0)  # off the lidar: eHydro paints, ENC (unsurveyed only) does not
+        self.assertEqual(zz[4], -5.0)
+        self.assertEqual(br.LIDAR_SURFACE_GAP_M, 2.0)
+
+    def test_r4_gap_cap(self):
+        t = np.array([-5.0, -1.0, -5.0, -1.0, -5.0])
+        anchor = np.array([True, False, True, False, True])
+        x = np.array([0.0, 500, 1000, 2500, 4000])
+        y = np.zeros(5)
+        idx, tgt = br.r4_sills(t, anchor, x, y, tol=0.1, max_gap=2000.0)
+        np.testing.assert_array_equal(idx, [1])  # the 1 km gap closes; the 3 km gap does not
+        np.testing.assert_array_equal(tgt, [-5.0])
+
 if __name__ == "__main__":
     unittest.main()

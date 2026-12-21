@@ -411,7 +411,10 @@ def _polys_on(gpkg: Path, shape, T, where=None):
     from rasterio.features import rasterize
 
     h, w = shape
-    bb = (T.c, T.f + h * T.e, T.c + w * T.a, T.f)
+    # bbox from the four outer corners: correct for any affine (a rotated subgrid lattice has b, d != 0
+    # and may run "up", e > 0, where (T.c, T.f + h*T.e, T.c + w*T.a, T.f) is inverted -> no polygons)
+    xs, ys = zip(*(T * (c, r) for c, r in ((0, 0), (w, 0), (0, h), (w, h))))
+    bb = (min(xs), min(ys), max(xs), max(ys))
     g = gpd.read_file(gpkg, bbox=bb)
     if where is not None and len(g):
         g = g[where(g)]
@@ -443,6 +446,7 @@ def r2_block(job):
     who = np.zeros((h, w), np.uint8)
     tally = {}
     n12 = None
+    seen = np.zeros((h, w), bool)  # pixels a higher-priority source already decided (bedrules.r2_take)
     for i, s in near:
         new = _read_on(s["vrt"], (h, w), T, Resampling.bilinear) * s["factor"]
         new[(new < -100) | (new > 2000)] = np.nan
@@ -453,11 +457,12 @@ def r2_block(job):
             if n12 is None:
                 n12 = _read_on(GEOID_GRIDS["GEOID12B"], (h, w), T, Resampling.bilinear)
             new = new + _read_on(GEOID_GRIDS[s["geoid"]], (h, w), T, Resampling.bilinear) - n12
-        ok = br.r2_accept(new, mhhw, water, shore, s["topobathy"]) & br.trim_edges(fin)
-        take = ok & np.isnan(z)
+        trimmed = br.trim_edges(fin)
+        ok = br.r2_accept(new, mhhw, water, shore, s["topobathy"])
+        take, seen = br.r2_take(ok, trimmed, seen, water)
         z[take] = new[take]
         who[take] = i + 1
-        tally[s["name"]] = dict(valid=int(fin.sum()), refused=int((fin & ~ok).sum()), taken=int(take.sum()))
+        tally[s["name"]] = dict(valid=int(fin.sum()), refused=int((trimmed & ~ok).sum()), taken=int(take.sum()))
     if not (who > 0).any():
         return r0, c0, None, None, tally
     return r0, c0, z, who, tally
@@ -981,6 +986,34 @@ def build_r3_dem_lower(date: str, outdir: Path, workers: int, box=None) -> None:
 # ------------------------------------------------------------------------------------- R6 lakes
 LAKE_COVER_MIN = 0.5  # a lidar source must cover half a lake polygon to set its pool
 LAKE_TIDAL_MAX = 0.5  # a lake with more than half its area in the tidal raster is tidal: no R6
+LAKE_CHUNK = 50  # lakes per pass-1 task
+_DS_CACHE: dict = {}  # path -> open rasterio dataset, one per R6 worker process
+
+
+def _r6_worker_init() -> None:
+    """R6 pass-1 worker: bound GDAL's block cache (default 5 % of the NODE's RAM, per process; the datasets
+    now stay open, so their blocks would stay cached) and let the VRT source pool hold every tile a worker
+    touches. Neither changes a value read."""
+    from rasterio.env import set_gdal_config
+
+    set_gdal_config("GDAL_CACHEMAX", 512 * 1024 * 1024)
+    set_gdal_config("GDAL_MAX_DATASET_POOL_SIZE", "450")
+
+
+def _read_on_cached(path, shape, T, resampling, nodata_out=np.nan, crs=None):
+    """``_read_on`` with the dataset kept open in this process (the identical reproject call). Re-opening
+    a VRT per lake re-opened its tiles, and a NED 1/9" tile is a deflated .img inside a zip (/vsizip/):
+    every re-open decompressed it from the start, ~0.2-1 s a read (logs/r6_speed_2026-12-20)."""
+    import rasterio
+    from rasterio.warp import reproject
+
+    ds = _DS_CACHE.get(str(path))
+    if ds is None:
+        ds = _DS_CACHE[str(path)] = rasterio.open(path)
+    a = np.full(shape, nodata_out, np.float32)
+    reproject(rasterio.band(ds, 1), a, src_nodata=ds.nodata, dst_transform=T, dst_crs=crs or f"EPSG:{EPSG}",
+              dst_nodata=nodata_out, resampling=resampling)  # fmt: skip
+    return a
 
 
 def lake_pool_rows(job):
@@ -1004,14 +1037,14 @@ def lake_pool_rows(job):
         if not n:
             rows.append(row)
             continue
-        tid = _read_on(OUT / "datums/tidal_nj3r.tif", (h, w), T, Resampling.nearest, nodata_out=0)
+        tid = _read_on_cached(OUT / "datums/tidal_nj3r.tif", (h, w), T, Resampling.nearest, nodata_out=0)
         row["tidal_frac"] = round(float((tid[inside] == 1).mean()), 3)
         n12 = None
         for s in srcs:
             b = s["bounds"]
             if not (b[0] < x0 + w * res and b[2] > x0 and b[1] < y1 and b[3] > y1 - h * res):
                 continue
-            a = _read_on(s["vrt"], (h, w), T, Resampling.bilinear) * s["factor"]
+            a = _read_on_cached(s["vrt"], (h, w), T, Resampling.bilinear) * s["factor"]
             a[(a < -100) | (a > 2000)] = np.nan
             v = a[inside]
             cov = float(np.isfinite(v).mean())
@@ -1019,8 +1052,8 @@ def lake_pool_rows(job):
                 continue
             if s["geoid"] != "GEOID12B":
                 if n12 is None:
-                    n12 = _read_on(GEOID_GRIDS["GEOID12B"], (h, w), T, Resampling.bilinear)
-                a = a + _read_on(GEOID_GRIDS[s["geoid"]], (h, w), T, Resampling.bilinear) - n12
+                    n12 = _read_on_cached(GEOID_GRIDS["GEOID12B"], (h, w), T, Resampling.bilinear)
+                a = a + _read_on_cached(GEOID_GRIDS[s["geoid"]], (h, w), T, Resampling.bilinear) - n12
                 v = a[inside]
             row.update(pool=float(np.nanmedian(v)), source=s["name"], cover=round(cov, 3))
             break
@@ -1063,10 +1096,17 @@ def build_r6_lakes(date: str, outdir: Path, workers: int, box=None) -> None:
     lk = gpd.read_file(OUT / "masks/lake.gpkg", bbox=bb)
     lk = lk[lk.geometry.notna() & ~lk.geometry.is_empty].reset_index(drop=True)
     items = list(zip(lk.Permanent_Identifier, lk.geometry))
-    chunks = [(items[i : i + 50], srcs, br.R2_RES) for i in range(0, len(items), 50)]
+    # Chunks along a Hilbert curve, so a worker's lakes share lidar tiles (each lake's pool is computed alone:
+    # the order changes no value); the rows go back to the NHD order before anything is written.
+    order = np.argsort(lk.geometry.hilbert_distance().to_numpy(), kind="stable")
+    walk = [items[k] for k in order]
+    chunks = [(walk[i : i + LAKE_CHUNK], srcs, br.R2_RES) for i in range(0, len(walk), LAKE_CHUNK)]
     log(f"[r6] {date}: {len(items):,} NHD lake / reservoir polygons, {len(chunks)} chunks")
-    with ProcessPoolExecutor(workers) as ex:
-        rows = [r for part in ex.map(lake_pool_rows, chunks) for r in part]
+    with ProcessPoolExecutor(workers, initializer=_r6_worker_init) as ex:
+        done = [r for part in ex.map(lake_pool_rows, chunks) for r in part]  # one row per lake, walk order
+    rows = [None] * len(items)
+    for k, r in zip(order, done, strict=True):
+        rows[k] = r
     t = pd.DataFrame(rows)
     lk = lk.merge(t, left_on="Permanent_Identifier", right_on="pid")
     lk["area"] = lk.geometry.area
@@ -1316,9 +1356,9 @@ def prep_r5() -> None:
 
 
 def r5_block(job):
-    """R5 on one block of pass 1: inside stream / canal polygons, a tidal bed still at or above MLLW goes
-    to MLLW - 1.2 m; a non-tidal bed that is still the R1 surface (no sounding, no lowering) goes down by
-    the channel's depth (prep_r5). Lower-only; src 50 marks it ASSUMED."""
+    """R5 on one block of pass 1: inside stream / canal polygons, an UNSURVEYED tidal bed still at or
+    above MLLW goes to MLLW - 1.2 m; an unsurveyed non-tidal bed (R1, or R3's DEM-lower minimum, both DEM
+    surfaces) goes down by the channel's depth (prep_r5). Lower-only; src 50 marks it ASSUMED."""
     import rasterio
     from rasterio.enums import Resampling
     from scipy.spatial import cKDTree
@@ -1338,13 +1378,16 @@ def r5_block(job):
     s1 = _read_on(p1 / "pass1_src.tif", (h, w), T, Resampling.nearest, nodata_out=0)
     tidal = _read_on(OUT / "datums/tidal_nj3r.tif", (h, w), T, Resampling.nearest, nodata_out=0) == 1
     mllw = _read_on(OUT / "datums/mllw_navd88_nj3r.tif", (h, w), T, Resampling.bilinear)
+    mhhw = _read_on(OUT / "datums/mhhw_navd88_nj3r.tif", (h, w), T, Resampling.bilinear)
+    tidal = br.r5_tidal(tidal, z, mhhw, TIDAL_TOL)  # per pixel, not the 25 m minimum (table QA 12-20)
     out = np.full((h, w), np.nan, np.float32)
     with np.errstate(invalid="ignore"):
         # unsurveyed only: a surveyed / charted bed (eHydro, BlueTopo, ENC) at or above MLLW is a
         # measurement, not a missing channel (12-20: 40 km2 of ENC 0-depth / drying areas were dug)
         t_hit = act & tidal & np.isfinite(mllw) & (z >= mllw) & ~np.isin(s1, (30, 31, 32))
     out[t_hit] = mllw[t_hit] - R5_TIDAL_BELOW_MLLW
-    n_hit = act & ~tidal & (s1 == br.BASE_ID)
+    # not a sounding (audit F1, 12-20): a DEM-lower pixel (33) is still a DEM water surface, not a bed
+    n_hit = act & ~tidal & ~np.isin(s1, (30, 31, 32))
     nn = 0
     if n_hit.any():
         S = src["samples"]
@@ -1553,7 +1596,8 @@ def r4_paint_block(job):
 
 def build_r4(date: str, outdir: Path, workers: int, box=None) -> None:
     """R4: along each tidal NHD level path inside stream / canal polygons, the thalweg between two
-    surveyed / charted samples that stands above BOTH is lowered to the shallower of the two."""
+    surveyed / charted samples at most ``bedrules.R4_MAX_GAP_M`` apart that stands above BOTH is lowered
+    to the shallower of the two."""
     from concurrent.futures import ProcessPoolExecutor
 
     import pandas as pd
@@ -1584,18 +1628,9 @@ def build_r4(date: str, outdir: Path, workers: int, box=None) -> None:
     S = S[np.isfinite(S.t)]
     sills = []
     for _, g in S.sort_values(["lp", "hs", "k"], ascending=[True, False, True]).groupby("lp", sort=False):
-        a = np.where(g.anchor.values)[0]
-        if len(a) < 2:
-            continue
-        tv = g.t.values
-        for i0, i1 in zip(a[:-1], a[1:]):
-            if i1 - i0 < 2:
-                continue
-            tgt = max(tv[i0], tv[i1])
-            mid = np.arange(i0 + 1, i1)
-            sel = mid[tv[mid] > tgt + R4_TOL]
-            if len(sel):
-                sills.append(np.c_[g.x.values[sel], g.y.values[sel], np.full(len(sel), tgt)])
+        sel, tgt = br.r4_sills(g.t.values, g.anchor.values, g.x.values, g.y.values, R4_TOL)
+        if len(sel):
+            sills.append(np.c_[g.x.values[sel], g.y.values[sel], tgt])
     G = np.vstack(sills) if sills else np.zeros((0, 3))
     log(f"[r4] {date}: {len(S):,} tidal-channel samples with a bed, {int(S.anchor.sum()):,} surveyed / charted; "
         f"{len(G):,} sill samples between anchors")  # fmt: skip

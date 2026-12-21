@@ -197,7 +197,10 @@ def aligned_pair(tm, vm, to, vo, t0, t1, dt_s):
 
 
 def xcorr_lag_minutes(
-    model: np.ndarray, obs: np.ndarray, dt_s: float, max_lag_min: float = PHASE_MAX_LAG_MIN
+    model: np.ndarray,
+    obs: np.ndarray,
+    dt_s: float,
+    max_lag_min: float = PHASE_MAX_LAG_MIN,
 ) -> float:
     """Lag (minutes, + = model LATER than obs) maximising detrended cross-correlation.
 
@@ -269,7 +272,11 @@ def peak_after_floor(times, values, floor=None, until=None):
 
 
 def wet_channel_cells(
-    model_dir: Path, lon: float, lat: float, epsg: int, radius: float = 150.0,
+    model_dir: Path,
+    lon: float,
+    lat: float,
+    epsg: int,
+    radius: float = 150.0,
     bed_max: float = -1.0,
 ):
     """Model face indices of wet channel cells within ``radius`` m of a gauge.
@@ -536,8 +543,12 @@ def simulated_mask(model_dir: Path, shape, transform):
         for i in range(xs.shape[0])
     )
     out = rasterize(
-        shapes, out_shape=tuple(shape), transform=transform,
-        fill=0, default_value=1, dtype="uint8",
+        shapes,
+        out_shape=tuple(shape),
+        transform=transform,
+        fill=0,
+        default_value=1,
+        dtype="uint8",
     ).astype(bool)
     if len(_SIMMASK_MEMO) >= _SIMMASK_MEMO_MAX:
         _SIMMASK_MEMO.pop(next(iter(_SIMMASK_MEMO)))
@@ -751,25 +762,109 @@ def downscale_floodmap_native(
     utils.build_overviews(fn=str(floodmap_fn), resample_method="nearest")
 
 
-def _open_north_up(fn, match=None):
+#: A frame within this many degrees of north-up keeps the north-up pixel rioxarray's default
+#: chose, the frame's x step ``|a|`` (= native x cos θ): every domain before nj3r is < 1 deg
+#: (v3 / v4 / nj2: 0.82 deg), so their pixel lattice does not move. Past it the native pixel.
+NORTH_UP_LEGACY_MAX_DEG = 2.0
+#: Margin the north-up grid keeps around the run's active faces (``active_bounds``).
+NORTH_UP_PAD_M = 5000.0
+
+
+def north_up_grid(
+    transform, width, height, bounds=None, anchor=None, anchor_size=None, crs=None
+):
+    """The north-up grid a ROTATED raster is warped onto: ``(affine, (ny, nx))``.
+
+    🔴 WHY NOT ``rio.reproject(crs)``'s OWN GRID (2026-12-21). rioxarray takes the source
+    bounds as ``(c, f, c + a*W, f + e*H)`` — the rotation terms ``b`` / ``d`` dropped — so
+    its north-up grid is the frame's diagonal only. On a 0.8 deg frame that cut thin
+    triangles off two edges (nj2w: 2,431 of 4.3 M active faces, the upper Hackensack at
+    40.93–40.95 N and 155 faces near 75.7 W); on nj3r's 39 deg frame it kept 76.3–74.75 W
+    and lost the coast: 2 of 251 marks scored, CSI 0.18 (job 65636670).
+
+    Here the grid covers the raster's TRUE footprint (all four corners of ``transform``),
+    cut to ``bounds`` (x0, y0, x1, y1) when given, on a lattice anchored at ``anchor``'s
+    origin (default ``transform``; pass the FULL raster's affine and ``(width, height)``
+    as ``anchor`` / ``anchor_size`` for a window, so windows and whole-raster reads share
+    pixels). Pixel and lattice: within ``NORTH_UP_LEGACY_MAX_DEG`` of north-up, EXACTLY the
+    grid rioxarray's default chose for the whole raster (GDAL's suggested warp output on
+    the rotation-free bounds: its pixel is ~|a| but not |a|), extended by whole pixels —
+    so an old domain's scored pixels do not move; past it the native pixel on the origin.
+    """
+    import math  # noqa: PLC0415
+
+    from affine import Affine  # noqa: PLC0415
+
+    t = Affine(*tuple(transform)[:6])
+    an = t if anchor is None else Affine(*tuple(anchor)[:6])
+    xs, ys = zip(*(t * p for p in ((0, 0), (width, 0), (0, height), (width, height))))
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    if bounds is not None:
+        bx0, by0, bx1, by1 = bounds
+        x0, x1, y0, y1 = max(x0, bx0), min(x1, bx1), max(y0, by0), min(y1, by1)
+        if x0 >= x1 or y0 >= y1:
+            raise ValueError(f"bounds {bounds} miss the raster's footprint")
+    rot = abs((math.degrees(math.atan2(an.d, an.a)) + 180.0) % 360.0 - 180.0)
+    if rot <= NORTH_UP_LEGACY_MAX_DEG:
+        from rasterio.warp import calculate_default_transform  # noqa: PLC0415
+
+        aw, ah = (width, height) if anchor_size is None else anchor_size
+        bx = sorted((an.c, an.c + an.a * aw))
+        by = sorted((an.f, an.f + an.e * ah))
+        crs = crs or "EPSG:32618"  # same CRS both sides: the result is CRS-free
+        leg, _, _ = calculate_default_transform(
+            crs, crs, aw, ah, left=bx[0], bottom=by[0], right=bx[1], top=by[1]
+        )
+        px, py, ox, oy = leg.a, -leg.e, leg.c, leg.f
+    else:
+        px = py = math.hypot(an.a, an.d)
+        ox, oy = an.c, an.f
+    eps = 1e-6
+    i0 = math.floor((x0 - ox) / px + eps)
+    i1 = math.ceil((x1 - ox) / px - eps)
+    j0 = math.floor((oy - y1) / py + eps)
+    j1 = math.ceil((oy - y0) / py - eps)
+    return Affine(px, 0.0, ox + i0 * px, 0.0, -py, oy - j0 * py), (j1 - j0, i1 - i0)
+
+
+def _source_window(transform, width, height, bounds, pad=2):
+    """Row / column slices of a (rotated) raster that cover ``bounds`` (x0, y0, x1, y1)."""
+    import math  # noqa: PLC0415
+
+    inv = ~transform
+    bx0, by0, bx1, by1 = bounds
+    cs, rs = zip(*(inv * (x, y) for x in (bx0, bx1) for y in (by0, by1)))
+    c0 = max(0, math.floor(min(cs)) - pad)
+    c1 = min(width, math.ceil(max(cs)) + pad)
+    r0 = max(0, math.floor(min(rs)) - pad)
+    r1 = min(height, math.ceil(max(rs)) + pad)
+    if c0 >= c1 or r0 >= r1:
+        raise ValueError(f"bounds {bounds} miss the raster")
+    return slice(r0, r1), slice(c0, c1)
+
+
+def _open_north_up(fn, match=None, bounds=None):
     """Read a ROTATED raster and de-rotate it to north-up (onto ``match``'s grid if given).
 
-    Same values as ``open_rasterio(fn, masked=True).rio.reproject(crs)`` /
-    ``.rio.reproject_match(match)`` — bit for bit (``logs/floodmap_fix_2026-11-12/``) —
-    at about a third of the peak memory, which the native-resolution floodmap needs
-    (v4: two ~60,000 x 80,000 grids where there was one 30,000 x 40,000):
+    Without ``match`` the grid is ``north_up_grid`` (the raster's true footprint, cut to
+    ``bounds``); with it, ``match``'s own grid. Either way only the source pixels that
+    grid needs are read (a window through the affine — never ``x0 + col*res``, CLAUDE.md
+    §5), and they are warped nearest, as ``rio.reproject`` / ``reproject_match`` do.
+
+    Memory (``logs/floodmap_fix_2026-11-12/``):
 
     * ``parse_coordinates=False``: on a rotated raster rioxarray otherwise builds 2-D
       float64 ``xc`` / ``yc`` arrays, 16 bytes per pixel on a 4-byte band — the largest
       allocation of the whole load. The reprojection reads the GeoTransform, not them.
-    * ``cache=False`` + ``del``: the rotated source is freed as soon as it is warped;
-      cached, it stayed resident beside its north-up copy.
+    * ``cache=False`` + ``del``: the rotated source is freed as soon as it is warped.
 
     Without parsed coordinates the warped array carries none, so its 1-D pixel-centre
-    ``x`` / ``y`` are put back from its transform (``match``'s, for a matched read) —
-    the scorers read ``rio.transform()`` off them.
+    ``x`` / ``y`` are put back from its transform — the scorers read ``rio.transform()``
+    off them.
     """
     import gc  # noqa: PLC0415
+
+    from affine import Affine  # noqa: PLC0415
 
     # rioxarray's own coordinate builder, so the coords are the ones reproject makes
     from rioxarray._spatial_utils import _generate_spatial_coords  # noqa: PLC0415
@@ -777,17 +872,67 @@ def _open_north_up(fn, match=None):
     src = rioxarray.open_rasterio(
         str(fn), masked=True, cache=False, parse_coordinates=False
     ).squeeze(drop=True)
-    if match is None:
-        out = src.rio.reproject(src.rio.crs)
-        dst_affine = out.rio.transform()
+    full_t = Affine(*tuple(src.rio.transform())[:6])
+    ny, nx = src.shape[-2:]
+    if match is not None:
+        dst_affine = Affine(*tuple(match.rio.transform())[:6])
+        shape = tuple(match.shape[-2:])
+        h, w = shape
+        xs, ys = zip(*(dst_affine * p for p in ((0, 0), (w, 0), (0, h), (w, h))))
+        want = (min(xs), min(ys), max(xs), max(ys))
     else:
-        out = src.rio.reproject_match(match)
-        dst_affine = match.rio.transform()
+        want = bounds
+    if want is not None:
+        rsl, csl = _source_window(full_t, nx, ny, want)
+        if (rsl.start, rsl.stop, csl.start, csl.stop) != (0, ny, 0, nx):
+            src = src.isel(y=rsl, x=csl)
+            src = src.rio.write_transform(
+                full_t * Affine.translation(csl.start, rsl.start)
+            )
+    if match is None:
+        h, w = src.shape[-2:]
+        dst_affine, shape = north_up_grid(
+            src.rio.transform(),
+            w,
+            h,
+            bounds=bounds,
+            anchor=full_t,
+            anchor_size=(nx, ny),
+            crs=src.rio.crs,
+        )
+    out = src.rio.reproject(src.rio.crs, transform=dst_affine, shape=shape)
     del src
     gc.collect()
     ny, nx = out.shape[-2:]
     return out.assign_coords(
         _generate_spatial_coords(affine=dst_affine, width=nx, height=ny)
+    )
+
+
+def active_bounds(model_dir: Path, pad: float = NORTH_UP_PAD_M):
+    """(x0, y0, x1, y1) of the run's ACTIVE faces (``msk > 0`` in ``sfincs_map.nc``), padded.
+
+    The north-up floodmap only needs to cover what ``simulated_mask`` can let through
+    (MOTF) and the marks on or near active faces; cutting it here keeps nj3r's 39 deg
+    frame (a 303 x 318 km bounding box) at a 173 x 265 km grid. None without a map file.
+    """
+    mp = Path(model_dir) / "sfincs_map.nc"
+    if not mp.is_file():
+        return None
+    with xr.open_dataset(mp) as ds:
+        msk = ds["msk"].values
+        fn = ds["mesh2d_face_nodes"].values
+        node_x = ds["mesh2d_node_x"].values
+        node_y = ds["mesh2d_node_y"].values
+    fn0 = fn - 1 if np.nanmin(fn) == 1 else fn
+    idx = fn0[np.where(msk.ravel() > 0)[0]]
+    idx = idx[np.isfinite(idx) & (idx >= 0)].astype("int64")
+    xs, ys = node_x[idx], node_y[idx]
+    return (
+        float(xs.min()) - pad,
+        float(ys.min()) - pad,
+        float(xs.max()) + pad,
+        float(ys.max()) + pad,
     )
 
 
@@ -944,7 +1089,9 @@ def load_floodmap(
     mod = None
     if need_model or force or not fresh:
         mod = SfincsModel(
-            str(model_dir), data_libs=[str(Path(data_dir) / "data_catalog.yml")], mode="r"
+            str(model_dir),
+            data_libs=[str(Path(data_dir) / "data_catalog.yml")],
+            mode="r",
         )
         read_output(mod)
 
@@ -972,7 +1119,8 @@ def load_floodmap(
         if fm.is_file() and not floodmap_is_native(fm, dep_p):
             _move_aside_pre_native(fm)
         os.replace(tmp_fn, floodmap_fn)
-    da_hmax = _open_north_up(floodmap_fn)  # de-rotate to north-up
+    # de-rotate to north-up, over the active faces (+ NORTH_UP_PAD_M) only
+    da_hmax = _open_north_up(floodmap_fn, bounds=active_bounds(model_dir))
 
     # ⚠️ Key on (device, inode), NOT on the path. `dedupe_experiment_inputs.py` HARDLINKS
     # identical subgrid tifs between arms, and Path.resolve() only collapses SYMlinks — so

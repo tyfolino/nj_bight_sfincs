@@ -2491,6 +2491,22 @@ naccs_sandy_nj2:
       YET (2026-11-14) - written by J2 step 4, logs/nj2_edges_2026-11-14/build_naccs_boundary_nj2.py on the frozen
       mesh (logs/nj2_freeze_2026-11-14/README.md).
 
+naccs_sandy_nj3r:
+  data_type: GeoDataset
+  uri: gtsm/naccs_sandy_nj3r.nc
+  driver:
+    name: geodataset_xarray
+    options: {}
+  metadata:
+    category: ocean
+    crs: 4326
+    unit: m+NAVD88
+    source: >-
+      NACCS/CHS ADCIRC storm 001 (Sandy) for nj3r (Model 3.0, rule-built): nj2's zip set (symlinks), screened to 2 km
+      of the FROZEN nj3r mask==2 cells (sea line = nj2's + save point 11325, + cd_canal / hudson / hell_gate), dry and
+      shallow (< 8 m open coast) points dropped, MSL(1992)->NAVD88 from VDatum's grids (Sandy Hook anchor -0.004 m).
+      246 support points. logs/nj3r_first_runs_2026-12-20/build_naccs_boundary_nj3r.py (2026-12-20).
+
 # ── MODEL 2.0, 2026 BED (nj2_bed2026; logs/nj2_bed2026_2026-11-14/README.md, added 2026-11-17) ──────────────
 # Keys build_nj2_2026.slurm's recipe reads. The first four are WRITTEN BY that job (P1-P5) and do not exist
 # until it runs; the rest exist now. The 2012 bed reads none of these.

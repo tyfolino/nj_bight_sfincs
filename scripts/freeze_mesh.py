@@ -9,6 +9,9 @@ Usage
 -----
     NJ_DOMAIN=<domain> python scripts/freeze_mesh.py        # -> data/frozen_mesh_<mesh_key>
     NJ_DOMAIN=<domain> python scripts/freeze_mesh.py DIR    # custom location
+    NJ_DOMAIN=nj3r python scripts/freeze_mesh.py --mesh-only [DIR]
+        # grid + face z + mask + obs only; the subgrid tables come per bed date from
+        # scripts/build_subgrid_compose.py (nj3r, 2026-12-20)
 
 The output path is keyed on the domain's ``mesh_key``, matching ``BaseConfig.frozen_mesh``,
 so a build cannot land on another domain's mesh by omission.
@@ -39,7 +42,10 @@ from nj_sfincs import model
 from nj_sfincs.config import ROOT, BaseConfig
 
 
-def main(out: str | None = None) -> int:
+def main(*argv: str) -> int:
+    mesh_only = "--mesh-only" in argv
+    rest = [a for a in argv if a != "--mesh-only"]
+    out = rest[0] if rest else None
     dom = _domain.active()
     out_path = Path(out) if out else dom.frozen_mesh_dir()
     if not out_path.is_absolute():
@@ -55,7 +61,7 @@ def main(out: str | None = None) -> int:
     # frozen_mesh=None so build_static actually BUILDS (it copies otherwise).
     base = replace(BaseConfig(), frozen_mesh=None)
     print(f"Building canonical static mesh -> {out_path} (this is the CPU peak) ...")
-    model.build_static(base, out_path)
+    model.build_static(base, out_path, mesh_only=mesh_only)
     print(f"Done. It is now the default for domain {dom.name!r}.")
     return 0
 

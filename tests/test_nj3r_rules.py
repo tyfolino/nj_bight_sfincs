@@ -45,9 +45,17 @@ class TestSampleRaster(unittest.TestCase):
         cls.tmp = Path(tempfile.mkdtemp(prefix="nj3r_rules_"))
         cls.tif = cls.tmp / "lev.tif"
         a = np.arange(12, dtype="float32").reshape(3, 4)  # rows top->bottom
-        with rasterio.open(cls.tif, "w", driver="GTiff", width=4, height=3, count=1,
-                           dtype="float32", crs=f"EPSG:{EPSG}",
-                           transform=from_origin(500_000, 4_400_300, 100, 100)) as dst:
+        with rasterio.open(
+            cls.tif,
+            "w",
+            driver="GTiff",
+            width=4,
+            height=3,
+            count=1,
+            dtype="float32",
+            crs=f"EPSG:{EPSG}",
+            transform=from_origin(500_000, 4_400_300, 100, 100),
+        ) as dst:
             dst.write(a, 1)
 
     @classmethod
@@ -70,14 +78,20 @@ class TestFrameRegion(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp(prefix="nj3r_frame_"))
         self.region = self.tmp / "region.geojson"
         self.band = self.tmp / "band.geojson"
-        gpd.GeoDataFrame(geometry=[shapely.box(-74.2, 39.5, -74.1, 39.6)], crs=4326).to_file(self.region)
-        gpd.GeoDataFrame(geometry=[shapely.box(-74.05, 39.5, -73.9, 39.6)], crs=4326).to_file(self.band)
+        gpd.GeoDataFrame(
+            geometry=[shapely.box(-74.2, 39.5, -74.1, 39.6)], crs=4326
+        ).to_file(self.region)
+        gpd.GeoDataFrame(
+            geometry=[shapely.box(-74.05, 39.5, -73.9, 39.6)], crs=4326
+        ).to_file(self.band)
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def test_no_extra_is_the_region_itself(self):
-        self.assertEqual(model.frame_region_file(self.region, (), self.tmp / "out"), self.region)
+        self.assertEqual(
+            model.frame_region_file(self.region, (), self.tmp / "out"), self.region
+        )
         self.assertFalse((self.tmp / "out").exists())
 
     def test_union_covers_both(self):
@@ -89,6 +103,33 @@ class TestFrameRegion(unittest.TestCase):
         self.assertTrue(g.contains(shapely.Point(-74.15, 39.55)))
         self.assertTrue(g.contains(shapely.Point(-73.95, 39.55)))
         self.assertAlmostEqual(gpd.read_file(self.region).union_all().bounds[2], -74.1)
+
+
+class TestGateElevation(unittest.TestCase):
+    """The refinement gate list falls back to the face-z list (every domain before nj3r)."""
+
+    def test_fallback_and_override(self):
+        from dataclasses import replace
+        from unittest import mock
+
+        from nj_sfincs import domain as D
+        from nj_sfincs.config import BaseConfig
+
+        with mock.patch.dict("os.environ", {"NJ_DOMAIN": "v1_monmouth"}):
+            b = BaseConfig()
+        self.assertIsNone(D.DOMAINS["v1_monmouth"].gate_elevation_list)
+        self.assertEqual(b.gate_elevation(), b.coarse_elevation())
+        g = ({"elevation": "gate.tif"},)
+        self.assertEqual(
+            replace(b, gate_elevation_list=g).gate_elevation(), [dict(g[0])]
+        )
+
+    def test_nj3r_gates_on_the_rule_bed_alone(self):
+        from nj_sfincs import domain as D
+
+        d = D.DOMAINS["nj3r"]
+        self.assertEqual(len(d.gate_elevation_list), 1)
+        self.assertEqual(d.gate_elevation_list[0], d.coarse_elevation_list[0])
 
 
 if __name__ == "__main__":

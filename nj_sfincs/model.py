@@ -1178,7 +1178,11 @@ def apply_mask_and_boundary(
         print(
             f"[mask] edge rule: {_n} free-outflow faces below the fill level -> closed; "
             f"{int((mask == 3).sum())} stay open (above it)"
-            + (f"; {_off} outflow faces off the level raster, left open" if _off else "")
+            + (
+                f"; {_off} outflow faces off the level raster, left open"
+                if _off
+                else ""
+            )
         )
 
     # 5c. SEAL ANY FREE-OUTFLOW BC THAT LANDS ON OPEN WATER -------------------
@@ -1240,7 +1244,10 @@ def apply_mask_and_boundary(
 
 
 def build_static(
-    base: BaseConfig, template_dir: Path, skip_subgrid: bool = False
+    base: BaseConfig,
+    template_dir: Path,
+    skip_subgrid: bool = False,
+    mesh_only: bool = False,
 ) -> None:
     """Build grid/elevation/mask/subgrid and write to ``template_dir``.
 
@@ -1319,8 +1326,8 @@ def build_static(
         crs=base.crs,
         refinement_polygons=refinement_gdf,
         # ⚠️ Refinement GATING only (zmin/zmax per polygon) — see
-        # Domain.coarse_elevation_list. The bed itself is `base.elevation()` below.
-        elevation_list=base.coarse_elevation(),
+        # Domain.gate_elevation_list. The bed itself is `base.elevation()` below.
+        elevation_list=base.gate_elevation(),
         pad_cells=dom.frame_pad_cells,
     )
 
@@ -1379,6 +1386,16 @@ def build_static(
             mask=sf.quadtree_grid.data["mask"].values,
             level=sf.quadtree_grid.data["level"].values,
         )
+        del sf
+        gc.collect()
+        return
+
+    if mesh_only:
+        # The MESH freeze of a domain whose subgrid tables come from elsewhere (nj3r,
+        # 2026-12-20: one table set per bed date from nj_sfincs/subgrid_compose.py):
+        # grid + face z + mask + obs + sfincs.inp, no roughness, no subgrid.
+        print("[build_static] mesh_only=True — writing grid/mask/obs, no subgrid")
+        sf.write()
         del sf
         gc.collect()
         return
@@ -1635,7 +1652,9 @@ def apply_cold_start(model_dir: Path, cs) -> dict:
         if k not in keys:
             raise SystemExit(f"cold_start: {inp} has no {k}")
     if "rstfile" in keys:
-        raise SystemExit(f"cold_start: {inp} resumes from {keys['rstfile']} — not a cold start")
+        raise SystemExit(
+            f"cold_start: {inp} resumes from {keys['rstfile']} — not a cold start"
+        )
     tref, t0_old, tstop, t0 = (
         _t(keys["tref"]),
         _t(keys["tstart"]),
@@ -1643,7 +1662,9 @@ def apply_cold_start(model_dir: Path, cs) -> dict:
         _t(cs.tstart),
     )
     if not (tref <= t0 < tstop):
-        raise SystemExit(f"cold_start: tstart {t0} outside [tref {tref}, tstop {tstop})")
+        raise SystemExit(
+            f"cold_start: tstart {t0} outside [tref {tref}, tstop {tstop})"
+        )
     if cs.dtmaxout <= 0 or RESTART_DT_S % cs.dtmaxout:
         raise SystemExit(
             f"cold_start: dtmaxout {cs.dtmaxout} must divide the restart cadence {RESTART_DT_S}"
@@ -1672,7 +1693,9 @@ def apply_cold_start(model_dir: Path, cs) -> dict:
     prov = model_dir / "provenance.txt"
     text = prov.read_text() if prov.exists() else ""
     prov.unlink(missing_ok=True)
-    prov.write_text(text + ("" if text.endswith("\n") or not text else "\n") + line + "\n")
+    prov.write_text(
+        text + ("" if text.endswith("\n") or not text else "\n") + line + "\n"
+    )
     print(f"[cold_start] {line}", flush=True)
     return rec
 
@@ -2235,6 +2258,7 @@ def add_waves(wcfg: WaveConfig, base: BaseConfig, sf: SfincsModel) -> dict:
                 "storefw": wcfg.storefw,
             }
         )
+    cfg.update(engine_wave_keys(wcfg))
     sf.config.update(cfg)
 
     return {
@@ -2245,6 +2269,19 @@ def add_waves(wcfg: WaveConfig, base: BaseConfig, sf: SfincsModel) -> dict:
         "wd": snapwave_wd,
         "ds": snapwave_ds,
     }
+
+
+def engine_wave_keys(wcfg: WaveConfig) -> dict:
+    """Our patched engine's SnapWave keys (the ``…-miche-2`` build), only those an arm SETS.
+
+    Empty for every arm that sets neither, so their staged inps are unchanged (2026-12-21).
+    """
+    out = {}
+    if wcfg.snapwave_nj_fluxform:
+        out["snapwave_nj_fluxform"] = int(wcfg.snapwave_nj_fluxform)
+    if wcfg.snapwave_gammax is not None:
+        out["snapwave_gammax"] = float(wcfg.snapwave_gammax)
+    return out
 
 
 def set_inp_keys(inp: Path, kv: dict) -> None:

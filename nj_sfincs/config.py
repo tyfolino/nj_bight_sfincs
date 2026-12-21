@@ -160,6 +160,10 @@ class BaseConfig:
     coarse_elevation_list: tuple[dict, ...] | None = field(
         default_factory=lambda: _domain.active().coarse_elevation_list
     )
+    #: See Domain.gate_elevation_list. Falls back to `coarse_elevation_list`.
+    gate_elevation_list: tuple[dict, ...] | None = field(
+        default_factory=lambda: _domain.active().gate_elevation_list
+    )
     # ── Simulation window (Hurricane Sandy) ──────────────────────────────────
     tref: datetime = datetime(2012, 10, 28)
     tstart: datetime = datetime(2012, 10, 28)
@@ -187,8 +191,14 @@ class BaseConfig:
         return [dict(d) for d in self.elevation_list]
 
     def coarse_elevation(self) -> list[dict]:
-        """The list the quadtree refinement gates on (the bed itself by default)."""
+        """The list face z is merged from (the bed itself by default)."""
         return [dict(d) for d in (self.coarse_elevation_list or self.elevation_list)]
+
+    def gate_elevation(self) -> list[dict]:
+        """The list the refinement zmin/zmax gate reads (the face-z list by default)."""
+        if self.gate_elevation_list:
+            return [dict(d) for d in self.gate_elevation_list]
+        return self.coarse_elevation()
 
 
 @dataclass(frozen=True)
@@ -287,6 +297,13 @@ class WaveConfig:
     #: grid the premier runs on — without it, switching wind off would ALSO narrow the
     #: sector to ±90° around the boundary mean direction, and a one-flag test would be two.
     snapwave_sector: int | None = None
+    #: ENGINE keys of our patched SnapWave (the ``…-miche-2`` build; 2026-12-21, the Model 3.0 premier). Written only
+    #: when set, so every pre-existing arm's inp is unchanged; ``repr=False`` keeps their repr byte-identical. An
+    #: engine without the patch ignores both keys, so the arm must be solved on the miche-2 binary (the job states it).
+    #: ``snapwave_nj_fluxform`` 1 = the flux-form update (FINDINGS §64, the 12-18 3.0 setup); ``snapwave_gammax`` =
+    #: the height ceiling Hrms <= gammax * h, the engine's default 2.0 when None (§64: a NUMERICAL SAFEGUARD).
+    snapwave_nj_fluxform: int = field(default=0, repr=False)
+    snapwave_gammax: float | None = field(default=None, repr=False)
 
     def sector(self) -> int:
         """Directional sector: full circle when wind can grow waves any way."""
@@ -583,7 +600,9 @@ class Experiment:
     #: force several arms' cells: which arms read each point is RECORDED in ``boundary_point_offsets.json`` (+ one
     #: ``provenance.txt`` line), not refused. The start is not changed. ``repr=False`` keeps every pre-existing arm's
     #: repr byte-identical. ``None`` = the boundary as built.
-    boundary_point_offsets: BoundaryPointOffsets | None = field(default=None, repr=False)
+    boundary_point_offsets: BoundaryPointOffsets | None = field(
+        default=None, repr=False
+    )
     #: ``storm-*`` ARMS ONLY (2026-11-24, Irene on Model 2.0.0). Another storm's window and forcing on the
     #: template's domain (``nj_sfincs/storm.py``): every forcing file is REPLACED on the staged copy and checked
     #: (``storm.verify_staged``: window, coverage, no template forcing file survives), the storm's validation

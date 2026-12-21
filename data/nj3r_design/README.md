@@ -13,6 +13,7 @@ them. There are no hand edits: each file comes from one script, run on public da
 | `inflows_nj3r.csv` | the 65 inflow gauges by rule + their inflow points | `step1/gauges_rule_nj3.py` → `step1c_tables.py` |
 | `table_s1_nj3r.csv` | Table S1 (where the model ends on water) | `step1/step1c_tables.py` |
 | `refinement_nj3r.geojson` | the 6,179 refinement polygons (Table S3), 45 MB | `step1d/build_refinement_rules.py` |
+| `wavemaker/nj3r_wavemaker_2012b_5m_mhw_snapbeach.geojson` | the wavemaker line on the 2012b bed (12-21): 2.x's rule, "5 m below MHW" on the σ 400 m bed, snapped seaward of the beach, open coast south of Sandy Hook; 8 pieces, 157.2 km (+ its `.report.csv`) | `scripts/build_wavemaker_line.py` (nj2's arguments; `logs/nj3r_waves_2026-12-21/README.md`) |
 | `fill_level_nj3r.tif` | the edge-rule level: NACCS Sandy peak (nearest wet save point, NAVD88) + 3 m, 100 m | `step1/fill_level_nj3.py` |
 
 **Refreshed 2026-12-20 on the rule-built bed (Step 2):** the Step 1 chain re-run in

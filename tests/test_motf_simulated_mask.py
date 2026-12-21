@@ -100,11 +100,16 @@ class TestMotfSimulatedMask(unittest.TestCase):
         moves with it, and the REBASELINED note there is the thing to read.
         """
         m = self._score("v1_monmouth", "faber-waves-premier")
-        self.assertGreater(m["motf_km2_unsim_modwet"], 3.0)  # 3.68 -> 3.57 km²
-        # re-baselined 2026-11-12: native 3.125 m floodmap (overview bug), old CSI 0.6842
-        self.assertAlmostEqual(m["motf_csi"], 0.6804256557342977, places=9)
-        self.assertAlmostEqual(m["motf_pod"], 0.7914435121544824, places=9)
-        self.assertAlmostEqual(m["motf_far"], 0.1709186257626643, places=9)
+        # 2026-12-21: the 3.57 km² this used to pin was ~all MOTF pixels OFF the north-up
+        # map reading its edge pixel (verify_port.py REBASELINED_NORTHUP); what is left
+        # is the real bleed onto simulated-mask gaps
+        self.assertLess(m["motf_km2_unsim_modwet"], 0.01)
+        self.assertEqual(m["motf_km2_off_map"], 0.0)
+        # re-baselined 2026-11-12 (native floodmap, old CSI 0.6842) and 2026-12-21
+        # (north-up grid on the true footprint + off-map pixels unscored, was 0.6804257)
+        self.assertAlmostEqual(m["motf_csi"], 0.6802981492414714, places=9)
+        self.assertAlmostEqual(m["motf_pod"], 0.78806046706983, places=9)
+        self.assertAlmostEqual(m["motf_far"], 0.16736439466532618, places=9)
 
     def test_mask_is_a_subset_of_the_grid_and_not_everything(self):
         """A mask that is all-True would silently restore the old behaviour."""

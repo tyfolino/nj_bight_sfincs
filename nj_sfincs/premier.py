@@ -290,6 +290,20 @@ NJ2W_BED2012_FINAL = DomainFingerprint(5181372, 4367, "71c9af048f8e2e02")
 NJ2W_BED2026_FINAL = DomainFingerprint(5181372, 4367, "9f29b7aa86148b43")
 NJ2W_OLDCUT = DomainFingerprint(5181372, 4367, "8a3272c867dfe778")
 NJ2W_OLDCUT_BED2012 = DomainFingerprint(5181372, 4367, "40aa415fc26c5140")
+#: nj3r FROZEN 2026-12-20 (job 65632349, re-frozen after the R5 per-pixel tidal fix; first freeze 273d8ad32321cb89 from
+#: 65626170 superseded the same evening; logs/nj3r_freeze_2026-12-20/README.md): MODEL 3.0's RULE-BUILT MESH — area,
+#: forced line, cell sizes and wave area by rule (data/nj3r_design/), face z = the per-cell minimum of the two rule beds
+#: (2012-10-29, 2026-12-31) at 25 m, then GMRT. `scripts/freeze_mesh.py --mesh-only` reproduced the audited build
+#: (frame_mask_nj3r.py, invariants PASS) bit for bit. No subgrid in the frozen dir: one table set per bed date (S3).
+NJ3R = DomainFingerprint(7265990, 4416, "4f914000cb49a7e3")
+#: nj3r_bed2012 STAGED 2026-12-20 (scripts/setup_face_z.py --from nj3r --bed _subgrid_nj3r_2012, via
+#: logs/nj3r_first_runs_2026-12-20/replay_on_new_mesh.sh): Model 3.0, 2012 bed — nj3r with face z = the 2012 tables' mean
+#: ground. Same counts as nj3r; the sha is the only tell.
+NJ3R_BED2012 = DomainFingerprint(7265990, 4416, "a4d603333886d454")
+#: nj3r_bed2012b STAGED 2026-12-21 (job 65678433, logs/nj3r_bed2012b_2026-12-21/): the 2012 bed rebuilt with rule C-T
+#: (bedrules.LIDAR_SURFACE_GAP_M: an eHydro survey > 2 m below R2 lidar wins; opens the Shark River throat the lidar's
+#: water surface had paved). Supersedes nj3r_bed2012 for runs. Same counts as nj3r; the sha is the only tell.
+NJ3R_BED2012B = DomainFingerprint(7265990, 4416, "21824ed1f864d087")
 
 EXPECTED: dict[str, DomainFingerprint] = {
     "v1_monmouth": V1_MONMOUTH,
@@ -315,6 +329,9 @@ EXPECTED: dict[str, DomainFingerprint] = {
     "nj2w_bed2026_final": NJ2W_BED2026_FINAL,
     "nj2w_oldcut": NJ2W_OLDCUT,
     "nj2w_oldcut_bed2012": NJ2W_OLDCUT_BED2012,
+    "nj3r": NJ3R,
+    "nj3r_bed2012": NJ3R_BED2012,
+    "nj3r_bed2012b": NJ3R_BED2012B,
 }
 
 KNOWN = {
@@ -363,6 +380,18 @@ KNOWN = {
     V4_REFREEZE_SWZ_V11: (
         "v4_refreeze_swz_v11 STAGED 2026-11-06 — Model v1.1: v4_refreeze_swz with face z from "
         "the v1.1c flow bed (_subgrid_v1_1c)"
+    ),
+    NJ3R_BED2012: (
+        "nj3r_bed2012 STAGED 2026-12-20 — Model 3.0, 2012 bed: nj3r with face z from the 2012 rule tables "
+        "(_subgrid_nj3r_2012)"
+    ),
+    NJ3R_BED2012B: (
+        "nj3r_bed2012b STAGED 2026-12-21 — Model 3.0, 2012 bed rebuilt with rule C-T (eHydro > 2 m under "
+        "lidar wins; Shark River open): face z from _subgrid_nj3r_2012b"
+    ),
+    NJ3R: (
+        "nj3r FROZEN 2026-12-20 — Model 3.0's rule-built mesh: every input by rule "
+        "(data/nj3r_design/), face z = the lower of the two rule beds at 25 m; no subgrid"
     ),
     NJ2: (
         "nj2 FROZEN 2026-11-15 — Model 2.0's mesh: 1.1.0's domain + the Upper Bay, KvK, "

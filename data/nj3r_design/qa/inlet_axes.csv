@@ -1,0 +1,19 @@
+# Inlet throat axes for scripts/bed_inlet_checks.py (a CHECKING list, not a build input). Drawn by hand 2026-12-21 on the nj2w 2012 bed + eHydro (logs/inlet_throats_2026-12-21/fig_inlet_maps_*.png): outer (sea) end first, each running between the two land shoulders so a +-half_m transect spans shore to shore.
+name,lon0,lat0,lon1,lat1,half_m
+"Sandy Hook Channel (Hook tip)",-73.98863,40.48613,-74.00515,40.48628,650
+"Shrewsbury R. @ Highlands br.",-73.98299,40.40548,-73.98113,40.39555,220
+"Shark River Inlet",-74.0055,40.1866,-74.0105,40.1874,120
+"Manasquan Inlet",-74.0305,40.101,-74.04,40.103,150
+"Point Pleasant Canal",-74.06698,40.08563,-74.06474,40.0784,110
+"Barnegat Inlet",-74.095,39.76,-74.11,39.766,500
+"Little Egg Inlet",-74.285,39.485,-74.315,39.505,1500
+"Brigantine Inlet",-74.32816,39.44406,-74.33972,39.45044,700
+"Absecon Inlet",-74.398,39.365,-74.415,39.376,600
+"Great Egg Harbor Inlet",-74.53,39.295,-74.56,39.31,1200
+"Corson Inlet",-74.635,39.205,-74.655,39.215,600
+"Townsends Inlet",-74.695,39.115,-74.715,39.125,600
+"Hereford Inlet",-74.77958,39.00969,-74.79344,39.00972,700
+"Cold Spring Inlet (Cape May)",-74.86,38.938,-74.872,38.947,200
+"Cape May Canal, west end",-74.96,38.969,-74.945,38.966,150
+"Cape May Canal, east end",-74.90981,38.9572,-74.91904,38.96054,150
+"C&D Canal, east end",-75.56189,39.56209,-75.58048,39.55876,220

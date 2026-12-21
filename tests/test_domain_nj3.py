@@ -52,7 +52,8 @@ class TestNj3Domain(unittest.TestCase):
 
     def test_every_older_domain_unpadded(self):
         padded = [n for n, d in domain.DOMAINS.items() if d.frame_pad_cells]
-        self.assertEqual(padded, ["nj3", "nj3r"])
+        # the nj3r_bed* domains = nj3r's mesh
+        self.assertEqual(padded, ["nj3", "nj3r", "nj3r_bed2012", "nj3r_bed2012b"])
 
 
 class TestNj3rDomain(unittest.TestCase):
@@ -88,7 +89,7 @@ class TestNj3rDomain(unittest.TestCase):
 
     def test_only_nj3r_uses_the_new_rules(self):
         for n, d in domain.DOMAINS.items():
-            if n != "nj3r":
+            if (d.mesh_key or n) != "nj3r":  # nj3r and its bed domains (nj3r_bed2012) share the mesh
                 self.assertEqual(d.frame_regions, (), n)
                 self.assertIsNone(d.edge_closed_below_tif, n)
                 self.assertIsNone(d.snapwave_band, n)

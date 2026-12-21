@@ -46,7 +46,6 @@ def state_outline(epsg: int, names=("New Jersey",)) -> gpd.GeoSeries:
     return st[st["name"].isin(names)].to_crs(epsg).boundary
 
 
-
 def _hwm_path(data_dir):
     """The HWM file for the ACTIVE domain, under `data_dir`.
 
@@ -64,6 +63,7 @@ def _hwm_path(data_dir):
 
     rel = _domain.active().hwm_geojson
     return Path(data_dir) / rel.parent.name / rel.name
+
 
 def _run_dir(run, root=None) -> Path:
     """Accept an experiment NAME or an explicit path."""
@@ -103,10 +103,9 @@ def load_cached_floodmap(run_dir, window=None):
     memory. So repeat that tail here rather than reading the tif raw, or panels will not
     line up with each other.
 
-    CLIP BEFORE REPROJECTING. The L3 raster is thousands of pixels on a side at 6.25 m, and
-    de-rotating the whole thing costs minutes per run; clipping to ``window`` first drops it
-    to ~0.3 s. The rotation is <1 degree, so a CRS bbox clip in the rotated frame is a cheap
-    window read that comfortably contains the target area.
+    CLIP BEFORE REPROJECTING. The L3 raster is thousands of pixels on a side, and
+    de-rotating the whole thing costs minutes per run; ``window`` is read as a source window
+    through the affine first (any rotation; nj3r's frame is at 39 deg).
 
     Returns ``(da_hmax, da_dep)``, or ``(None, None)`` if the run has not been downscaled
     yet — a missing tif is an expected state, not an error.
@@ -133,15 +132,18 @@ def load_cached_floodmap(run_dir, window=None):
     dep_fn = subgrid_dep(run_dir)
     if not dep_fn.exists():
         return None, None
-    hmax = rioxarray.open_rasterio(tif, masked=True).squeeze(drop=True)
-    dep = rioxarray.open_rasterio(dep_fn, masked=True).squeeze(drop=True)
+    from .validate.core import _open_north_up, active_bounds
+
     window = _window(window)
-    if window is not None:
-        x0, x1, y0, y1 = window
-        hmax = hmax.rio.clip_box(x0, y0, x1, y1)
-        dep = dep.rio.clip_box(x0, y0, x1, y1)
-    hmax = hmax.rio.reproject(hmax.rio.crs)  # de-rotate to north-up
-    dep = dep.rio.reproject_match(hmax)
+    # 🔴 not ``clip_box`` + ``rio.reproject``: both take the rotated raster's bounds without
+    # its rotation terms — harmless at 0.8 deg, most of the domain lost on nj3r's 39 deg
+    # frame (2026-12-21; ``validate.core.north_up_grid``). This reads the window through
+    # the affine and warps onto the same lattice the scorer uses.
+    bounds = None if window is None else (window[0], window[2], window[1], window[3])
+    if bounds is None:
+        bounds = active_bounds(run_dir)
+    hmax = _open_north_up(tif, bounds=bounds)
+    dep = _open_north_up(dep_fn, match=hmax)
     hmax = hmax.where(dep.values > -0.5)  # drop the deep ocean
     hmax.name = "hmax"
     return hmax, dep
@@ -185,7 +187,8 @@ def _for_display(da, window=None, max_px: int = _DISPLAY_PX):
         iy = np.where((y >= ymin) & (y <= ymax))[0]
         if ix.size and iy.size:
             da = da.isel(
-                x=slice(int(ix[0]), int(ix[-1]) + 1), y=slice(int(iy[0]), int(iy[-1]) + 1)
+                x=slice(int(ix[0]), int(ix[-1]) + 1),
+                y=slice(int(iy[0]), int(iy[-1]) + 1),
             )
     v = da.values
     v = v[0] if v.ndim == 3 else v
@@ -200,7 +203,11 @@ def _for_display(da, window=None, max_px: int = _DISPLAY_PX):
 
 
 def _sample_hwm(
-    da_hmax, da_dep, data_dir=DATA, estimator=None, scored_only=False,
+    da_hmax,
+    da_dep,
+    data_dir=DATA,
+    estimator=None,
+    scored_only=False,
     return_ground=False,
 ):
     """Shared HWM sampling for the scatter + residual figures.
@@ -228,7 +235,9 @@ def _sample_hwm(
     estimator = estimator or HWM_ESTIMATOR_DEFAULT
     GROUND_CAP = 0.5
     # Same region screen as the scorer, or the panels plot marks the CSV never scored.
-    hwm = _clip_to_region(gpd.read_file(str(_hwm_path(data_dir))).to_crs(da_dep.rio.crs))
+    hwm = _clip_to_region(
+        gpd.read_file(str(_hwm_path(data_dir))).to_crs(da_dep.rio.crs)
+    )
     depth, dep_arr, wse = da_hmax.values, da_dep.values, (da_dep + da_hmax).values
     if depth.ndim == 3:
         depth, wse, dep_arr = depth[0], wse[0], dep_arr[0]
@@ -306,8 +315,11 @@ def plot_hwm_residual_panels(runs, root=None, data_dir=DATA, ncol=2):
     ncol = min(ncol, n)
     nrow = int(np.ceil(n / ncol))
     fig, axes = plt.subplots(
-        nrow, ncol, figsize=(6.5 * aspect * ncol + 1.6, 6.5 * nrow),
-        squeeze=False, constrained_layout=True,
+        nrow,
+        ncol,
+        figsize=(6.5 * aspect * ncol + 1.6, 6.5 * nrow),
+        squeeze=False,
+        constrained_layout=True,
     )
 
     sc = None
@@ -319,16 +331,36 @@ def plot_hwm_residual_panels(runs, root=None, data_dir=DATA, ncol=2):
         )
         bg, ext = _for_display(dep, window=win)
         ax.imshow(
-            bg, extent=ext, origin="upper", cmap="Greys_r",
-            vmin=-15, vmax=25, alpha=0.55, interpolation="nearest",
+            bg,
+            extent=ext,
+            origin="upper",
+            cmap="Greys_r",
+            vmin=-15,
+            vmax=25,
+            alpha=0.55,
+            interpolation="nearest",
         )
         hx, hy = hwm.geometry.x.values, hwm.geometry.y.values
         sc = ax.scatter(
-            hx[wet], hy[wet], c=resid[wet], cmap=_style.CMAP_RESIDUAL, vmin=-1.5, vmax=1.5,
-            s=55, edgecolor="k", lw=0.5, zorder=5,
+            hx[wet],
+            hy[wet],
+            c=resid[wet],
+            cmap=_style.CMAP_RESIDUAL,
+            vmin=-1.5,
+            vmax=1.5,
+            s=55,
+            edgecolor="k",
+            lw=0.5,
+            zorder=5,
         )
         ax.scatter(
-            hx[~wet], hy[~wet], marker="x", color="k", s=55, lw=1.4, zorder=6,
+            hx[~wet],
+            hy[~wet],
+            marker="x",
+            color="k",
+            s=55,
+            lw=1.4,
+            zorder=6,
             label=f"model dry ({int((~wet).sum())})",
         )
         med = np.nanmedian(resid[wet]) if wet.any() else np.nan
@@ -348,7 +380,9 @@ def plot_hwm_residual_panels(runs, root=None, data_dir=DATA, ncol=2):
     for ax in axes.ravel()[n:]:
         ax.axis("off")
     if sc is not None:
-        fig.colorbar(sc, ax=axes, shrink=0.55).set_label("HWM residual: model − obs [m]")
+        fig.colorbar(sc, ax=axes, shrink=0.55).set_label(
+            "HWM residual: model − obs [m]"
+        )
     fig.suptitle("HWM residuals — red = model high, blue = low", fontsize=11)
     return fig, axes
 
@@ -409,7 +443,9 @@ def _motf_window(dep, motf, m_nd, Xc, Yc, _2d, sim, margin: float = 2000.0):
     )
 
 
-def plot_motf_panels(runs, root=None, data_dir=DATA, ncol=2, window=None, split_fa=False):
+def plot_motf_panels(
+    runs, root=None, data_dir=DATA, ncol=2, window=None, split_fa=False
+):
     """Modelled flood vs FEMA MOTF — hit / miss / false alarm — for several runs.
 
     ⚠️ READ THE CSI, NOT THE POD. FEMA MOTF is a HWM/sensor-interpolated *bathtub* surface
@@ -473,7 +509,11 @@ def plot_motf_panels(runs, root=None, data_dir=DATA, ncol=2, window=None, split_
         _first = root / next(iter(runs.values()))
         window = _motf_window(
             load_floodmap(_first, need_model=False, data_dir=data_dir)[2],
-            motf, m_nd, Xc, Yc, _2d,
+            motf,
+            m_nd,
+            Xc,
+            Yc,
+            _2d,
             simulated_mask(_first, motf.shape, mtf) & _valid,
         )
     # Display slices: which MOTF rows/cols are inside the window. Used to CROP the drawn
@@ -502,8 +542,7 @@ def plot_motf_panels(runs, root=None, data_dir=DATA, ncol=2, window=None, split_
     cmap = ListedColormap(
         # 0 none; 1 hit; 2 miss; 3 false alarm; 4 FA never sea-connected (split_fa only).
         # Okabe-Ito roles of nj_sfincs.style (hit blue, miss orange, FA purple).
-        [(1, 1, 1, 0), _style.C["hit"], _style.C["miss"], _style.C["false"],
-         "#8A4F7D"]
+        [(1, 1, 1, 0), _style.C["hit"], _style.C["miss"], _style.C["false"], "#8A4F7D"]
     )
 
     for ax, (label, name) in zip(axes.ravel(), runs.items()):
@@ -518,9 +557,12 @@ def plot_motf_panels(runs, root=None, data_dir=DATA, ncol=2, window=None, split_
         # ⚠️ THE SAME SCREEN motf_metrics USES, or the panel and the CSV disagree about
         # what was even compared. Cells the solver never ran are excluded in BOTH
         # directions — unreachable MOTF wet, and downscale bleed onto inactive faces.
-        land_in = (motf != m_nd) & (dep_at > 0.0) & simulated_mask(
-            root / name, motf.shape, mtf
-        ) & _valid
+        land_in = (
+            (motf != m_nd)
+            & (dep_at > 0.0)
+            & simulated_mask(root / name, motf.shape, mtf)
+            & _valid
+        )
         hits = motf_wet & mod_wet & land_in
         miss = motf_wet & ~mod_wet & land_in
         fa = ~motf_wet & mod_wet & land_in
@@ -550,11 +592,21 @@ def plot_motf_panels(runs, root=None, data_dir=DATA, ncol=2, window=None, split_
         # every hit / miss / false-alarm count is sampled at full resolution below.
         bg, bg_ext = _for_display(dep, window=window)
         ax.imshow(
-            bg, extent=bg_ext, cmap="Greys", vmin=-5, vmax=20,
-            alpha=0.45, origin="upper",
+            bg,
+            extent=bg_ext,
+            cmap="Greys",
+            vmin=-5,
+            vmax=20,
+            alpha=0.45,
+            origin="upper",
         )
         ax.imshow(
-            cat[rsl, csl], cmap=cmap, vmin=0, vmax=4, extent=cat_ext, origin="upper",
+            cat[rsl, csl],
+            cmap=cmap,
+            vmin=0,
+            vmax=4,
+            extent=cat_ext,
+            origin="upper",
             interpolation="nearest",
         )
         ax.set_aspect("equal")
@@ -570,11 +622,19 @@ def plot_motf_panels(runs, root=None, data_dir=DATA, ncol=2, window=None, split_
         )
         if split_fa:
             fa_handles = [
-                Patch(color=cmap(3), label=f"false alarm, sea-connected ({nfc * PIX:.1f} km²)"),
-                Patch(color=cmap(4), label=f"false alarm, never connected ({nfd * PIX:.1f} km²)"),
+                Patch(
+                    color=cmap(3),
+                    label=f"false alarm, sea-connected ({nfc * PIX:.1f} km²)",
+                ),
+                Patch(
+                    color=cmap(4),
+                    label=f"false alarm, never connected ({nfd * PIX:.1f} km²)",
+                ),
             ]
         else:
-            fa_handles = [Patch(color=cmap(3), label=f"false alarm ({nf * PIX:.1f} km²)")]
+            fa_handles = [
+                Patch(color=cmap(3), label=f"false alarm ({nf * PIX:.1f} km²)")
+            ]
         ax.legend(
             handles=[
                 Patch(color=cmap(1), label=f"hit ({nh * PIX:.1f} km²)"),
@@ -653,7 +713,9 @@ def plot_waterlevel_boundary_panels(runs, root=None, region=None, ncol=2, pad=30
         pk[(x >= ext[0]) & (x <= ext[1]) & (y >= ext[2]) & (y <= ext[3])]
         for x, y, pk, _ in bnd.values()
     ]
-    vis = np.concatenate([v for v in vis if v.size]) if any(v.size for v in vis) else None
+    vis = (
+        np.concatenate([v for v in vis if v.size]) if any(v.size for v in vis) else None
+    )
     vmin, vmax = (float(vis.min()), float(vis.max())) if vis is not None else (0.0, 1.0)
 
     proj = ccrs.epsg(dom.epsg)
@@ -665,8 +727,12 @@ def plot_waterlevel_boundary_panels(runs, root=None, region=None, ncol=2, pad=30
     aspect = (ext[1] - ext[0]) / (ext[3] - ext[2])
     pw = 6.4
     fig, axes = plt.subplots(
-        nrow, ncol, figsize=(pw * ncol, (pw / aspect) * nrow + 1.0), squeeze=False,
-        subplot_kw={"projection": proj}, constrained_layout=True,
+        nrow,
+        ncol,
+        figsize=(pw * ncol, (pw / aspect) * nrow + 1.0),
+        squeeze=False,
+        subplot_kw={"projection": proj},
+        constrained_layout=True,
     )
 
     sc = None
@@ -674,23 +740,46 @@ def plot_waterlevel_boundary_panels(runs, root=None, region=None, ncol=2, pad=30
         ax.add_feature(cfeature.OCEAN.with_scale("10m"), facecolor="#dbeaf3", zorder=0)
         ax.add_feature(cfeature.LAND.with_scale("10m"), facecolor="#f2efe9", zorder=0)
         ax.coastlines("10m", linewidth=0.6, color="0.4")
-        ax.add_feature(cfeature.STATES.with_scale("10m"), linewidth=0.5, edgecolor="0.55")
+        ax.add_feature(
+            cfeature.STATES.with_scale("10m"), linewidth=0.5, edgecolor="0.55"
+        )
         for geom in reg.geometry:
             for pg in geom.geoms if geom.geom_type == "MultiPolygon" else [geom]:
-                ax.plot(*pg.exterior.xy, color=_style.C["boundary"], lw=1.4, transform=proj, zorder=3)
+                ax.plot(
+                    *pg.exterior.xy,
+                    color=_style.C["boundary"],
+                    lw=1.4,
+                    transform=proj,
+                    zorder=3,
+                )
 
         n_forced = 0
         if cells is not None:
             n_forced = len(cells[0])
             ax.scatter(
-                cells[0], cells[1], c="0.45", s=1.2, marker="s", transform=proj,
-                zorder=2, label=f"forced cells ({n_forced:,})",
+                cells[0],
+                cells[1],
+                c="0.45",
+                s=1.2,
+                marker="s",
+                transform=proj,
+                zorder=2,
+                label=f"forced cells ({n_forced:,})",
             )
         inside = (x >= ext[0]) & (x <= ext[1]) & (y >= ext[2]) & (y <= ext[3])
         if inside.any():
             sc = ax.scatter(
-                x[inside], y[inside], c=pk[inside], cmap=_style.CMAP_DEPTH, vmin=vmin, vmax=vmax,
-                s=34, edgecolor="k", lw=0.3, transform=proj, zorder=5,
+                x[inside],
+                y[inside],
+                c=pk[inside],
+                cmap=_style.CMAP_DEPTH,
+                vmin=vmin,
+                vmax=vmax,
+                s=34,
+                edgecolor="k",
+                lw=0.3,
+                transform=proj,
+                zorder=5,
             )
         ax.set_extent(ext, crs=proj)
         ax.set_title(
@@ -706,9 +795,15 @@ def plot_waterlevel_boundary_panels(runs, root=None, region=None, ncol=2, pad=30
                 for yy, v in zip(y[~inside], pk[~inside])
             )
             ax.text(
-                0.02, 0.02, f"off-frame anchors\n{off}", transform=ax.transAxes,
-                fontsize=7.5, va="bottom", ha="left",
-                bbox=dict(fc="white", alpha=0.85, ec="0.6", lw=0.5), zorder=6,
+                0.02,
+                0.02,
+                f"off-frame anchors\n{off}",
+                transform=ax.transAxes,
+                fontsize=7.5,
+                va="bottom",
+                ha="left",
+                bbox=dict(fc="white", alpha=0.85, ec="0.6", lw=0.5),
+                zorder=6,
             )
 
     for ax in axes.ravel()[n:]:
@@ -718,7 +813,8 @@ def plot_waterlevel_boundary_panels(runs, root=None, region=None, ncol=2, pad=30
             "peak water level on the boundary [m NAVD88]"
         )
     fig.suptitle(
-        f"Water-level boundary as staged — support points inside {dom.name}", fontsize=11
+        f"Water-level boundary as staged — support points inside {dom.name}",
+        fontsize=11,
     )
     return fig, axes
 
@@ -773,7 +869,10 @@ def plot_gauge_verification(runs, root=None, data_dir=DATA, ncol=2, names=None):
     ncol = min(ncol, n)
     nrow = int(np.ceil(n / ncol))
     fig, axes = plt.subplots(
-        nrow, ncol, figsize=(7.2 * ncol, 3.4 * nrow), squeeze=False,
+        nrow,
+        ncol,
+        figsize=(7.2 * ncol, 3.4 * nrow),
+        squeeze=False,
         constrained_layout=True,
     )
 
@@ -786,13 +885,23 @@ def plot_gauge_verification(runs, root=None, data_dir=DATA, ncol=2, names=None):
             try:
                 df = gauge_series_frame(rd, g.name, data_dir=data_dir)
             except Exception as e:  # noqa: BLE001 — one bad gauge must not kill the figure
-                ax.text(0.5, 0.5, f"{g.name}\n{e}", transform=ax.transAxes,
-                        ha="center", va="center", fontsize=8, color="0.4")
+                ax.text(
+                    0.5,
+                    0.5,
+                    f"{g.name}\n{e}",
+                    transform=ax.transAxes,
+                    ha="center",
+                    va="center",
+                    fontsize=8,
+                    color="0.4",
+                )
                 break
             if df.empty:
                 continue
             if not drew_obs:
-                ax.plot(df.index, df["obs"], color="k", lw=1.6, label="observed", zorder=5)
+                ax.plot(
+                    df.index, df["obs"], color="k", lw=1.6, label="observed", zorder=5
+                )
                 drew_obs = True
             ax.plot(df.index, df["mod"], lw=1.2, label=label)
         if g.record_ends:
@@ -802,15 +911,18 @@ def plot_gauge_verification(runs, root=None, data_dir=DATA, ncol=2, names=None):
                 pd.Timestamp(g.record_ends), color="0.5", ls="--", lw=1.0, zorder=1
             )
             ax.text(
-                pd.Timestamp(g.record_ends), ax.get_ylim()[1], " gauge died ",
-                fontsize=7, va="top", ha="left", color="0.4",
+                pd.Timestamp(g.record_ends),
+                ax.get_ylim()[1],
+                " gauge died ",
+                fontsize=7,
+                va="top",
+                ha="left",
+                color="0.4",
             )
         crest = "crest OK" if g.survives_crest else "no crest"
         if g.creek_unresolved:
             crest += "; creek channel not resolved"
-        ax.set_title(
-            f"{g.name}  ({g.kind}, {g.series_source}, {crest})", fontsize=9
-        )
+        ax.set_title(f"{g.name}  ({g.kind}, {g.series_source}, {crest})", fontsize=9)
         ax.set_ylabel("water level [m NAVD88]")
         ax.grid(alpha=0.3)
         ax.legend(fontsize=7, loc="upper left")

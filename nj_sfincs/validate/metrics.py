@@ -1113,8 +1113,18 @@ def motf_metrics(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) -> dic
 
     Xc = mtf.c + (np.arange(mw) + 0.5) * mtf.a
     Yc = mtf.f + (np.arange(mh) + 0.5) * mtf.e
-    mc = np.clip(((Xc - mod_t.c) / mod_t.a).astype(int), 0, da_dep.shape[-1] - 1)
-    mr = np.clip(((Yc - mod_t.f) / mod_t.e).astype(int), 0, da_dep.shape[-2] - 1)
+    ci = np.floor((Xc - mod_t.c) / mod_t.a).astype(np.int64)
+    ri = np.floor((Yc - mod_t.f) / mod_t.e).astype(np.int64)
+    # 🔴 A MOTF pixel OFF the model map is NOT SCORED (2026-12-21). The clip below used to
+    # be the whole story: such a pixel read the map's EDGE pixel. With rioxarray's
+    # rotation-blind north-up grid (validate.core.north_up_grid) that was 5.4 km² of
+    # SCORED pixels on v1_monmouth and nearly all of its 3.9 km² "unsimulated, model wet"
+    # (edge values, not downscale bleed). ``motf_km2_off_map`` reports what this removes.
+    on_map = np.outer(
+        (ri >= 0) & (ri < da_dep.shape[-2]), (ci >= 0) & (ci < da_dep.shape[-1])
+    )
+    mc = np.clip(ci, 0, da_dep.shape[-1] - 1)
+    mr = np.clip(ri, 0, da_dep.shape[-2] - 1)
     rr, cc = np.meshgrid(mr, mc, indexing="ij")
 
     def _2d(a):
@@ -1126,7 +1136,7 @@ def motf_metrics(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) -> dic
 
     motf_wet = motf == 1
     mod_wet = (h_at >= DEPTH_MIN) & np.isfinite(h_at)
-    footprint = (motf != m_nd) & (dep_at > 0.0)
+    footprint = (motf != m_nd) & (dep_at > 0.0) & on_map
     sim = simulated_mask(model_dir, motf.shape, mtf)
     excl = motf_exclude_mask(motf.shape, mtf)
     invalid = motf_invalid_mask(motf.shape, mtf)
@@ -1151,7 +1161,7 @@ def motf_metrics(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) -> dic
     if _p26.applies():
         # p26 (2026-11-30): normally-dry land, validity raster only (no exclude boxes)
         try:
-            base = (motf != m_nd) & sim
+            base = (motf != m_nd) & sim & on_map
             if invalid is not None:
                 base &= ~invalid
             p26 = _p26.motf_keys(motf_wet, mod_wet, dep_at, base, mtf)
@@ -1166,6 +1176,8 @@ def motf_metrics(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) -> dic
         # mask does not cover the MOTF sheet will show it here rather than in a silently
         # flattering score.
         "motf_km2_unsimulated": float(int((footprint & ~sim).sum()) * km2),
+        # simulated MOTF ground the model map does not cover (not scored; see on_map)
+        "motf_km2_off_map": float(int(((motf != m_nd) & sim & ~on_map).sum()) * km2),
         "motf_km2_unsim_motfwet": float(int((footprint & ~sim & motf_wet).sum()) * km2),
         "motf_km2_unsim_modwet": float(int((footprint & ~sim & mod_wet).sum()) * km2),
         # What the sheet-validity screen removed (0.0 when the domain declares none):

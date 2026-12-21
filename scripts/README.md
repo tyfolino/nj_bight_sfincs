@@ -60,6 +60,7 @@ Every script reads `NJ_DOMAIN` unless its row names a domain. Run from the repo 
 | `overflow_check.py` | Where the peak water reaches the model edge; `--compare` for the SLR ladder | live |
 | `power_exposure.py` | First-pass flood read of power plants and substations (`data/power_infra`) against the Sandy bare-ground and MHHW + 2 / + 4 ft maps: wet / dry / NOT COMPUTED per footprint, by the run's own active faces; outputs in `logs/power_exposure_2026-11-02/`, Model 1.0.0, preliminary | live |
 | `source_proximity.py` | Which marks and gauges sit close enough to a river inflow to read it | live |
+| `tide_range_flags.py` | WARNS (never gates) on every gauge whose modelled pre-storm tidal range is under `--min-ratio` (0.7) of the observed one, from a domain's `metrics.csv` row, with `--vs <domain>/<arm>` rows beside it; a choked inlet shows here first (Shark River 0.18 on the first 3.0 bed). `logs/shark_rule_review_2026-12-21/REPORT.md` | live |
 | `tide_assets.py` | Power sites touched / at least half wet at a tidal high water from a PER-FACE level (a `nj_sfincs/tide_surface.py` de-noised surface, `--raw` its raw twin, or a `logs/mhhw_v2_2026-11-12/mhhw_maps.py` `*_tide_stats.nc`) at the products' own pixels; reproduces `logs/slr_assets_2026-11-13/slr_assets.py` pixel for pixel without drawing the map; `SitePixels.score(level)` takes any per-face level (ladder-ready). `logs/denoised_mhhw_2026-11-23/` | live |
 | `lake_outlet_blocked.py` | Which marks sit in a basin whose outlet the model holds shut above the local sea peak (`lake_outlet_blocked`; light, no floodmap); `--marks` prints the headline with and without | live |
 | `relocate_coarse_inflows.py` | Flag inflows piling up on a coarse face; move them down the creek (screen / write / apply) | live |
@@ -86,6 +87,7 @@ Every script reads `NJ_DOMAIN` unless its row names a domain. Run from the repo 
 
 | script | what it does | status |
 |---|---|---|
+| `bed_inlet_checks.py` | Two bed QA checks, warn-never-gate (12-21, after the Shark River plug): (1) THROAT — smallest section below 0 m / +2.5 m along each axis of `data/nj3r_design/qa/inlet_axes.csv` in a subgrid bed (affine-sampled) vs the deeper of eHydro and CUDEM, ratio flagged < 0.5; (2) UNPAVE — R2 topobathy lidar that won in mapped water > 1 m above a CUDEM bed below −1 m (north-up products; `--gap` = the C-T rule, `inf` = pre-C-T), clustered with area, median lidar, flatness (std), CUDEM / eHydro / bed medians; `--date --bed [--csv]`, ~30 s | live |
 | `audit_region_v4.py` | Audit a v4 region ring against what the mask builder will do | live |
 | `audit_ocean_line_v4.py` | Audit v4's forced sea line against bed, ring and NACCS | live |
 | `check_dem_clip.py` | A clipped DEM vs reference DEMs at random land points | live |
@@ -108,6 +110,7 @@ Every script reads `NJ_DOMAIN` unless its row names a domain. Run from the repo 
 | `bed_rules_landcover.py` | nj3r rule beds R8 / R9 products per bed date: building +10 m height raster (NJDEP 2012 / USA Structures 2025, 3 m), Manning n and curve number from Annual NLCD C1V2 (2012 / 2025) × SSURGO (30 m) | live |
 | `build_lake_fix_overlay.py` | lower-only coastal-lake bed overlay (10 ft lidar under the USACE 2010 lake fill; 10-15 audit) | live |
 | `build_bed_rules.py` | nj3r rule beds (Step 2): stages masks / base25 / datums / products (R2 lidar, R3 eHydro + BlueTopo + ENC + DEM lower-only, R6 lakes, pass 1, R4 continuity, R5 assumed sections, R7 crossings), the bed date D the only parameter; composer order in `nj_sfincs/bedrules.py` | live |
+| `build_subgrid_compose.py` | nj3r subgrid tables (Step 2 / S3) from the rule-bed COMPOSER on each block's rotated lattice (`nj_sfincs/subgrid_compose.py` hooked into `subgrid_parallel`, no hydromt merge): `sfincs_subgrid.nc` + per-level dep / manning (R9 + n 0.02 under water-bed sources) / src (winning source id, uint8) tifs + the merged bed; `--box` = smoke build on the blocks meeting a box; checkpointed (logs/s3_subgrid_2026-12-20/README.md) | live |
 | `build_breach_overlay_v4.py` | lower-only breach bed overlays for the `bed-breach` arms: Wreck Pond a stated channel (0.0 / 1.65 m), Mantoloking the EAARL post-Sandy surface, in the user's polygons | live |
 | `eurotop_overtopping.py` | EurOtop (2018) mean wave-overtopping q over a front, from a finished run's own toe Hm0 / Tp / zs (segments CSV + crest columns), scenario table (crest ±0.5, Hm0 ±20 %, pre crest, setup-free SWL, vertical wall) + Stockdon R2% check; writes a one-point discharge NetCDF for `Experiment.extra_discharge` (2026-10-17, Deal Lake, `logs/overtopping_2026-10-17/`) | live |
 | `build_refinement_v4.py` | v4 quadtree refinement polygons from a readable recipe; diffs names vs v3 | live |

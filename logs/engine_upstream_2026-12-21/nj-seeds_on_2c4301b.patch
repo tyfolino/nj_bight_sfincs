@@ -1,0 +1,101 @@
+diff --git a/source/src/sfincs_lib.f90 b/source/src/sfincs_lib.f90
+index 0ed5246..7c11063 100644
+--- a/source/src/sfincs_lib.f90
++++ b/source/src/sfincs_lib.f90
+@@ -142,7 +142,7 @@ module sfincs_lib
+    !
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    !
+-   build_revision = "$Rev: v2.5.1beta Hautacam+branch:stable_snapwave_version"
++   build_revision = "$Rev: v2.5.1beta Hautacam+branch:stable_snapwave_version nj-igseed-1 nj-wmseed-1"
+    build_date     = "$Date: 2026-12-18"
+    !
+    call write_startup_log()
+diff --git a/source/src/sfincs_wavemaker.f90 b/source/src/sfincs_wavemaker.f90
+index 6ea5bf6..5035518 100644
+--- a/source/src/sfincs_wavemaker.f90
++++ b/source/src/sfincs_wavemaker.f90
+@@ -92,6 +92,8 @@
+    real*4    :: phip
+    !
+    real*4    :: r
++   integer   :: nseed, iseed
++   integer, dimension(:), allocatable :: seed   ! nj-wmseed-1: fixed RNG seed for the wavemaker phases
+    !
+    character :: cdummy
+    !
+@@ -1503,6 +1505,18 @@
+    allocate(wavemaker_phi_ig(wavemaker_nfreqs_ig))
+    allocate(wavemaker_dphi_ig(wavemaker_nfreqs_ig))
+    wavemaker_dfreq_ig = (wavemaker_freqmax_ig - wavemaker_freqmin_ig) / wavemaker_nfreqs_ig
++   !
++   ! nj-wmseed-1: the random phases of the IG (and incident) wavemaker components below were
++   ! drawn with RANDOM_NUMBER, never seeded; libgfortran seeds itself from the OS, so every
++   ! wavemaker run drew different phases and did not repeat itself. Seed with a FIXED value here,
++   ! once, before the IG draws; the incident draws continue the same stream. A seed distinct from
++   ! igseed's. A restart re-runs this routine and gets the same phases.
++   call random_seed(size=nseed)
++   allocate(seed(nseed))
++   seed = (/(20121030 + 7919*iseed, iseed=1,nseed)/)
++   call random_seed(put=seed)
++   deallocate(seed)
++   !
+    do ifreq = 1, wavemaker_nfreqs_ig
+       wavemaker_freq_ig(ifreq) = wavemaker_freqmin_ig + ifreq * wavemaker_dfreq_ig - 0.5 * wavemaker_dfreq_ig
+       call random_number(r)
+@@ -1571,8 +1585,11 @@
+       !
+       do ifreq = 1, wavemaker_nfreqs_ig
+          !
+-         wavemaker_phi_ig(ifreq)  = modulo(wavemaker_phi_ig(ifreq) + wavemaker_dphi_ig(ifreq) * dt, 2 * pi)
+-         wavemaker_cost_ig(ifreq) = cos(2 * pi * t * wavemaker_freq_ig(ifreq) + wavemaker_phi_ig(ifreq))         
++         ! nj-wmseed-1: was phi = modulo(phi + dphi*dt, 2 pi), a real*4 sum of dphi*dt from tstart that
++         ! restarts at a resumed run's new tstart (each component jumped by dphi*(t_resume - tstart)).
++         ! Closed form in ABSOLUTE model time t (s since tref, which a resume keeps), real*8;
++         ! wavemaker_phi_ig stays the initial phase phi0. Same frequencies f + dphi/2pi.
++         wavemaker_cost_ig(ifreq) = cos(2.0d0 * pi * t * wavemaker_freq_ig(ifreq) + wavemaker_phi_ig(ifreq) + wavemaker_dphi_ig(ifreq) * t)         
+          !
+       enddo
+       !
+@@ -1580,8 +1597,8 @@
+          !
+          do ifreq = 1, wavemaker_nfreqs_inc
+             !
+-            wavemaker_phi_inc(ifreq)  = modulo(wavemaker_phi_inc(ifreq) + wavemaker_dphi_inc(ifreq) * dt, 2 * pi)
+-            wavemaker_cost_inc(ifreq) = cos(2 * pi * t * wavemaker_freq_inc(ifreq) + wavemaker_phi_inc(ifreq))
++            ! nj-wmseed-1: closed-form phase in absolute time, as for the IG components above
++            wavemaker_cost_inc(ifreq) = cos(2.0d0 * pi * t * wavemaker_freq_inc(ifreq) + wavemaker_phi_inc(ifreq) + wavemaker_dphi_inc(ifreq) * t)
+             !
+          enddo
+          !
+diff --git a/source/src/snapwave/snapwave_infragravity.f90 b/source/src/snapwave/snapwave_infragravity.f90
+index f8e07dc..9f99b01 100644
+--- a/source/src/snapwave/snapwave_infragravity.f90
++++ b/source/src/snapwave/snapwave_infragravity.f90
+@@ -280,6 +280,8 @@ module snapwave_infragravity
+     real*4, dimension(:,:), allocatable     :: Eforc, D, deltheta!, KKx, KKy, theta3
+     real*4, dimension(:,:), allocatable     :: dphi3, k3, cg3!, Abnd   
+     integer                                 :: valdensmax
++    integer                                 :: nseed, iseed
++    integer, dimension(:), allocatable      :: seed   ! nj-igseed-1: fixed RNG seed for the random components
+     !
+     ! Constants
+     pi  = 4.*atan(1.)    
+@@ -411,6 +413,17 @@ module snapwave_infragravity
+     enddo
+     !
+     ! Define random number between 0 and 1 for each wave component
++    !
++    ! nj-igseed-1: RANDOM_NUMBER was never seeded, and libgfortran seeds itself from the OS,
++    ! so every run drew different components and SnapWave (via shinc2ig) did not repeat itself.
++    ! Re-seed with a FIXED value on every call: the same sample of components at every boundary
++    ! point and every call, independent of run history (restarts, dtwave, number of points).
++    call random_seed(size=nseed)
++    allocate(seed(nseed))
++    seed = (/(20121029 + 7919*iseed, iseed=1,nseed)/)
++    call random_seed(put=seed)
++    deallocate(seed)
++    !
+     do i=1,K
+         call RANDOM_NUMBER(P0(i)) 
+         P0(i)=0.99*P0(i)+0.01/2 ! TL: as in Matlab: Define random number between ~0.025 and 0975 for each wave component

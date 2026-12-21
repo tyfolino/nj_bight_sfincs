@@ -476,6 +476,11 @@ class Domain:
     #: a 25 m average bed is an honest face elevation. ⚠️ The SUBGRID must still sample
     #: the native tiers; its memory is handled separately (see STATUS).
     coarse_elevation_list: tuple[dict, ...] | None = None
+    #: What the quadtree REFINEMENT alone gates zmin/zmax against, when it differs from
+    #: the face-z list above (``None`` = ``coarse_elevation_list``, every domain before
+    #: nj3r). nj3r (2026-12-20): the gate is the rule bed alone, face z is the rule bed
+    #: then GMRT where it has no data — the recipe of the audited build 65620641.
+    gate_elevation_list: tuple[dict, ...] | None = None
     precip_dataset: str = "aorc_sandy_nj"
     cn_dataset: str = "cn_nj"
     #: NLCD land-cover catalog key: the Manning reclass (``BaseConfig.roughness_lulc``) AND
@@ -3786,6 +3791,7 @@ NJ3 = replace(
 # Checks inherited from nj3 stay (dry-land boxes, no-forcing zones, gauges, marks): they test a grid, never edit it.
 # Beds: nj3's interim tiers until Step 2's ONE merge script; no fingerprint until the freeze.
 _NJ3R = DATA / "nj3r_design"
+_NJ3R_BED25 = Path("/scratch/tpj8/nj_bight_sfincs_data/bed_rules_nj3r/bed25/bed25_min_lower.tif")
 NJ3R = replace(
     NJ3,
     name="nj3r",
@@ -3804,8 +3810,8 @@ NJ3R = replace(
             for n, _ in _NJ2_SEA_SECTIONS
         }
         # The rule's refinement puts Rockaway Inlet at 25 m (nj2: 50 m), so the same line
-        # crosses ~twice the cells: 144 on the 12-19 scratch build (117 of them at 25 m).
-        # Bracket = that count +-20 %, nj2's margin. Re-measure on the Step 2 bed.
+        # crosses ~twice the cells: 144 on the 12-19 scratch build (117 of them at 25 m),
+        # 146 on the frozen mesh (12-20). Bracket = 144 +-20 %, nj2's margin.
         | {"rockaway_inlet": (115, 175)},
     )
     + tuple(a for a in NJ3.boundary_arms if a.name in ("cd_canal", "hudson", "hell_gate")),
@@ -3826,6 +3832,42 @@ NJ3R = replace(
         ),
     ),
     snapwave_band=_NJ3R / "wave_band_nj3r.geojson",
+    mesh_key=None,  # its own data/frozen_mesh_nj3r
+    building=False,  # FROZEN 2026-12-20 — premier.NJ3R (7265990 / 4416 / 4f914000cb49a7e3)
+    # BASE (noaa_sandy_nj) selection on the frozen mask, 2026-12-20 (logs/nj3r_freeze_2026-12-20/
+    # base_support_nj3r.txt): Battery 8518750 + Atlantic City 8534720 + Cape May 8536110 in the 100 km
+    # buffer of the 6 forced lines — nj2's three.
+    n_waterlevel_support=3,
+    # The mesh bed (Step 2, 2026-12-20): the per-cell minimum of the two rule beds (2012-10-29, 2026-12-31) at 25 m,
+    # each min-pooled from 3.125 m (scripts/build_bed_rules.py --stage bed25 --date lower), then GMRT v4 where it
+    # has no data. The refinement gates on the rule bed alone. The SUBGRID never reads these: one table set per bed
+    # date from scripts/build_subgrid_compose.py.
+    coarse_elevation_list=(
+        {"elevation": str(_NJ3R_BED25)},
+        {"elevation": str(DATA / "elevation_v4" / "gmrt_v4.tif")},
+    ),
+    gate_elevation_list=({"elevation": str(_NJ3R_BED25)},),
+)
+
+#: nj3r with face z = the 2012 rule bed's subgrid MEAN ground (``_subgrid_nj3r_2012``, S3 job 65629450;
+#: scripts/setup_face_z.py --from nj3r). The first Model 3.0 runs (logs/nj3r_first_runs_2026-12-20/README.md).
+#: Same mesh, mask and counts as nj3r; the sha is the only tell (premier.NJ3R_BED2012, printed by setup_face_z).
+NJ3R_BED2012 = replace(
+    NJ3R,
+    name="nj3r_bed2012",
+    mesh_key="nj3r",
+    face_z_from="_subgrid_nj3r_2012",
+)
+
+#: nj3r with face z = the 2012 rule bed REBUILT with rule C-T (user 2026-12-21: an eHydro survey > 2 m below R2's
+#: lidar wins — a water-surface return; ``bedrules.LIDAR_SURFACE_GAP_M``), ``_subgrid_nj3r_2012b``. Fixes the Shark
+#: River throat the first bed paved (logs/shark_river_2026-12-21/README.md); nj3r_bed2012 stays as that first run's
+#: record. Same mesh, mask and counts; the sha is the only tell (premier.NJ3R_BED2012B).
+NJ3R_BED2012B = replace(
+    NJ3R,
+    name="nj3r_bed2012b",
+    mesh_key="nj3r",
+    face_z_from="_subgrid_nj3r_2012b",
 )
 
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
@@ -3915,6 +3957,8 @@ DOMAINS: dict[str, Domain] = {
         NJ2W_BED2026_FINAL,
         NJ3,
         NJ3R,
+        NJ3R_BED2012,
+        NJ3R_BED2012B,
         NJ2W_OLDCUT,
         NJ2W_OLDCUT_BED2012,
     )

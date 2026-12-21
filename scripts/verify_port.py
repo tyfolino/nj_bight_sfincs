@@ -44,7 +44,6 @@ from __future__ import annotations
 
 import os
 import sys
-from pathlib import Path
 
 os.environ.setdefault("NJ_DOMAIN", "v1_monmouth")
 
@@ -103,6 +102,27 @@ REBASELINED_NATIVE: dict[str, tuple[float, float]] = {
 }
 PINNED.update({k: new for k, (_old, new) in REBASELINED_NATIVE.items()})
 
+#: 🔴 RE-BASELINED 2026-12-21 — every key read off the floodmap: the north-up grid + the
+#: off-map MOTF rule.
+#: rioxarray's default de-rotation dropped the frame's rotation terms from its bounds, so
+#: the north-up map missed thin wedges of this 0.73 deg frame, and ``motf_metrics`` CLIPPED
+#: an off-map MOTF pixel's index to the map's EDGE pixel: 5.4 km² of scored pixels here
+#: read edge values (and ~all of the 3.6 km² "unsimulated, model wet", which was edge
+#: values, not downscale bleed). ``validate.core.north_up_grid`` covers the true footprint
+#: on the same pixel lattice; off-map MOTF pixels are not scored (``motf_km2_off_map``).
+#: Two marks that sat in a cut wedge are now on the map and scored (38 -> 40).
+#: logs/nj3r_rescore_2026-12-21/README.md.
+REBASELINED_NORTHUP: dict[str, tuple[float, float]] = {
+    # key: (value on the rotation-blind grid, value on the true footprint)
+    "motf_csi": (0.6804256557342977, 0.6802981492414714),
+    "motf_pod": (0.7914435121544824, 0.78806046706983),
+    "motf_far": (0.1709186257626643, 0.16736439466532618),
+    "hwm_bias_scored_m": (-0.36144070903878456, -0.3788849445581436),
+    "hwm_rmse_scored_m": (0.5689095708261023, 0.5775881148736571),
+    "hwm_n_scored": (38, 40),
+}
+PINNED.update({k: new for k, (_old, new) in REBASELINED_NORTHUP.items()})
+
 #: archive key -> ported key. Everything not listed kept its name.
 RENAMES = {
     # `gauge_*` meant "the one NOAA gauge". Now every gauge is scored by registry name.
@@ -131,8 +151,12 @@ def tier1() -> int:
 
     row = validate.evaluate(run_dir)
 
-    for k in ("gauge_peak_metrics_error", "tide_metrics_error", "hwm_metrics_error",
-              "motf_metrics_error"):
+    for k in (
+        "gauge_peak_metrics_error",
+        "tide_metrics_error",
+        "hwm_metrics_error",
+        "motf_metrics_error",
+    ):
         if k in row:
             print(f"  !! {k}: {row[k]}")
 
@@ -141,7 +165,9 @@ def tier1() -> int:
     # the sign of the HWM bias.
     fails = []
     if row.get("hwm_estimator") != "median":
-        fails.append(f"hwm_estimator is {row.get('hwm_estimator')!r}, expected 'median'")
+        fails.append(
+            f"hwm_estimator is {row.get('hwm_estimator')!r}, expected 'median'"
+        )
     if row.get("hwm_radius_m") != 50.0:
         fails.append(f"hwm_radius_m is {row.get('hwm_radius_m')!r}, expected 50.0")
 
@@ -153,6 +179,9 @@ def tier1() -> int:
         print("        REBASELINED_NATIVE (2026-11-12, native floodmap):")
         for k, (was, now) in REBASELINED_NATIVE.items():
             print(f"          {k:<22} overview {was:.9g} -> expected {now:.9g}")
+        print("        REBASELINED_NORTHUP (2026-12-21, true-footprint north-up grid):")
+        for k, (was, now) in REBASELINED_NORTHUP.items():
+            print(f"          {k:<22} cut grid {was:.9g} -> expected {now:.9g}")
 
     print(f"\n{'metric':<34} {'archive':>18} {'ported':>18}   verdict")
     print("-" * 96)
@@ -160,7 +189,9 @@ def tier1() -> int:
         new_key = RENAMES.get(old_key, old_key)
         got = row.get(new_key)
         note = "" if new_key == old_key else f"  (renamed -> {new_key})"
-        if old_key in REBASELINED_NATIVE:
+        if old_key in REBASELINED_NORTHUP:
+            note += "  (re-baselined 2026-12-21, north-up grid)"
+        elif old_key in REBASELINED_NATIVE:
             note += "  (re-baselined 2026-11-12, native floodmap)"
         elif old_key in REBASELINED:
             note += "  (re-baselined 2026-08-20)"
@@ -211,8 +242,10 @@ def tier1() -> int:
             "domain."
         )
         return 1
-    if REBASELINED or REBASELINED_NATIVE:
-        n_rb = len(set(REBASELINED) | set(REBASELINED_NATIVE))
+    if REBASELINED or REBASELINED_NATIVE or REBASELINED_NORTHUP:
+        n_rb = len(
+            set(REBASELINED) | set(REBASELINED_NATIVE) | set(REBASELINED_NORTHUP)
+        )
         print(
             "\n✅ TIER 1 PASSED — bit for bit against the archive on every key\n"
             f"   except the {n_rb} deliberately re-baselined floodmap keys (active mask\n"
@@ -247,7 +280,9 @@ def tier2() -> int:
     # part that is portable: that the archived template still fingerprints as this domain
     # under the NEW code's hash, and that its observation points still match the NEW
     # registry. If those hold, `copytree` is exact and a staged copy is the same domain.
-    print("[tier2] ✅ archived template fingerprints + resolves against the ported registry.")
+    print(
+        "[tier2] ✅ archived template fingerprints + resolves against the ported registry."
+    )
     return 0
 
 
@@ -256,9 +291,7 @@ def main() -> int:
     rc = tier1()
     rc |= tier2()
     if rc == 0:
-        print(
-            "\n" + "=" * 78 + "\nPORT VERIFIED. v1.5 work may start.\n" + "=" * 78
-        )
+        print("\n" + "=" * 78 + "\nPORT VERIFIED. v1.5 work may start.\n" + "=" * 78)
     return rc
 
 

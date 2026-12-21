@@ -543,6 +543,13 @@ class TestWaterlevelSupportOverride(_DomainEnv):
             # Model 2.0.0, 2026 bed (11-18): nj2w with face z from the 2026 bed — same
             # mask and line, so the same three.
             "nj2w_bed2026": 3,
+            # Model 3.0's rule-built mesh (12-20): six forced lines, the same three in the
+            # 100 km buffer (logs/nj3r_freeze_2026-12-20/base_support_nj3r.txt).
+            "nj3r": 3,
+            # nj3r with face z from the 2012 rule bed (12-20): same mask and line, the same three.
+            "nj3r_bed2012": 3,
+            # the same, on the 2012 bed rebuilt with rule C-T (12-21)
+            "nj3r_bed2012b": 3,
             # Model 2.1.0 final beds (11-30): nj2w_bed2012 / nj2w_bed2026 with face z from the
             # final bed tables — same mask and line, so the same three.
             "nj2w_bed2012_final": 3,
@@ -1374,8 +1381,8 @@ class TestBuilding(_DomainEnv):
         2026-09-27..28 and froze 2026-09-28 (premier.V4). Any domain that appears here
         must be added deliberately. nj2 (Model 2.0) was building 2026-11-14..15 and froze
         2026-11-15 (premier.NJ2). nj3 (Model 3.0) is building since 2026-12-17; nj3r (the
-        rule-built 3.0 grid) since 2026-12-19."""
-        self.assertEqual(set(self._bld()), {"nj3", "nj3r"})
+        rule-built 3.0 grid) was building 2026-12-19..20 and froze 2026-12-20 (premier.NJ3R)."""
+        self.assertEqual(set(self._bld()), {"nj3"})
 
     def test_one_state_at_a_time(self):
         for name, dom in domain.DOMAINS.items():
@@ -1701,6 +1708,43 @@ class TestBreakHardlinks(unittest.TestCase):
         self.assertLess(
             src.index("break_hardlinks(model_dir)"), src.index("\n    sf.write()\n")
         )
+
+
+@_on_fixture
+class TestSwapSubgridAddsSbgfile(unittest.TestCase):
+    """A mesh-only template (nj3r, 2026-12-20) has no ``sbgfile`` key; hydromt reads and SFINCS runs a subgrid only
+    through it, so ``swap_subgrid`` adds it — and never writes through the template's hard link."""
+
+    def _run(self, inp_text: str) -> tuple[str, str]:
+        import tempfile
+
+        import run_experiments as rx
+
+        with tempfile.TemporaryDirectory() as td:
+            src, tpl, arm = Path(td) / "bed", Path(td) / "tpl", Path(td) / "arm"
+            for d in (src / "subgrid", tpl, arm):
+                d.mkdir(parents=True)
+            (src / "sfincs_subgrid.nc").write_bytes(b"tables")
+            (src / "subgrid" / "dep_subgrid_lev0.tif").write_bytes(b"x")
+            (tpl / "sfincs.inp").write_text(inp_text)
+            os.link(tpl / "sfincs.inp", arm / "sfincs.inp")  # the worst case: a linked inp
+            with (
+                mock.patch.object(rx, "missing_merged_dep", return_value=None),
+                mock.patch.object(rx.premier, "assert_sealed_domain"),
+            ):
+                rx.swap_subgrid(arm, src, "t")
+            return (arm / "sfincs.inp").read_text(), (tpl / "sfincs.inp").read_text()
+
+    def test_missing_key_is_added_without_touching_the_template(self):
+        inp = "qtrfile              = sfincs.nc\n"
+        arm, tpl = self._run(inp)
+        self.assertIn("sbgfile              = sfincs_subgrid.nc", arm)
+        self.assertEqual(tpl, inp)
+
+    def test_present_key_is_left_alone(self):
+        inp = "qtrfile              = sfincs.nc\nsbgfile              = sfincs_subgrid.nc\n"
+        arm, _ = self._run(inp)
+        self.assertEqual(arm, inp)
 
 
 class TestV4Refreeze(unittest.TestCase):

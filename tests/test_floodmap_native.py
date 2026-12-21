@@ -162,24 +162,92 @@ class TestFloodmapNative(unittest.TestCase):
                 np.testing.assert_array_equal(np.isnan(g), np.isnan(want))
                 np.testing.assert_array_equal(g, want)  # bit for bit, NaN == NaN
 
-    def test_open_north_up_equals_rioxarray_default(self):
-        """``load_floodmap``'s low-memory de-rotation: same values, coords, transform."""
+    def test_open_north_up_keeps_rioxarray_lattice_and_values(self):
+        """Near north-up (0.8 deg): same pixel lattice and values as rioxarray's default
+        de-rotation on ITS extent; the grid is larger only by what that default cut off
+        (it drops the rotation terms from the bounds, ``core.north_up_grid``)."""
         import rioxarray
 
         fm = self._native()
         a = rioxarray.open_rasterio(fm, masked=True).squeeze(drop=True)
         a = a.rio.reproject(a.rio.crs)
         b = core._open_north_up(fm)
+        ta, tb = a.rio.transform(), b.rio.transform()
+        self.assertEqual((ta.a, ta.e), (tb.a, tb.e))
+        i0 = (ta.c - tb.c) / tb.a
+        j0 = (ta.f - tb.f) / tb.e
+        self.assertAlmostEqual(i0, round(i0), places=6)
+        self.assertAlmostEqual(j0, round(j0), places=6)
+        i0, j0 = round(i0), round(j0)
+        self.assertGreaterEqual(min(i0, j0), 0)
+        ny, nx = a.shape
+        self.assertGreater(b.shape[0] * b.shape[1], ny * nx)  # the corners it lost
+        cut = b.values[j0 : j0 + ny, i0 : i0 + nx]
+        np.testing.assert_array_equal(cut, a.values)
         d_a = rioxarray.open_rasterio(self.dep, masked=True).squeeze(drop=True)
         d_a = d_a.rio.reproject_match(a)
         d_b = core._open_north_up(self.dep, match=b)
-        for x, y in ((a, b), (d_a, d_b)):
-            np.testing.assert_array_equal(x.values, y.values)
-            np.testing.assert_array_equal(x["x"].values, y["x"].values)
-            np.testing.assert_array_equal(x["y"].values, y["y"].values)
-            self.assertEqual(tuple(x.rio.transform()), tuple(y.rio.transform()))
-            self.assertEqual(x.dtype, y.dtype)
+        np.testing.assert_array_equal(
+            d_b.values[j0 : j0 + ny, i0 : i0 + nx], d_a.values
+        )
+        self.assertEqual(tuple(d_b.rio.transform()), tuple(tb))
+        np.testing.assert_allclose(
+            b["x"].values,
+            tb.c + tb.a * (np.arange(b.shape[1]) + 0.5),
+            rtol=0,
+            atol=1e-6,
+        )
         self.assertTrue(np.isfinite(b.values).any())
+
+    def _rotated(self, rot, name, ny=120, nx=80):
+        """A raster of ones on a frame rotated ``rot`` deg (e > 0), every pixel valid."""
+        fn = self.d / name
+        t = Affine.translation(X0, Y0) * Affine.rotation(rot) * Affine.scale(RES, RES)
+        with rasterio.open(
+            fn,
+            "w",
+            driver="GTiff",
+            width=nx,
+            height=ny,
+            count=1,
+            dtype="float32",
+            crs="EPSG:32618",
+            transform=t,
+            nodata=np.nan,
+        ) as d:
+            d.write(np.ones((ny, nx), np.float32), 1)
+        return fn, ny * nx * RES * RES
+
+    def test_steep_frame_keeps_the_whole_footprint(self):
+        """nj3r's frame (-39.17 deg): the north-up grid holds the whole raster at the
+        NATIVE pixel; rioxarray's default kept ~half (the 2026-12-21 bug, a canary)."""
+        import rioxarray
+
+        fn, area = self._rotated(-39.17, "steep.tif")
+        b = core._open_north_up(fn)
+        t = b.rio.transform()
+        self.assertAlmostEqual(abs(t.a), RES, places=9)
+        got = np.isfinite(b.values).sum() * abs(t.a * t.e)
+        self.assertAlmostEqual(got / area, 1.0, delta=0.03)
+        a = rioxarray.open_rasterio(fn, masked=True).squeeze(drop=True)
+        a = a.rio.reproject(a.rio.crs)
+        ta = a.rio.transform()
+        self.assertLess(np.isfinite(a.values).sum() * abs(ta.a * ta.e) / area, 0.8)
+
+    def test_window_is_a_cut_of_the_whole(self):
+        fn, _ = self._rotated(-39.17, "steep_win.tif")
+        whole = core._open_north_up(fn)
+        tw = whole.rio.transform()
+        x0, y0 = tw.c + 20 * tw.a, tw.f + (whole.shape[0] - 30) * tw.e
+        bounds = (x0, y0, x0 + 40 * tw.a, y0 - 50 * tw.e)
+        part = core._open_north_up(fn, bounds=bounds)
+        tp = part.rio.transform()
+        i0, j0 = round((tp.c - tw.c) / tw.a), round((tp.f - tw.f) / tw.e)
+        ny, nx = part.shape
+        self.assertEqual((ny, nx), (50, 40))
+        np.testing.assert_array_equal(
+            part.values, whole.values[j0 : j0 + ny, i0 : i0 + nx]
+        )
 
     def test_first_overview_floodmap_is_stale_and_kept(self):
         # what hydromt's path mode writes: the dep's first overview lattice

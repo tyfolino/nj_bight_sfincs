@@ -162,6 +162,12 @@ PAINT_ORDER = (
 )
 PRODUCTS = tuple(p for p, *_ in PAINT_ORDER)
 SOUNDING_TIERS = ("r3_ehydro", "r3_bluetopo", "r3_enc")
+#: R2 vs R3 on the shoreface (user 2026-12-21, rule "C-T"; logs/shark_rule_review_2026-12-21/REPORT.md): where R2
+#: painted topobathymetric lidar, a USACE eHydro survey still wins if it lies MORE than this below the lidar — such a
+#: gap marks a lidar return from the WATER SURFACE (green lidar's failure in deep / turbid water), not a bed. BlueTopo
+#: and ENC stay blocked there (audit F2). Shark River Inlet's 2012 throat: NCMP 2010 flat at 0.0 to +0.25 m over the
+#: 2015 survey's -6 to -10.8 m (1.6 -> ~369 m2 below 0 m); the beach-fill survey's own gaps (p10 -0.9 m) stay lidar.
+LIDAR_SURFACE_GAP_M = 2.0
 #: pass 1 = everything R4 / R5 / R7 are computed ON (they need the composed bed)
 PASS1 = PRODUCTS[: PRODUCTS.index("r4_continuity")]
 PRODUCT_OF_ID = {BY_NAME[sname].id: prod for prod, _m, sname, _c in PAINT_ORDER}
@@ -177,6 +183,9 @@ def compose_products(z, src, read, water=None, products=PRODUCTS):
     z = np.array(z, dtype=np.float64, copy=True)
     src = np.array(src, dtype=np.uint8, copy=True)
     surveyed = np.zeros(z.shape, bool)
+    # pixels R2 painted: R3 acts "elsewhere" (audit F2, 12-20), except an eHydro survey more than
+    # LIDAR_SURFACE_GAP_M below the lidar (the lidar saw the water surface; rule C-T, 12-21)
+    lidar = np.zeros(z.shape, bool)
     for prod, mode, sname, cond in PAINT_ORDER:
         if prod not in products:
             continue
@@ -184,10 +193,16 @@ def compose_products(z, src, read, water=None, products=PRODUCTS):
         if ov is None:
             continue
         ov = np.array(ov, dtype=np.float64, copy=True)
+        if prod == "r2_lidar":
+            lidar = np.isfinite(ov)
         if cond is not None:
             if water is None:
                 raise ValueError(f"{prod} needs the mapped-water mask")
-            ov[~water] = np.nan
+            blocked = lidar
+            if prod == "r3_ehydro":
+                with np.errstate(invalid="ignore"):
+                    blocked = lidar & ~(ov < z - LIDAR_SURFACE_GAP_M)
+            ov[~water | blocked] = np.nan
             if cond == "water_unsurveyed":
                 ov[surveyed] = np.nan
         if prod in SOUNDING_TIERS:
@@ -391,6 +406,59 @@ def r2_accept(z, mhhw, water, shoreface, topobathy: bool):
     if topobathy:
         ok |= np.isfinite(z) & shoreface
     return ok
+
+
+def r2_take(
+    ok: np.ndarray, trimmed: np.ndarray, seen: np.ndarray, water: np.ndarray
+) -> tuple[np.ndarray, np.ndarray]:
+    """R2's priority, one source at a time (call in :func:`lidar_sources` order): the FIRST source with
+    a trimmed, finite value at a pixel decides it. It is taken where R2 accepts it (``ok``); where that
+    source refuses a pixel OUTSIDE mapped water (below MHHW on land), no later source may take it and
+    the pixel stays with R1 / R3 (audit F3, 12-20: an older lidar used to put eroded shore back). A
+    refusal IN mapped water does not close the pixel: a land-only lidar has a finite sea surface there
+    and no say, so the older topobathy lidar behind it keeps the shoreface (re-check N1, 12-20).
+    Returns (take, seen_after)."""
+    take = ok & trimmed & ~seen
+    return take, seen | (trimmed & (ok | ~water))
+
+
+def r5_tidal(tidal: np.ndarray, z: np.ndarray, mhhw: np.ndarray, tol: float) -> np.ndarray:
+    """R5's tidal test, per pixel: in the tidal raster AND the pixel's own bed at or below MHHW + ``tol``
+    (the datum carry's own test, applied at the pixel instead of the 25 m minimum). Table QA 12-20: a
+    single low pixel in a 25 m cell (a DEM's fake ~0 m water surface) marked whole reaches of the
+    Christina, the Delaware at Trenton and the Raritan above New Brunswick tidal, and R5 dug their 10 m
+    banks to MLLW - 1.2 m. A pixel that fails the test takes the non-tidal section instead."""
+    with np.errstate(invalid="ignore"):
+        return tidal & np.isfinite(mhhw) & (z <= mhhw + tol)
+
+
+#: R4: two surveyed / charted anchors bound a sill only if they are at most this far apart along the
+#: level path (user 2026-12-20, audit F4: unbounded gaps let a flowline that leaves the dredged
+#: channel trench whatever lies along it).
+R4_MAX_GAP_M = 2000.0
+
+
+def r4_sills(t: np.ndarray, anchor: np.ndarray, x: np.ndarray, y: np.ndarray, tol: float,
+             max_gap: float = R4_MAX_GAP_M) -> tuple[np.ndarray, np.ndarray]:
+    """R4 along ONE ordered level path: between consecutive anchors at most ``max_gap`` m apart
+    (along the path), every sample standing more than ``tol`` above the SHALLOWER anchor is a sill,
+    target = that anchor's bed. Returns (sample indices, targets)."""
+    a = np.flatnonzero(anchor)
+    if len(a) < 2:
+        return np.zeros(0, int), np.zeros(0)
+    d = np.r_[0.0, np.cumsum(np.hypot(np.diff(x), np.diff(y)))]
+    idx, tgt = [], []
+    for i0, i1 in zip(a[:-1], a[1:]):
+        if i1 - i0 < 2 or d[i1] - d[i0] > max_gap:
+            continue
+        tv = max(t[i0], t[i1])
+        mid = np.arange(i0 + 1, i1)
+        sel = mid[t[mid] > tv + tol]
+        idx.append(sel)
+        tgt.append(np.full(len(sel), tv))
+    if not idx:
+        return np.zeros(0, int), np.zeros(0)
+    return np.concatenate(idx), np.concatenate(tgt)
 
 
 def trim_edges(valid: np.ndarray, px: int = R2_TRIM_PX) -> np.ndarray:

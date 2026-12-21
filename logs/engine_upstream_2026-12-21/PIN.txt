@@ -1,0 +1,2 @@
+2c4301b6fa3d7c64e5651fa974723bf3c6b1953e  Enh/stable_snapwave_version  (2026-12-18 12:04 +0100, 'Bump date'; remote head unchanged at ls-remote 2026-12-21; main 20eb822)
+stock CPU build: ~/nj_sandy_sfincs/sfincs-native/up-2c4301b6-stock-gf11/bin/sfincs  sha256 27e18eb1...f745 (gfortran 11.5, -fopenmp -O3, 12-21)

@@ -35,6 +35,7 @@ import argparse
 import fcntl
 import gc
 import os
+import re
 import shutil
 import sys
 from datetime import datetime
@@ -231,6 +232,16 @@ def swap_subgrid(exp_dir: Path, src: Path, name: str) -> None:
             shutil.copy2(a, b)
 
     _link(src / "sfincs_subgrid.nc", exp_dir / "sfincs_subgrid.nc")
+    # A template frozen MESH-ONLY (nj3r, 2026-12-20: tables per bed date) has no ``sbgfile``
+    # key, and hydromt reads (and SFINCS runs) a subgrid only through that key: without it
+    # the swapped table would sit unread and the arm would solve WITHOUT a subgrid.
+    inp = exp_dir / "sfincs.inp"
+    if not re.search(r"^\s*sbgfile\s*=", inp.read_text(), re.M):
+        text = inp.read_text()
+        inp.unlink()  # never write through a hard link into the template
+        inp.write_text(text)
+        model.set_inp_keys(inp, {"sbgfile": "sfincs_subgrid.nc"})
+        print(f"[{name}] sbgfile = sfincs_subgrid.nc added (template had none)")
     shutil.rmtree(exp_dir / "subgrid", ignore_errors=True)
     (exp_dir / "subgrid").mkdir()
     for f in sorted((src / "subgrid").iterdir()):
