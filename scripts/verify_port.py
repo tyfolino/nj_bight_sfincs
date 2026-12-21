@@ -68,10 +68,9 @@ PINNED: dict[str, float] = {
 #: The archive scored MOTF over ``MOTF valid AND dep > 0``. ``da_dep`` is the subgrid
 #: DEM, which carries valid bed across the whole grid RECTANGLE, so that comparison ran
 #: on ground the solver never simulated. ``motf_metrics`` now screens on the run's own
-#: active mask (``simulated_mask``). On THIS fixture that removes 30.9 km², of which
-#: 3.68 km² was
-#: ``downscale_floodmap`` bleeding zsmax onto low ground under inactive faces — phantom
-#: water up to 1.45 km outside the mask, 3.15 km² of it scoring as FALSE ALARMS.
+#: active mask (``simulated_mask``). On THIS fixture that removed 30.9 km² (08-20); the
+#: "3.68 km² of downscale bleed" quoted then was nearly all the MOTF edge-clip defect fixed
+#: 2026-12-21 (0.003 km² on the native map; FINDINGS §37 correction).
 #:
 #: ⚠️ So the archive number is not a target any more: reproducing it would mean
 #: reproducing the defect. Both values are kept here so the change stays auditable — the
@@ -249,8 +248,9 @@ def tier1() -> int:
         print(
             "\n✅ TIER 1 PASSED — bit for bit against the archive on every key\n"
             f"   except the {n_rb} deliberately re-baselined floodmap keys (active mask\n"
-            "   2026-08-20, native floodmap 2026-11-12), which match their new values\n"
-            "   bit for bit."
+            "   2026-08-20, native floodmap 2026-11-12, north-up grid 2026-12-21),\n"
+            "   which match their new values"
+            " bit for bit."
         )
     else:
         print("\n✅ TIER 1 PASSED — ported scorer reproduces the archive bit for bit.")

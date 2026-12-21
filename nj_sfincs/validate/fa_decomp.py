@@ -45,7 +45,7 @@ import numpy as np
 import rasterio
 
 from .core import DEPTH_MIN
-from .metrics import DATA, motf_exclude_mask, motf_path
+from .metrics import DATA, motf_exclude_mask, motf_gather_index, motf_path
 
 
 def sea_connected(mod_wet: np.ndarray, dep_at: np.ndarray) -> np.ndarray:
@@ -71,11 +71,8 @@ def fa_decomposition(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) ->
     mod_t = da_dep.rio.transform()
     mh, mw = motf.shape
 
-    # same gather as motf_metrics: model values at MOTF cell centres
-    Xc = mtf.c + (np.arange(mw) + 0.5) * mtf.a
-    Yc = mtf.f + (np.arange(mh) + 0.5) * mtf.e
-    mc = np.clip(((Xc - mod_t.c) / mod_t.a).astype(int), 0, da_dep.shape[-1] - 1)
-    mr = np.clip(((Yc - mod_t.f) / mod_t.e).astype(int), 0, da_dep.shape[-2] - 1)
+    # the same gather as motf_metrics (one rule: metrics.motf_gather_index; off-map = not scored)
+    mr, mc, on_map = motf_gather_index(mtf, motf.shape, mod_t, da_dep.shape)
     rr, cc = np.meshgrid(mr, mc, indexing="ij")
 
     def _2d(a):
@@ -84,8 +81,8 @@ def fa_decomposition(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) ->
     dep_at, h_at = _2d(da_dep.values)[rr, cc], _2d(da_hmax.values)[rr, cc]
 
     motf_wet = motf == 1
-    mod_wet = (h_at >= DEPTH_MIN) & np.isfinite(h_at)
-    footprint = (motf != m_nd) & (dep_at > 0.0)
+    mod_wet = (h_at >= DEPTH_MIN) & np.isfinite(h_at) & on_map
+    footprint = (motf != m_nd) & (dep_at > 0.0) & on_map
     sim = simulated_mask(model_dir, motf.shape, mtf)
     excl = motf_exclude_mask(motf.shape, mtf)
     land_in = footprint & sim

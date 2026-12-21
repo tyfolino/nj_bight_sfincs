@@ -1070,6 +1070,31 @@ def lake_blocked_keys(model_dir, hwm, resid_s, head_s, wet, radius_m) -> dict:
     }
 
 
+def motf_gather_index(mtf, motf_shape, mod_t, mod_shape):
+    """The ONE rule for reading a north-up model raster at MOTF cell centres (2026-12-21).
+
+    Returns ``(mr, mc, on_map)``: clipped row / column indices into the model raster (1-D, for
+    ``a[np.ix_(mr, mc)]`` or a meshgrid) and the 2-D ``on_map`` mask. A MOTF cell whose centre
+    falls outside the model map is NOT scored — the indices are clipped only so the gather is
+    safe; every caller ANDs ``on_map`` into its footprint. Floor, not ``int()`` truncation (the
+    two differ left of / above the origin). Used by ``motf_metrics``, ``fa_decomposition``, the
+    MOTF panels (``plots``) and the gallery, so a panel can never disagree with the CSV.
+    """
+    mh, mw = motf_shape
+    Xc = mtf.c + (np.arange(mw) + 0.5) * mtf.a
+    Yc = mtf.f + (np.arange(mh) + 0.5) * mtf.e
+    return motf_gather_index_xy(Xc, Yc, mod_t, mod_shape)
+
+
+def motf_gather_index_xy(Xc, Yc, mod_t, mod_shape):
+    """``motf_gather_index`` from the MOTF cell-centre coordinates (1-D ``Xc``, ``Yc``)."""
+    H, W = mod_shape[-2], mod_shape[-1]
+    ci = np.floor((Xc - mod_t.c) / mod_t.a).astype(np.int64)
+    ri = np.floor((Yc - mod_t.f) / mod_t.e).astype(np.int64)
+    on_map = np.outer((ri >= 0) & (ri < H), (ci >= 0) & (ci < W))
+    return np.clip(ri, 0, H - 1), np.clip(ci, 0, W - 1), on_map
+
+
 def motf_metrics(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) -> dict:
     """FEMA MOTF extent: CSI / POD / FAR from hits / miss / false-alarm pixels.
 
@@ -1090,8 +1115,10 @@ def motf_metrics(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) -> dic
     * MOTF wet where the domain does not reach → a MISS the model could not have hit.
       ``v1_5_raritan``: 2.56 km², POD 0.789 → 0.821 with FAR unmoved to 4 places.
     * ``downscale_floodmap`` bleeds zsmax onto low ground under INACTIVE faces → a FALSE
-      ALARM the solver never computed. ``v1_monmouth``: 3.15 km² of phantom false alarm
-      up to 1.45 km outside the mask, FAR 0.208 → 0.167.
+      ALARM the solver never computed. (The 08-20 ``v1_monmouth`` figure, 3.15 km² up to
+      1.45 km outside the mask, was nearly all the edge-clip defect fixed 2026-12-21: 0.003 km²
+      on the native map. ``motf_km2_unsimulated`` now counts only unsimulated ground INSIDE the
+      map, i.e. the active faces + ``core.NORTH_UP_PAD_M``: not comparable across that date.)
 
     ``simulated_mask`` reads the run's own ``msk`` and is the only screen that is right
     on both — see its docstring for why neither region polygon is.
@@ -1111,20 +1138,14 @@ def motf_metrics(da_hmax, da_dep, model_dir: Path, data_dir: Path = DATA) -> dic
     mod_t = da_dep.rio.transform()
     mh, mw = motf.shape
 
-    Xc = mtf.c + (np.arange(mw) + 0.5) * mtf.a
-    Yc = mtf.f + (np.arange(mh) + 0.5) * mtf.e
-    ci = np.floor((Xc - mod_t.c) / mod_t.a).astype(np.int64)
-    ri = np.floor((Yc - mod_t.f) / mod_t.e).astype(np.int64)
-    # 🔴 A MOTF pixel OFF the model map is NOT SCORED (2026-12-21). The clip below used to
-    # be the whole story: such a pixel read the map's EDGE pixel. With rioxarray's
+    # 🔴 A MOTF pixel OFF the model map is NOT SCORED (2026-12-21; motf_gather_index). The
+    # old edge clip let such a pixel read the map's EDGE pixel: with rioxarray's
     # rotation-blind north-up grid (validate.core.north_up_grid) that was 5.4 km² of
-    # SCORED pixels on v1_monmouth and nearly all of its 3.9 km² "unsimulated, model wet"
-    # (edge values, not downscale bleed). ``motf_km2_off_map`` reports what this removes.
-    on_map = np.outer(
-        (ri >= 0) & (ri < da_dep.shape[-2]), (ci >= 0) & (ci < da_dep.shape[-1])
-    )
-    mc = np.clip(ci, 0, da_dep.shape[-1] - 1)
-    mr = np.clip(ri, 0, da_dep.shape[-2] - 1)
+    # SCORED pixels on v1_monmouth and 3.57 of its 3.57 km² "unsimulated, model wet"
+    # (edge values, not downscale bleed: 0.003 km² on the fixed grid, Fable review
+    # logs/fable_review_2026-12-21/scorer/REPORT.md A3). ``motf_km2_off_map`` reports
+    # what the rule removes; on the fixed grid it is 0 unless the bed misses active faces.
+    mr, mc, on_map = motf_gather_index(mtf, motf.shape, mod_t, da_dep.shape)
     rr, cc = np.meshgrid(mr, mc, indexing="ij")
 
     def _2d(a):

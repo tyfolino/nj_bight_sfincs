@@ -491,9 +491,9 @@ def simulated_mask(model_dir: Path, shape, transform):
 
     🔴 WHY ANY OF THIS IS NEEDED — ``downscale_floodmap`` BLEEDS. It paints zsmax onto
     the subgrid DEM by nearest active cell, so low ground under INACTIVE faces comes
-    back holding water the solver never computed. On ``v1_monmouth`` that is 3.68 km² of
-    phantom flood, up to 1.45 km outside the mask, median bed 1.00 m under median 0.36 m
-    of water — and 3.15 km² of it was scoring as MOTF FALSE ALARMS. ``da_dep`` cannot
+    back holding water the solver never computed. (The 08-20 figure for ``v1_monmouth``,
+    3.68 km² up to 1.45 km outside the mask, was nearly all the MOTF edge-clip defect fixed
+    2026-12-21; on the native map the bleed is 0.003 km², FINDINGS §37 correction.) ``da_dep`` cannot
     catch this: the subgrid DEM carries valid bed across the whole grid RECTANGLE, so
     ``dep > 0`` is true on ground the model never had. Same confusion as
     ``_clip_to_region`` (metrics.py) and ``_fill_inactive_holes``, third instance.
@@ -787,7 +787,8 @@ def north_up_grid(
     origin (default ``transform``; pass the FULL raster's affine and ``(width, height)``
     as ``anchor`` / ``anchor_size`` for a window, so windows and whole-raster reads share
     pixels). Pixel and lattice: within ``NORTH_UP_LEGACY_MAX_DEG`` of north-up, EXACTLY the
-    grid rioxarray's default chose for the whole raster (GDAL's suggested warp output on
+    grid rioxarray's default chose for the whole raster, for the ``e > 0`` rasters hydromt
+    writes (not exact for a rotated raster with ``e < 0``; none exist here; GDAL's suggested warp output on
     the rotation-free bounds: its pixel is ~|a| but not |a|), extended by whole pixels —
     so an old domain's scored pixels do not move; past it the native pixel on the origin.
     """

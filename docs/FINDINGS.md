@@ -359,6 +359,15 @@ CLAUDE.md §5.
    1.45 km outside both. Either polygon is wrong on one domain or the other;
    `validate.simulated_mask` is wrong on neither and cannot go stale against the run.
    `motf_km2_unsimulated` reports what was removed — quote it beside the CSI.
+   ⚠️ **Correction (2026-12-21): the "bleed" column was mostly a sampling defect.** MOTF cells off the
+   model's north-up map read the map's EDGE pixel (an index clip), and rioxarray's north-up grid
+   dropped part of every rotated map. On the v1_monmouth native map 3.571 of the 3.57 km² "model-wet,
+   unsimulated" lies off the map; on the fixed grid (`validate.core.north_up_grid`, off-map cells
+   unscored, one sampler `metrics.motf_gather_index`) the bleed is **0.0027 km²**. `simulated_mask` is
+   still the right screen; the effect it removes is ~1000× smaller than the table says. Since the fix
+   `motf_km2_unsimulated` counts unsimulated MOTF ground inside the map (active faces + 5 km), so it is
+   NOT comparable across 12-21 or across domains. The 08-20 table rows are kept as measured.
+   (`logs/fable_review_2026-12-21/scorer/REPORT.md` A2–A3.)
 
    🔴 **The scoring BED must cover every active face.** hydromt writes
    `dep_subgrid_lev3.tif` only under the finest faces; a scorer on it treats every coarser

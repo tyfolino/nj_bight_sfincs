@@ -402,8 +402,10 @@ not trip that guard. Do not run the sweep driver to "just rebuild" a template.
 - 🔴 **`da_dep` is valid on ground the model never simulated**, so `dep > 0` is NOT a
   "was this cell in the domain" test — the subgrid DEM covers the whole grid RECTANGLE.
   And **`downscale_floodmap` BLEEDS**: it paints zsmax onto low ground under INACTIVE
-  faces, so a floodmap shows water the solver never computed (v1_monmouth: 3.68 km², up
-  to 1.45 km outside the mask). Screen spatial metrics with `validate.simulated_mask`,
+  faces, so a floodmap shows water the solver never computed. ⚠️ Its SIZE was overstated: the
+  v1_monmouth "3.68 km², up to 1.45 km outside the mask" was nearly all the MOTF edge-clip defect
+  (fixed 12-21); on the native map the bleed is 0.003 km² (Fable, `logs/fable_review_2026-12-21/scorer/`).
+  Screen spatial metrics with `validate.simulated_mask`,
   which reads the run's own `msk` — **not** a region polygon, which is a build input the
   mask legitimately grows past. FINDINGS §37.
 - 🔴 **A NetCDF `inifile` is read as raw BINARY by our SFINCS** (`nchar` never assigned in

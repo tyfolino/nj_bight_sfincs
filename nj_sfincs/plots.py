@@ -427,10 +427,10 @@ def _motf_window(dep, motf, m_nd, Xc, Yc, _2d, sim, margin: float = 2000.0):
     (~0.2 s): it re-gathers dep at MOTF centres, which ``np.ix_`` broadcasts rather than
     materialising the two 240 MB index grids ``meshgrid`` would.
     """
-    mod_t = dep.rio.transform()
-    mc = np.clip(((Xc - mod_t.c) / mod_t.a).astype(int), 0, dep.shape[-1] - 1)
-    mr = np.clip(((Yc - mod_t.f) / mod_t.e).astype(int), 0, dep.shape[-2] - 1)
-    land = (motf != m_nd) & (_2d(dep.values)[np.ix_(mr, mc)] > 0.0) & sim
+    from .validate.metrics import motf_gather_index_xy  # noqa: PLC0415
+
+    mr, mc, on_map = motf_gather_index_xy(Xc, Yc, dep.rio.transform(), dep.shape)
+    land = (motf != m_nd) & (_2d(dep.values)[np.ix_(mr, mc)] > 0.0) & sim & on_map
     rows, cols = np.where(land.any(axis=1))[0], np.where(land.any(axis=0))[0]
     if not rows.size or not cols.size:  # no overlap — fall back to the full sheet
         return (Xc.min(), Xc.max(), Yc.min(), Yc.max())
@@ -481,7 +481,7 @@ def plot_motf_panels(
     import rasterio
 
     from .validate import DEPTH_MIN, load_floodmap, simulated_mask
-    from .validate.metrics import motf_exclude_mask, motf_path
+    from .validate.metrics import motf_exclude_mask, motf_gather_index, motf_path
 
     root = Path(root) if root else exp_root()
     runs = _runs_dict(runs, root)
@@ -547,19 +547,20 @@ def plot_motf_panels(
 
     for ax, (label, name) in zip(axes.ravel(), runs.items()):
         _, hmax, dep = load_floodmap(root / name, need_model=False, data_dir=data_dir)
-        mod_t = dep.rio.transform()
-        mc = np.clip(((Xc - mod_t.c) / mod_t.a).astype(int), 0, dep.shape[-1] - 1)
-        mr = np.clip(((Yc - mod_t.f) / mod_t.e).astype(int), 0, dep.shape[-2] - 1)
+        mr, mc, on_map = motf_gather_index(
+            mtf, motf.shape, dep.rio.transform(), dep.shape
+        )
         rr, cc = np.meshgrid(mr, mc, indexing="ij")
         dep_at, h_at = _2d(dep.values)[rr, cc], _2d(hmax.values)[rr, cc]
 
-        mod_wet = (h_at >= DEPTH_MIN) & np.isfinite(h_at)
+        mod_wet = (h_at >= DEPTH_MIN) & np.isfinite(h_at) & on_map
         # ⚠️ THE SAME SCREEN motf_metrics USES, or the panel and the CSV disagree about
         # what was even compared. Cells the solver never ran are excluded in BOTH
         # directions — unreachable MOTF wet, and downscale bleed onto inactive faces.
         land_in = (
             (motf != m_nd)
             & (dep_at > 0.0)
+            & on_map
             & simulated_mask(root / name, motf.shape, mtf)
             & _valid
         )

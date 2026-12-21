@@ -1748,18 +1748,13 @@ def fig_motf(c: _Ctx) -> dict:
     from matplotlib.patches import Patch
 
     from .validate import DEPTH_MIN, simulated_mask
-    from .validate.metrics import motf_exclude_mask, motf_path
+    from .validate.metrics import motf_exclude_mask, motf_gather_index, motf_path
 
     R = c.rasters
     with rasterio.open(str(motf_path(DATA))) as r:
         motf, mtf, m_nd = r.read(1), r.transform, r.nodata
     mh, mw = motf.shape
-    Xc = mtf.c + (np.arange(mw) + 0.5) * mtf.a
-    Yc = mtf.f + (np.arange(mh) + 0.5) * mtf.e
-    T = R.T
-    H, W = R.shape
-    mc = np.clip(((Xc - T.c) / T.a).astype(int), 0, W - 1)
-    mr = np.clip(((Yc - T.f) / T.e).astype(int), 0, H - 1)
+    mr, mc, on_map = motf_gather_index(mtf, motf.shape, R.T, R.shape)
     # the scorer's nearest gather at MOTF centres, strip by strip of MOTF rows
     dep_at = np.empty(motf.shape, "float32")
     h_at = np.empty(motf.shape, "float32")
@@ -1771,10 +1766,13 @@ def fig_motf(c: _Ctx) -> dict:
         h_at[i0 : i0 + 256] = R.hmax(a, b, c_lo, c_hi)[ix]
         dep_at[i0 : i0 + 256] = R.dep(a, b, c_lo, c_hi)[ix]
     motf_wet = motf == 1
-    mod_wet = (h_at >= DEPTH_MIN) & np.isfinite(h_at)
+    mod_wet = (h_at >= DEPTH_MIN) & np.isfinite(h_at) & on_map
     del h_at
     land_in = (
-        (motf != m_nd) & (dep_at > 0.0) & simulated_mask(c.run_dir, motf.shape, mtf)
+        (motf != m_nd)
+        & (dep_at > 0.0)
+        & on_map
+        & simulated_mask(c.run_dir, motf.shape, mtf)
     )
     del dep_at
     excl = motf_exclude_mask(motf.shape, mtf)

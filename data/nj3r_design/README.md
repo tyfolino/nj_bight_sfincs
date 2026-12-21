@@ -14,6 +14,8 @@ them. There are no hand edits: each file comes from one script, run on public da
 | `table_s1_nj3r.csv` | Table S1 (where the model ends on water) | `step1/step1c_tables.py` |
 | `refinement_nj3r.geojson` | the 6,179 refinement polygons (Table S3), 45 MB | `step1d/build_refinement_rules.py` |
 | `wavemaker/nj3r_wavemaker_2012b_5m_mhw_snapbeach.geojson` | the wavemaker line on the 2012b bed (12-21): 2.x's rule, "5 m below MHW" on the σ 400 m bed, snapped seaward of the beach, open coast south of Sandy Hook; 8 pieces, 157.2 km (+ its `.report.csv`) | `scripts/build_wavemaker_line.py` (nj2's arguments; `logs/nj3r_waves_2026-12-21/README.md`) |
+| `structures/sfincs_registry_2012-10-29_{shut,open}_nj3r.{weir,drn}` | the registry's 2012-10-29 structures, gates SHUT (storm runs) / OPEN (calm tide runs) = compositions C1 / C4 (gitignored; md5s in `logs/nj3r_tide_2026-12-21/README.md`) | `logs/structures_registry_2026-12-01/` composer |
+| `baseflow/baseflow_normalweather_bigrivers_nj3r.csv` | constant normal-weather flow per source for calm runs (Oct 12 – Nov 13 median, 1990–2025, kept ≥ 5 m³/s: 5 rivers, 269.9 m³/s) (gitignored) | `logs/nj3r_tide_2026-12-21/make_baseflow_nj3r.py` |
 | `fill_level_nj3r.tif` | the edge-rule level: NACCS Sandy peak (nearest wet save point, NAVD88) + 3 m, 100 m | `step1/fill_level_nj3.py` |
 
 **Refreshed 2026-12-20 on the rule-built bed (Step 2):** the Step 1 chain re-run in

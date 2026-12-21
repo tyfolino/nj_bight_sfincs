@@ -2442,5 +2442,38 @@ if _NJ3R_BED12 in _DOMAINS and HAS_DISCHARGE_FROM and _NJ2_TWIN in EXPERIMENTS_B
             )
             EXPERIMENTS_BY_DOMAIN["nj3r_bed2012b"].update({_pw.name: _pw, _pr.name: _pr})
             del _w3, _pw, _pr
+        # 12-21 (user: tide-only arm, the other half of the GOAL 1 acceptance pair): MODEL 3.0 CALM TIDE on
+        # nj3r_bed2012b = nj2's paper 0 ft rung recipe (_paper_slr) on run 2's arm: waves / wind / rain / infiltration
+        # off; the 246-point p000 tide (nj2's boundary B at the 244 shared points: NOAA at the Hell Gate / Hudson cuts,
+        # EC2015 elsewhere; EC2015 at sp 11325 / 5475; VDatum LMSL->NAVD88, NTDE 1983-2001, level -0.077);
+        # 10-12 -> 11-13 (2.5 d spin-up), zs hourly, zsmax 3 h; the registry's 2012-10-29 structures, gates OPEN
+        # (= composition C4, Overpeck tidal dam shut); base flow on the sources with a window median >= 5 m3/s
+        # (logs/nj3r_tide_2026-12-21/make_baseflow_nj3r.py). logs/nj3r_tide_2026-12-21/README.md.
+        _tide = replace(
+            _nb,
+            name=_paper_name("river-baseflow5", "struct-registry2012", "tide-0ft-noaacuts", "weir-normalweather"),
+            description="MODEL 3.0 TIDE-ONLY (calm, 2026-12-21) on nj3r_bed2012b: nj2's paper 0 ft rung recipe on run 2's "
+            "arm; 246-point p000 tide (NOAA at the cuts, EC2015 elsewhere), 10-12 -> 11-13, the registry's 2012-10-29 "
+            "structures with gates OPEN, base flow >= 5 m3/s. logs/nj3r_tide_2026-12-21/README.md.",
+            waves=WaveConfig(use_waves=False),
+            weir_from=DATA / "nj3r_design" / "structures" / "sfincs_registry_2012-10-29_open_nj3r.weir",
+            drn_from=DATA / "nj3r_design" / "structures" / "sfincs_registry_2012-10-29_open_nj3r.drn",
+            meteo_from=None,
+            rain=False,
+            infiltration=False,
+            cnb_effective=None,
+            calm=CalmForcing(
+                0.0,
+                str(_TIDE_DIR / "nj3r" / "sfincs_netbndbzsbzifile_tide_noaacuts_nj3r_p000.nc"),
+                _CALM_T0,
+                "20121113 000000",
+                level_m=-0.077,
+                dtmapout=3600.0,
+                dtmaxout=10800.0,
+                baseflow=str(DATA / "nj3r_design" / "baseflow" / "baseflow_normalweather_bigrivers_nj3r.csv"),
+            ),
+        )
+        EXPERIMENTS_BY_DOMAIN["nj3r_bed2012b"][_tide.name] = _tide
+        del _tide
         del _nb, _p21
     del _tw, _nw
