@@ -10,7 +10,7 @@ Run 2 lost up to 0.37 m of Hackensack surge vs 2.x because rule R3 used the SHAL
 tide-only run (65685012, on the old bed).
 
 ## What changes
-- Products `2012` and `2026` rebuilt in place (`r3n,pass1,r4,r5,r7`); old-rule copies in `products/preCHART_<date>/`.
+- Products `2012` and `2026` rebuilt in place (`r3n,pass1,r4,r5,r7`); old-rule copies in `products/preCHART_<date>/` (deleted 12-22).
 - `experiments/nj3r/_subgrid_nj3r_2012c` + domain `nj3r_bed2012c` (same mesh, mask, counts; new sha). `nj3r_bed2012b`
   stays as run 2's record. 2026 tables rebuilt under the same name, old ones in `_subgrid_nj3r_2026_preCHART`.
 - `rebuild.slurm` writes the new sha into `premier.py` itself (placeholder = zeros, which every run refuses).

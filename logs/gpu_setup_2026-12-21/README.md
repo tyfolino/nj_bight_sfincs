@@ -43,7 +43,7 @@ host SnapWave SERIAL — our wavefront sweep (`swomp`) needs OpenMP. A waves-on 
 | **65680679** `cpu_side.slurm` (main, 64 c) | ✅ both GPU builds, gate dirs, CPU twin runs (16 min) |
 | **65680680** `gpu_tests.slurm` (gpu, 1 GPU, afterok) | `nvidia-smi` / `nvaccelinfo`, GPU runs, compares (`engine_gate.py compare` + `compare_extra.py`), GPU memory log — ✅ DONE 12-21 13:35 on `volta001` |
 
-Gate dirs `/scratch/tpj8/engine_gate/gpu_2026-12-21/`: `toy_{cpu,gpu}` = `v1_monmouth/faber-waves-premier`, 6 h,
+Gate dirs `/scratch/tpj8/engine_gate/gpu_2026-12-21/` (deleted 12-22): `toy_{cpu,gpu}` = `v1_monmouth/faber-waves-premier`, 6 h,
 `snapwave=0` (547 k faces); `nj2w6_{cpu,gpu,gpu_managed}` = the 2.0 waves-off twin
 (`nj2w_bed2012_final/p4-nowaves+river-iv+…`), 6 h, with 3,999 weir u/v, 1 drain, 61 river sources, cnb, the regional
 inifile. CPU twin at 64 threads.

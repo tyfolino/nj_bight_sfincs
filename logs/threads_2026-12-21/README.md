@@ -7,7 +7,7 @@ threads would multiply campaign throughput. User 12-21: "queue the thread-count 
 **Job 65693725 (`threads.slurm`, one whole icelake node, `--exclusive`):** a 2 h cut of run 1 (waves off,
 production engine) (A) alone at 8 / 16 / 32 / 64 threads, (B) four 16-thread copies at once, each pinned to its own
 16 cores (`taskset`) — the throughput case. Then `engine_gate compare` 16 vs 64 and 16 vs a parallel copy (expect
-STRICT). Cuts in `/scratch/tpj8/engine_gate/threads_2026-12-21/`.
+STRICT). Cuts were in `/scratch/tpj8/engine_gate/threads_2026-12-21/` (deleted 12-22).
 
 **Result (DONE 12-21 16:21, hal0292, icelake):** 2 h cut, alone: 8 threads 936 s, 16 516 s, 32 316 s, **64 229 s**. The
 hint was wrong: 64 threads are 2.25× faster than 16. Four 16-thread copies at once: 631–636 s each, so four runs take

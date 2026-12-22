@@ -42,3 +42,22 @@ no tide (no forced edge in the box), so not a result, but the noise there went f
 Estimate ~16 GB kept (each test mesh ~7.5 GB: grid 3.7, tables 2.7, map 0.8; reference map 0.7), ~25 GB peak.
 Afterwards `rm -rf` the whole directory: nothing else reads it (`base/` holds hard links to run 3's inputs, deleting
 them is safe). Keep the `refinement_b?00.geojson` you pick, or rebuild it in ~2 min. Nothing under `data/`, no domain registered.
+
+## Result (job 65733522, COMPLETED 12-22 11:32; `compare.txt`, `where_cost.py`)
+Calm tide, 6 h, waves off; hours 3–6. **100 m works and 200 m adds nothing.**
+| | frozen mesh | 100 m | 200 m |
+|---|---|---|---|
+| noisy water (J > 0.05 m), same 4,243 km² | 0.90 % | **0.12 %** | 0.14 % |
+| noisy resolution-jump faces, old edges / the buffer's new edges | 8.1 % / – | 1.5 / 1.0 % | 1.4 / 1.0 % |
+| Burlington / Great Kills / Christina-Wilmington J10 | 0.41 / 0.19 / 0.07 m | 0.00 / 0.02 / 0.02 | 0.01 / 0.02 / 0.02 |
+| faces / work | – | +8.6 % / +28 % | +15.5 % / +40 % |
+
+The noise did not move to the new edge. Gowanus is slightly noisier (J10 0.016 → 0.025 m). Median level change 0.4 mm, p99 8 cm, mean −0.6 mm.
+**Cost is avoidable:** 80 % of the new cells are ground above 0 m, and the shorter time step (0.83 → 0.71 s) comes from a few hundred new 25 m
+cells in 20–35 m of water off the Hudson piers. Gate bed −20…+1 m: about +3 % faces, and none of the cells that set the new limit.
+
+**DECISION (user 2026-12-22): 100 m buffer, bed −20…+1 m, in the next nj3r mesh.** Now the defaults of `build_refinement_rules.py`
+(`--dev-buffer-m 100 --dev-buffer-z -20 1`; water deeper than 20 m and 50 m round it is cut out of the polygon, because hydromt splits a cell
+when any of its bed range is in the gate). `check_trim.py`, an estimate from the tested mesh: about +4 % faces (was +8.6), no new cell deeper than 20 m
+or under 1.65 s (tested: 165), ~1,400 of 162,730 underwater cells lost, all beside the deep water. **The trimmed form has not been meshed or run:**
+repeat this 6 h cut on the final mesh before the freeze.

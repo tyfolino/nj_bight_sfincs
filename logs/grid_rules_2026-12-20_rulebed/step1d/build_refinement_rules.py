@@ -14,9 +14,16 @@ polygon's bounding box, so tiling only bounds the run time; the union is unchang
 
     python build_refinement_rules.py [--dev-buffer-m 100] [--out FILE]
 
-``--dev-buffer-m B`` (2026-12-22, logs/mesh_buffer_2026-12-22/; default 0 = off, output unchanged) adds a 25 m row family
-(r3_built_low_buffer): everything computed below +5 m, water included at any depth, within B m of a developed-land patch,
-so the 25 / 50 m jump does not sit on the bulkhead.
+``--dev-buffer-m B --dev-buffer-z LO HI`` (default 100 m, -20..+1 m since 2026-12-22, user; logs/mesh_buffer_2026-12-22/): a 25 m
+row family (r3_built_low_buffer), everything computed within B m of a developed-land patch, water included, so the 25 / 50 m
+jump does not sit on the bulkhead. hydromt splits a cell when ANY of its bed range is in the gate, so HI is a plain gate but
+water deeper than LO (and 50 m round it) is cut out of the polygon: small cells there shorten the whole model's time step.
+The job tested ``--surf raw --dev-buffer-m 100 --dev-buffer-z -100 5``; the frozen 12-20 mesh is ``--surf raw --dev-buffer-m 0``.
+
+``--surf smooth`` (default since 2026-12-22, user; logs/surf_zone_2026-12-22/): the surf row is 25 m from the shore out to
+the -8 m contour of the SMOOTHED gate bed (Gaussian, sigma 400 m, as the wavemaker line), the part joined to ground above
++0.5 m, whatever the depth of troughs inside. ``--surf raw`` = the row that made the frozen 12-20 mesh (bed -8..+3 m, cell
+by cell: it copies ridges, shoals and channels); with ``--dev-buffer-m 0`` it gives data/nj3r_design/refinement_nj3r.geojson.
 """
 from __future__ import annotations
 
@@ -24,8 +31,10 @@ import argparse
 from pathlib import Path
 
 _ap = argparse.ArgumentParser(description="rule refinement polygons (Table S3)")
-_ap.add_argument("--dev-buffer-m", type=float, default=0.0, help="buffer around the developed-land patches [m]")
+_ap.add_argument("--dev-buffer-m", type=float, default=100.0, help="buffer around the developed-land patches [m]")
+_ap.add_argument("--dev-buffer-z", type=float, nargs=2, default=(-20.0, 1.0), metavar=("LO", "HI"), help="its bed range [m]")
 _ap.add_argument("--out", type=Path, default=None, help="output GeoJSON (default out/refinement_rules.geojson)")
+_ap.add_argument("--surf", choices=("smooth", "raw"), default="smooth", help="the 25 m surf-zone row")
 ARGS = _ap.parse_args()
 
 import nj_sfincs  # noqa: F401
@@ -82,8 +91,10 @@ rows += tiled(dom, "r1_below_10m", 1, -100.0, 10.0, "100 m below +10 m")
 rows += tiled(dom, "r2_below_3m", 2, -100.0, 3.0, "50 m below +3 m")
 
 fl = LineString([tf.transform(lo, la) for _n, lo, la in D.read_waterlevel_line(NJ3L.waterlevel_line)])
-rows += tiled(dom.intersection(fl.buffer(SURF_KM * 1e3)), "r3_surf_dune", 3, -8.0, 3.0,
-              f"25 m on bed -8..+3 m within {SURF_KM:.0f} km of the forced sea line")
+surf = dom.intersection(fl.buffer(SURF_KM * 1e3))
+AT = len(rows)  # the surf row's place in the list
+if ARGS.surf == "raw":
+    rows += tiled(surf, "r3_surf_dune", 3, -8.0, 3.0, f"25 m on bed -8..+3 m within {SURF_KM:.0f} km of the forced sea line")
 
 # ── the 25 m raster of step 1 (mask + min-of-both-beds) for the gate PRE-FILTERS ───────────────────────────────
 # hydromt re-sorts all cells on every refine call (~0.5-1 s at 5 M cells), so 31,000 developed-land pieces would take
@@ -112,11 +123,30 @@ def clean(mask, min_px=4):
     return np.isin(lab, np.where(sz >= min_px)[0] + 1)
 
 
-def polys(mask, min_px=4):
+def polys(mask, min_px=4, cut=None):
     mask = clean(mask, min_px)
+    if cut is not None:
+        mask &= ~cut
     gs = [shape(g).simplify(RES / 2) for g, v in shapes(mask.astype("uint8"), mask=mask, transform=T) if v == 1]
     return shapely.make_valid(shapely.union_all(gs)) if gs else shapely.Polygon()
 
+
+if ARGS.surf == "smooth":
+    near = rasterize([(surf, 1)], out_shape=(H, W), transform=T, dtype="uint8").astype(bool) & m
+    jj, ii = np.where(near.any(0))[0], np.where(near.any(1))[0]
+    w = np.s_[max(ii[0] - 80, 0):ii[-1] + 81, max(jj[0] - 80, 0):jj[-1] + 81]  # the band + 5 sigma
+    has = zf[w] < 90
+    sig = 400.0 / RES
+    zs = ndimage.gaussian_filter(np.where(has, zf[w], 0), sig) / np.maximum(ndimage.gaussian_filter(has.astype("f4"), sig), 1e-3)
+    band = near[w] & has & (zs >= -8.0)
+    lab, _ = ndimage.label(band, structure=np.ones((3, 3), bool))
+    keep = np.unique(lab[band & (zf[w] > 0.5)])
+    bandm = np.zeros((H, W), bool)
+    bandm[w] = np.isin(lab, keep[keep > 0])
+    gs = [shape(g) for g, v in shapes(bandm.astype("uint8"), mask=bandm, transform=T) if v == 1]
+    rows[AT:AT] = tiled(shapely.make_valid(shapely.union_all(gs)), "r3_surf_dune", 3, -100.0, 3.0,
+                        f"25 m from the shore to the -8 m contour of the smoothed bed (sigma 400 m), within {SURF_KM:.0f} km of the forced sea line")
+    print(f"surf band {bandm.sum() * RES * RES / 1e6:.1f} km2 in {len(gs)} pieces", flush=True)
 
 riv = []
 for h in ("0203", "0204"):
@@ -142,9 +172,12 @@ rows += tiled(polys(dev), "r3_built_low", 3, -1.0, 5.0,
 if ARGS.dev_buffer_m > 0:
     # distance from the patch the rule really refines (the cleaned mask cut to its own bed gate, not the superset)
     patch = clean(dev) & (zf >= -1.0) & (zf <= 5.0)
-    near = (ndimage.distance_transform_edt(~patch) * RES <= ARGS.dev_buffer_m) & m & (zlo <= 5.0)
-    rows += tiled(polys(near), "r3_built_low_buffer", 3, -100.0, 5.0,
-                  f"25 m within {ARGS.dev_buffer_m:.0f} m of that developed land, bed below +5 m, water included")
+    lo, hi = ARGS.dev_buffer_z
+    near = (ndimage.distance_transform_edt(~patch) * RES <= ARGS.dev_buffer_m) & m & (zlo <= hi)
+    deep = ndimage.minimum_filter(zf, size=5) < lo if lo > -100 else None  # 50 m each way
+    why = f"25 m within {ARGS.dev_buffer_m:.0f} m of that developed land, bed below {hi:+g} m, water included"
+    why += "" if deep is None else f", not within 50 m of water deeper than {-lo:g} m"
+    rows += tiled(polys(near, cut=deep), "r3_built_low_buffer", 3, -100.0, hi, why)
 
 for f in ("rivers/narrow_channels_rule.geojson", "rivers/a12_rule.geojson"):
     g = gpd.read_file(HERE / f).to_crs(CRS).explode(index_parts=False)

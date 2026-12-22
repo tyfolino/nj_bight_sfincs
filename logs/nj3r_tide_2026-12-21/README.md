@@ -180,3 +180,15 @@ pre-11-27 nj2 calm arms, but not the paper rung.
   vs their published datums (same epoch), and vs run 2's pre-storm ranges (`scripts/tide_range_flags.py`).
 
 Moved 12-21 (wrap-up) from the repo root: `engine_snap_river-baseflow5+…+weir-normalweather.json` and `sfincs.weir.crests.npz` (written 13:33 by the engine weir-snap prediction for this arm).
+
+## Result (2026-12-22, resume 65732920, 1 h 02 min)
+Output WHOLE, weir u/v 5,372 as predicted, one splice at 11-12 00:00 with no jump beyond a gauge's own 10-min noise. Bed = 2012b (old chart rule).
+`read_tide.py` → `read_tide.txt/.csv`; `near_gauge.py` → `near_gauge.csv`; NOAA harmonic predictions in `noaa_pred/` (not in git).
+- **NOAA stations, 28 days, model / predicted range:** 13 of 14 between 0.93 and 1.01 (Delaware mouth 1.00–1.01, Sandy Hook 0.96, falling to
+  0.94 / 0.93 at Burlington / Newbold); timing within 18 min; RMSE 3–16 cm. The 14th is the Battery, 0.85: a gauge-point problem.
+- **Two gauge points sit on cells that dry at low water:** the Battery (bed −0.86) and New Castle (bed −0.52). Water that stays wet within 400 m
+  has the full tide (2.04 m at both on 10-16, against 1.68 / 1.29 at the points). Move both points before 3.0 is scored.
+- **Tide really too small, calm weather, at the gauge AND around it:** Christina Newport, Greenwich, Murderkill Frederica, Sluice Creek; Waretown
+  mildly. The low water stays near −0.1 m (Frederica +0.1) and does not drain. Run 3 (2012c bed, storm) shows the same ratios, so the new
+  chart rule did not fix them. Greenwich was fine in 2.x (1.08 of observed; 0.67 in 3.0). Cause not found; a sill downstream is the first suspect.
+- No 2.x tide-only run is left on disk, so there is no like-for-like 2.x comparison.

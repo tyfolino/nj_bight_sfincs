@@ -60,4 +60,4 @@ shallow water is now ~1.0 m deeper than 2.x; the withheld surveys support it (ro
   May (38.741, −74.735), where there is no chart either (`zero_patch.txt`). Needs its own fix; whether it is active is unchecked.
 
 Order: `score_rules.py` → `score2.py`, `fallback.py`, `distance.py` → `test_build.slurm` → `limit.py`, `score_final.py`,
-`combine.py` → `rivers_built.py`, `shallower.py` (via `onframe.py`). Caches: `/scratch/tpj8/chart_rule_2026-12-21/`.
+`combine.py` → `rivers_built.py`, `shallower.py` (via `onframe.py`). Caches: `/scratch/tpj8/chart_rule_2026-12-21/` (deleted 12-22 with products `2012_chart`; re-run to rebuild).

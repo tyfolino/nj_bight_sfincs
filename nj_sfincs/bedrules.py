@@ -224,6 +224,23 @@ def chart_depth(area, x, y, d1, d2, dredged, snd_area, snd_x, snd_y, snd_d):
     return out
 
 
+def chart_range_only(area, x, y, dredged, snd_area, snd_x, snd_y, snd_d) -> np.ndarray:
+    """Points where :func:`chart_depth` had only the depth area's RANGE to go on: not dredged, and no sounding of the same
+    area within CHART_SOUNDING_MAX_M. A chart value, but not a measured depth."""
+    from scipy.spatial import cKDTree
+
+    area, x, y = np.asarray(area), np.asarray(x, float), np.asarray(y, float)
+    snd_area, ok = np.asarray(snd_area), np.isfinite(np.asarray(snd_d, float))
+    snd_xy = np.c_[np.asarray(snd_x, float), np.asarray(snd_y, float)]
+    out = (area >= 0) & ~np.asarray(dredged, bool)[np.maximum(area, 0)]
+    for a in np.unique(area[out]):
+        s = np.flatnonzero((snd_area == a) & ok)
+        if len(s):
+            i = np.flatnonzero(area == a)
+            out[i] = ~np.isfinite(cKDTree(snd_xy[s]).query(np.c_[x[i], y[i]], distance_upper_bound=CHART_SOUNDING_MAX_M)[0])
+    return out
+
+
 def chart_acts(dem, limit):
     """Where a chart may set the bed: the DEM stands more than CHART_TOL_M ABOVE the shallow limit (NAVD88) of the
     charted depth area, so it contradicts the chart. A DEM inside the charted range stays: against withheld surveys it is as good as the
@@ -500,6 +517,83 @@ def r5_tidal(tidal: np.ndarray, z: np.ndarray, mhhw: np.ndarray, tol: float) -> 
 #: R4: two surveyed / charted anchors bound a sill only if they are at most this far apart along the
 #: level path (user 2026-12-20, audit F4: unbounded gaps let a flowline that leaves the dredged
 #: channel trench whatever lies along it).
+def r6_holds_pool(pool, tidal_frac, mhhw, tol: float, frac_max: float = 0.5) -> np.ndarray:
+    """R6: does a mapped lake stand at its lidar pool? Yes unless it is TIDAL: more than ``frac_max`` of it in the tidal
+    raster AND its own pool at or below MHHW + ``tol``. The second clause is from 12-22 (user): the tidal raster follows
+    the DEM, which holds many dammed lakes as a flat ~0 m surface (Union Lake: pool +8.1 m, bed -0.2 m). A lake with no
+    known MHHW is judged on the raster alone."""
+    pool, mhhw = np.asarray(pool, float), np.asarray(mhhw, float)
+    frac = np.nan_to_num(np.asarray(tidal_frac, float), nan=1.0)
+    with np.errstate(invalid="ignore"):
+        above = np.isfinite(mhhw) & (pool > mhhw + tol)
+    return np.isfinite(pool) & ((frac <= frac_max) | above)
+
+
+# --- R5, the sloping river (user 2026-12-22; 2.x's hierarchy as a rule, logs/creek_sills_2026-12-22/README.md) ---
+#: "flat": 1.2 m below MLLW from bank to bank (the 12-19 rule); "slope": the sloping river, one floor; "slope_width": the same,
+#: floor by channel width.
+R5_MODES = ("flat", "slope", "slope_width")
+R5_SHAPE_EXP = 1.5  # section d = axis * (1 - (1 - xi)^1.5), xi = 0 at the bank, 1 mid-channel (2.x's section)
+R5_MEAN_TO_AXIS = (R5_SHAPE_EXP + 1) / R5_SHAPE_EXP  # that section's mid-channel depth over its mean depth, 1.67
+R5_FLOOR_MEAN_M = 1.2  # section-mean depth below MLLW at the head of tide
+#: (up to this width [m], section-mean floor [m]): surveyed undredged channels, creek_sills_2026-12-22/section_depth.py
+R5_FLOOR_BY_WIDTH = ((100.0, 1.2), (200.0, 1.5), (400.0, 1.7), (np.inf, 2.6))
+R5_REAL_BED_M = 0.5  # an unsurveyed DEM bed is a real bed only this far below MLLW (2.x's fill test)
+R5_SMOOTH_M = 1000.0  # a measured mid-channel depth is the median over this length of river
+
+
+def r5_floor_axis(width, mode: str) -> np.ndarray:
+    """Mid-channel depth [m below MLLW] of the shallowest assumed section, for channel widths [m]."""
+    width = np.asarray(width, float)
+    if mode == "slope":
+        return np.full(width.shape, R5_FLOOR_MEAN_M * R5_MEAN_TO_AXIS)
+    if mode != "slope_width":
+        raise ValueError(mode)
+    lim = np.array([w for w, _ in R5_FLOOR_BY_WIDTH[:-1]])
+    return np.array([d for _, d in R5_FLOOR_BY_WIDTH])[np.searchsorted(lim, width, side="right")] * R5_MEAN_TO_AXIS
+
+
+def r5_shape(xi) -> np.ndarray:
+    """Depth over mid-channel depth at relative distance ``xi`` from the bank."""
+    return 1.0 - (1.0 - np.clip(xi, 0.0, 1.0)) ** R5_SHAPE_EXP
+
+
+def r5_measured(depth, n_sounding, n_dem, n, min_share: float) -> np.ndarray:
+    """What each section's mid-channel ``depth`` rests on: 1 soundings, 2 a DEM bed, 0 nothing. A DEM bed counts only where it is deeper
+    than the assumed channel: DEMs hold the water surface, often 0.5 m below MLLW (Cohansey km 4-7: DEM 0.51 m, soundings 5-9 m)."""
+    depth, ns, nd = np.asarray(depth, float), np.asarray(n_sounding), np.asarray(n_dem)
+    n = np.asarray(n)
+    with np.errstate(invalid="ignore"):
+        ok = (ns + nd >= min_share * n) & (n >= 5) & np.isfinite(depth)
+        snd = ok & (ns >= nd)
+        dem = ok & ~snd & (depth > R5_FLOOR_MEAN_M * R5_MEAN_TO_AXIS)
+    return np.where(snd, 1, np.where(dem, 2, 0))
+
+
+def r5_profile(s, measured, tidal, floor) -> np.ndarray:
+    """Assumed mid-channel depth [m below MLLW] along ONE level path.
+
+    ``s`` distance from the path's mouth [m], increasing; ``measured`` mid-channel depth where a survey, sounding or real
+    DEM bed exists, else NaN; ``tidal`` bool; ``floor`` the head-of-tide depth. Between measured points: linear. Above the
+    last one: linear down to the floor at the last tidal sample, never shallower than the floor. Below the first one: its depth, or
+    the floor if deeper. Nothing measured: the floor."""
+    s, floor = np.asarray(s, float), np.asarray(floor, float)
+    measured, tidal = np.asarray(measured, float), np.asarray(tidal, bool)
+    a = np.flatnonzero(np.isfinite(measured))
+    if not len(a):
+        return floor.copy()
+    m = np.array([np.median(measured[a][np.abs(s[a] - s[i]) <= R5_SMOOTH_M / 2]) for i in a])
+    out = np.interp(s, s[a], m)
+    down, up = np.arange(len(s)) < a[0], np.arange(len(s)) > a[-1]
+    out[down] = np.maximum(m[0], floor[down])
+    if up.any():
+        t = np.flatnonzero(tidal)
+        head = max(s[t[-1]] if len(t) else s[a[-1]], s[a[-1]] + 1.0)
+        f = np.clip((s[up] - s[a[-1]]) / (head - s[a[-1]]), 0.0, 1.0)
+        out[up] = np.maximum(m[-1] + f * (floor[up] - m[-1]), floor[up])
+    return out
+
+
 R4_MAX_GAP_M = 2000.0
 
 

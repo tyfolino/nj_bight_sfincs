@@ -936,6 +936,14 @@ def enc_block(job):
     s = pd.read_parquet(src["soundings"], filters=[("area", "in", [int(a) for a in np.unique(g.area_no)])])
     s["row"] = s.area.map(dict(zip(g.area_no, g.index)))
     ii, jj = np.nonzero(row >= 0)
+    if src.get("range_only"):
+        far = br.chart_range_only(row[ii, jj], T.c + (jj + 0.5) * T.a, T.f + (ii + 0.5) * T.e,
+                                  (g.kind == "DRGARE").values, s.row, s.x, s.y, s.depth)  # fmt: skip
+        if not far.any():
+            return r0, c0, None, None, {}
+        z = np.full((h, w), np.nan, np.float32)
+        z[ii[far], jj[far]] = 1.0
+        return r0, c0, z, np.isfinite(z).astype(np.uint8), {"range_only": dict(px=int(far.sum()))}
     dr = np.full((h, w), np.nan, np.float32)
     dr[ii, jj] = br.chart_depth(row[ii, jj], T.c + (jj + 0.5) * T.a, T.f + (ii + 0.5) * T.e, g.drval1.values,
                                 g.drval2.values, (g.kind == "DRGARE").values, s.row, s.x, s.y, s.depth)  # fmt: skip
@@ -957,6 +965,15 @@ def build_r3_enc(outdir: Path, workers: int, box=None) -> None:
     lim = run_blocks(enc_block, src | {"limit": True}, T, H, W, "r3_enc_limit", outdir, workers, region_only=box is None)
     tot = run_blocks(enc_block, src, T, H, W, "r3_enc", outdir, workers, region_only=box is None) | lim
     log(f"[r3n] ENC raster at {ENC_RES:.0f} m: {tot}")
+    build_r3_enc_range(outdir, workers, box)
+
+
+def build_r3_enc_range(outdir: Path, workers: int, box=None) -> None:
+    """Where the chart gives a RANGE only (no sounding near, not dredged): 1. The sloping R5 does not take that for a depth."""
+    T, H, W = product_grid(ENC_RES, box)
+    src = {"polys": str(outdir / "r3_enc_polys.parquet"), "soundings": str(outdir / "r3_enc_soundings.parquet"), "range_only": True}
+    tot = run_blocks(enc_block, src, T, H, W, "r3_enc_range", outdir, workers, region_only=box is None)
+    log(f"[r3n] chart range only: {tot}")
 
 
 # ------------------------------------------------------------------------------------- R3 lower-only
@@ -1022,7 +1039,7 @@ def build_r3_dem_lower(date: str, outdir: Path, workers: int, box=None) -> None:
 
 # ------------------------------------------------------------------------------------- R6 lakes
 LAKE_COVER_MIN = 0.5  # a lidar source must cover half a lake polygon to set its pool
-LAKE_TIDAL_MAX = 0.5  # a lake with more than half its area in the tidal raster is tidal: no R6
+LAKE_TIDAL_MAX = 0.5  # a lake with more than half its area in the tidal raster AND its pool <= MHHW + TIDAL_TOL is tidal: no R6
 LAKE_CHUNK = 50  # lakes per pass-1 task
 _DS_CACHE: dict = {}  # path -> open rasterio dataset, one per R6 worker process
 
@@ -1070,12 +1087,14 @@ def lake_pool_rows(job):
         T = from_origin(x0, y1, res, res)
         inside = rasterize([(geom, 1)], out_shape=(h, w), transform=T, dtype="uint8", all_touched=w * h < 9).astype(bool)
         n = int(inside.sum())
-        row = dict(pid=pid, px=n, pool=np.nan, source="", cover=0.0)
+        row = dict(pid=pid, px=n, pool=np.nan, source="", cover=0.0, mhhw=np.nan)
         if not n:
             rows.append(row)
             continue
         tid = _read_on_cached(OUT / "datums/tidal_nj3r.tif", (h, w), T, Resampling.nearest, nodata_out=0)
         row["tidal_frac"] = round(float((tid[inside] == 1).mean()), 3)
+        hw = _read_on_cached(OUT / "datums/mhhw_navd88_nj3r.tif", (h, w), T, Resampling.nearest)[inside]
+        row["mhhw"] = float(np.nanmedian(hw)) if np.isfinite(hw).any() else np.nan
         n12 = None
         for s in srcs:
             b = s["bounds"]
@@ -1147,13 +1166,22 @@ def build_r6_lakes(date: str, outdir: Path, workers: int, box=None) -> None:
     t = pd.DataFrame(rows)
     lk = lk.merge(t, left_on="Permanent_Identifier", right_on="pid")
     lk["area"] = lk.geometry.area
-    lk["r6"] = np.isfinite(lk.pool) & (lk.tidal_frac.fillna(1) <= LAKE_TIDAL_MAX)
+    paint_r6_lakes(lk, date, outdir, workers, box)
+
+
+def paint_r6_lakes(lk, date: str, outdir: Path, workers: int, box=None) -> None:
+    """R6's rule on the lake table (pool, tidal_frac, mhhw per lake) and its raster."""
+    from nj_sfincs import bedrules as br
+
+    T, H, W = product_grid(br.R2_RES, box)
+    lk["r6"] = br.r6_holds_pool(lk.pool, lk.tidal_frac, lk.mhhw, TIDAL_TOL, LAKE_TIDAL_MAX)
     lk.drop(columns="geometry").to_csv(outdir / "r6_lakes.csv", index=False)
     keep = lk[lk.r6][["Permanent_Identifier", "pool", "area", "geometry"]]
     pq = outdir / "r6_lakes.parquet"
     keep.to_parquet(pq, write_covering_bbox=True)
     log(f"[r6] {date}: {int(lk.r6.sum()):,} non-tidal lakes get a pool ({keep.area.sum() / 1e6:,.1f} km2); "
-        f"{int((lk.tidal_frac > LAKE_TIDAL_MAX).sum()):,} tidal, {int(lk.pool.isna().sum()):,} without lidar cover")  # fmt: skip
+        f"{int((lk.tidal_frac.gt(LAKE_TIDAL_MAX) & ~lk.r6).sum()):,} tidal, {int((lk.tidal_frac.gt(LAKE_TIDAL_MAX) & lk.r6).sum()):,} "
+        f"in the tidal raster but standing above high water, {int(lk.pool.isna().sum()):,} without lidar cover")  # fmt: skip
     run_blocks(lake_block, {"lakes": str(pq)}, T, H, W, "r6_lakes", outdir, workers, region_only=box is None)
 
 
@@ -1393,6 +1421,149 @@ def prep_r5() -> None:
         f"flowlines; {len(S):,} channel samples ({(S.site != '').mean():.0%} on a gauge path)")  # fmt: skip
 
 
+R5_HALO_PX = 110  # 330 m: a channel section is read whole across a block edge
+R5_REACH_M = 300.0  # a channel pixel belongs to the nearest flowline sample within this
+R5_MEASURED_MIN = 0.25  # a section is measured when at least this share of its pixels is
+
+
+def _r5_section_window(job, samples):
+    """What the sloping R5 needs on one block + halo: pass 1, its source, masks, datums and each stream pixel's nearest
+    flowline sample. ``samples``: columns idx, x, y, ... Returns None where no stream or no sample is near."""
+    import rasterio
+    from rasterio.enums import Resampling
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+
+    from nj_sfincs import bedrules as br
+
+    r0, c0, h, w, T0, src = job
+    hp = R5_HALO_PX
+    T = rasterio.Affine(T0.a, 0, T0.c + (c0 - hp) * T0.a, 0, T0.e, T0.f + (r0 - hp) * T0.e)
+    sh = (h + 2 * hp, w + 2 * hp)
+    x0, y1 = T.c, T.f
+    m = (samples[:, 1] >= x0) & (samples[:, 1] < x0 + sh[1] * T.a) & (samples[:, 2] <= y1) & (samples[:, 2] > y1 + sh[0] * T.e)
+    if not m.any():
+        return None
+    stream = _polys_on(OUT / "masks/stream.gpkg", sh, T)
+    p1 = Path(src["pdir"])
+    z = _read_on(p1 / "pass1.tif", sh, T, Resampling.nearest)
+    rr, cc = np.where(stream & np.isfinite(z))
+    if not len(rr):
+        return None
+    G = samples[m]
+    d, i = cKDTree(G[:, 1:3]).query(np.c_[x0 + (cc + 0.5) * T.a, y1 + (rr + 0.5) * T.e], distance_upper_bound=R5_REACH_M)
+    ok = np.isfinite(d)
+    rr, cc, G = rr[ok], cc[ok], G[i[ok]]
+    s1 = _read_on(p1 / "pass1_src.tif", sh, T, Resampling.nearest, nodata_out=0)[rr, cc]
+    rng = _read_on(p1 / "r3_enc_range.tif", sh, T, Resampling.nearest)[rr, cc] == 1
+    mllw = _read_on(OUT / "datums/mllw_navd88_nj3r.tif", sh, T, Resampling.bilinear)[rr, cc]
+    mhhw = _read_on(OUT / "datums/mhhw_navd88_nj3r.tif", sh, T, Resampling.bilinear)[rr, cc]
+    tid = _read_on(OUT / "datums/tidal_nj3r.tif", sh, T, Resampling.nearest, nodata_out=0)[rr, cc] == 1
+    zz = z[rr, cc]
+    return dict(r=rr - hp, c=cc - hp, G=G, z=zz, mllw=mllw, tidal=br.r5_tidal(tid, zz, mhhw, TIDAL_TOL) & np.isfinite(mllw),
+                sounding=np.isin(s1, (30, 31, 32)) & ~((s1 == 32) & rng), range_only=(s1 == 32) & rng,
+                bank=ndimage.distance_transform_edt(stream)[rr, cc] * T.a)  # fmt: skip
+
+
+def r5_sample_block(job):
+    """Per flowline sample inside the block: (idx, measured mid-channel depth below MLLW or NaN, 1 sounding / 2 real DEM
+    bed / 0 none, half width, tidal). The mid-channel depth is the deepest 10 % of the section's measured pixels."""
+    from nj_sfincs import bedrules as br
+
+    r0, c0, h, w, T0, src = job
+    v = _r5_section_window(job, src["samples"])
+    if v is None:
+        return []
+    x, y = v["G"][:, 1], v["G"][:, 2]
+    X0, Y1 = T0.c + c0 * T0.a, T0.f + r0 * T0.e
+    core = (x >= X0) & (x < X0 + w * T0.a) & (y <= Y1) & (y > Y1 + h * T0.e)
+    if not core.any():
+        return []
+    k = v["G"][core, 0].astype(np.int64)
+    z, ml, snd = v["z"][core], v["mllw"][core], v["sounding"][core]
+    with np.errstate(invalid="ignore"):
+        dem = ~snd & ~v["range_only"][core] & v["tidal"][core] & (z < ml - br.R5_REAL_BED_M)
+    ids, k = np.unique(k, return_inverse=True)
+    n = np.bincount(k)
+    half = np.zeros(len(ids))
+    np.maximum.at(half, k, v["bank"][core])
+    tid = np.bincount(k, v["tidal"][core]) >= 0.5 * n
+    ns, nd = np.bincount(k, snd), np.bincount(k, dem)
+    good = (snd | dem) & np.isfinite(ml)
+    depth = np.full(len(ids), np.nan)
+    kk, dd = k[good], (ml - z)[good]
+    o = np.lexsort((-dd, kk))
+    kk, dd = kk[o], dd[o]
+    u, first, cnt = np.unique(kk, return_index=True, return_counts=True)
+    depth[u] = dd[first + (0.1 * (cnt - 1)).round().astype(int)]
+    kind = br.r5_measured(depth, ns, nd, n, R5_MEASURED_MIN)
+    depth[kind == 0] = np.nan
+    return list(zip(ids, depth, kind, half, tid))
+
+
+def r5_profiles(date: str, outdir: Path, workers: int, mode: str, box=None):
+    """The assumed mid-channel depth at every flowline sample (``bedrules.r5_profile`` along each NHD level path)."""
+    from concurrent.futures import ProcessPoolExecutor
+
+    import pandas as pd
+
+    from nj_sfincs import bedrules as br
+
+    S = pd.read_parquet(R5_DIR / "channel_samples.parquet", columns=["nid", "x", "y"])
+    _, vaa = _nhd_tables()
+    V = vaa.set_index("NHDPlusID")
+    S["lp"], S["hs"], S["k"] = S.nid.map(V.LevelPathI), S.nid.map(V.HydroSeq), np.arange(len(S))
+    T, H, W = product_grid(br.R2_RES, box)
+    S = S[(S.x >= T.c) & (S.x < T.c + W * T.a) & (S.y > T.f + H * T.e) & (S.y <= T.f)].reset_index(drop=True)
+    arr = np.c_[np.arange(len(S)), S.x.values, S.y.values]
+    jobs = [(r, c, min(P_BLOCK, H - r), min(P_BLOCK, W - c), T, {"pdir": str(outdir), "samples": arr})
+            for r in range(0, H, P_BLOCK) for c in range(0, W, P_BLOCK)]  # fmt: skip
+    with ProcessPoolExecutor(workers) as ex:
+        got = [v for part in ex.map(r5_sample_block, jobs) for v in part]
+    S["measured"], S["kind"], S["half"], S["tidal"] = np.nan, 0, np.nan, False
+    if got:
+        i, d, kd, hf, td = (np.array(q) for q in zip(*got))
+        S.loc[i, "measured"], S.loc[i, "kind"], S.loc[i, "half"], S.loc[i, "tidal"] = d, kd, hf, td
+    S = S.sort_values(["lp", "hs", "k"], ascending=[True, True, False])  # from each path's mouth upstream
+    nr = int(br.R5_SMOOTH_M / R5_STEP) | 1
+    out = []
+    for _, g in S.groupby("lp", sort=False):
+        s = np.r_[0.0, np.cumsum(np.hypot(np.diff(g.x), np.diff(g.y)))]
+        half = g.half.rolling(nr, center=True, min_periods=1).median().ffill().bfill().fillna(0.0).to_numpy()
+        ax = br.r5_profile(s, g.measured.to_numpy(), g.tidal.to_numpy(), br.r5_floor_axis(2 * half, mode))
+        out.append(pd.DataFrame(dict(s=s, half_sm=half, axis=ax), index=g.index))
+    S = S.join(pd.concat(out)).sort_index()
+    S.to_parquet(outdir / "r5_profile.parquet")
+    log(f"[r5 {mode}] {date}: {int(S.tidal.sum()):,} tidal samples; measured {int((S.kind == 1).sum()):,} by soundings, "
+        f"{int((S.kind == 2).sum()):,} by a real DEM bed")  # fmt: skip
+    return S[["x", "y", "axis", "half_sm", "kind"]].to_numpy(np.float64)
+
+
+def r5_slope_tidal(job, z):
+    """The sloping R5's tidal part on one block: the bed it wants (NaN = says nothing). ``z`` = pass 1 with R4."""
+    from nj_sfincs import bedrules as br
+
+    r0, c0, h, w, _, src = job
+    out = np.full((h, w), np.nan, np.float32)
+    P = src["profile"]
+    v = _r5_section_window(job, np.c_[np.arange(len(P)), P])
+    if v is None:
+        return out
+    core = (v["r"] >= 0) & (v["r"] < h) & (v["c"] >= 0) & (v["c"] < w)
+    r, c, G = v["r"][core], v["c"][core], v["G"][core]
+    axis, half, kind, ml = G[:, 3], G[:, 4], G[:, 5], v["mllw"][core]
+    zz = z[r, c]
+    tgt = ml - axis * br.r5_shape(v["bank"][core] / np.maximum(half, 3.0))
+    rng, dem_px = v["range_only"][core], ~v["sounding"][core] & ~v["range_only"][core]
+    with np.errstate(invalid="ignore"):
+        # a DEM water surface: at or above MLLW beside a survey; any DEM pixel where nothing is measured (lower-only: a deeper
+        # one stays); a section whose DEM bed is real (kind 2) keeps its flats
+        surface = dem_px & (((kind == 1) & (zz >= ml)) | (kind == 0))
+        hit = v["tidal"][core] & (surface | rng) & (tgt < zz)
+    out[r[hit], c[hit]] = tgt[hit]
+    return out
+
+
 def r5_block(job):
     """R5 on one block of pass 1: inside stream / canal polygons, an UNSURVEYED tidal bed still at or
     above MLLW goes to MLLW - 1.2 m; an unsurveyed non-tidal bed (R1, or R3's DEM-lower minimum, both DEM
@@ -1423,7 +1594,11 @@ def r5_block(job):
         # unsurveyed only: a surveyed / charted bed (eHydro, BlueTopo, ENC) at or above MLLW is a
         # measurement, not a missing channel (12-20: 40 km2 of ENC 0-depth / drying areas were dug)
         t_hit = act & tidal & np.isfinite(mllw) & (z >= mllw) & ~np.isin(s1, (30, 31, 32))
-    out[t_hit] = mllw[t_hit] - R5_TIDAL_BELOW_MLLW
+    if src.get("profile") is None:
+        out[t_hit] = mllw[t_hit] - R5_TIDAL_BELOW_MLLW
+    else:
+        out = r5_slope_tidal(job, z)
+        t_hit = np.isfinite(out)
     # not a sounding (audit F1, 12-20): a DEM-lower pixel (33) is still a DEM water surface, not a bed
     n_hit = act & ~tidal & ~np.isin(s1, (30, 31, 32))
     nn = 0
@@ -1444,7 +1619,7 @@ def r5_block(job):
     return r0, c0, out, who, {"r5": dict(tidal=int(t_hit.sum()), nontidal=nn)}
 
 
-def build_r5(date: str, outdir: Path, workers: int, box=None) -> None:
+def build_r5(date: str, outdir: Path, workers: int, box=None, mode: str = "flat") -> None:
     import pandas as pd
 
     from nj_sfincs import bedrules as br
@@ -1453,7 +1628,8 @@ def build_r5(date: str, outdir: Path, workers: int, box=None) -> None:
         prep_r5()
     S = pd.read_parquet(R5_DIR / "channel_samples.parquet", columns=["x", "y", "depth_m"]).to_numpy(np.float64)
     T, H, W = product_grid(br.R2_RES, box)
-    tot = run_blocks(r5_block, {"pdir": str(outdir), "samples": S}, T, H, W, "r5_sections", outdir, workers,
+    prof = None if mode == "flat" else r5_profiles(date, outdir, workers, mode, box)
+    tot = run_blocks(r5_block, {"pdir": str(outdir), "samples": S, "profile": prof}, T, H, W, "r5_sections", outdir, workers,
                      region_only=box is None)  # fmt: skip
     log(f"[r5] {date}: {tot}")
 
@@ -1537,6 +1713,9 @@ def r7_block(job):
         return r0, c0, None, None, {}
     p1 = Path(src["pdir"])
     z = _read_on(p1 / "pass1.tif", (H, W), T, Resampling.nearest)
+    if src.get("final"):  # the channel beside the deck as R4 / R5 leave it, not the water surface they replace
+        for f in ("r4_continuity.tif", "r5_sections.tif"):
+            z = np.where(np.isfinite(z), np.fmin(z, _read_on(p1 / f, (H, W), T, Resampling.nearest)), z)
     water = _polys_on(OUT / "masks/water_all.gpkg", (H, W), T)
     out = np.full((H, W), np.nan, np.float32)
     n = 0
@@ -1558,11 +1737,11 @@ def r7_block(job):
     return r0, c0, out, ok.astype(np.uint8), {"r7": dict(decks_lowered=n, px=int(ok.sum()))}
 
 
-def build_r7(date: str, outdir: Path, workers: int, box=None) -> None:
+def build_r7(date: str, outdir: Path, workers: int, box=None, final: bool = False) -> None:
     from nj_sfincs import bedrules as br
 
     T, H, W = product_grid(br.R2_RES, box)
-    tot = run_blocks(r7_block, {"pdir": str(outdir)}, T, H, W, "r7_crossings", outdir, workers, region_only=box is None)
+    tot = run_blocks(r7_block, {"pdir": str(outdir), "final": final}, T, H, W, "r7_crossings", outdir, workers, region_only=box is None)
     log(f"[r7] {date}: {tot}")
 
 
@@ -1705,9 +1884,9 @@ def stage_products(args) -> None:
     if "r4" in only:
         build_r4(args.date, outdir, args.workers, box)
     if "r5" in only:
-        build_r5(args.date, outdir, args.workers, box)
+        build_r5(args.date, outdir, args.workers, box, args.r5_mode)
     if "r7" in only:
-        build_r7(args.date, outdir, args.workers, box)
+        build_r7(args.date, outdir, args.workers, box, final=args.r5_mode != "flat")
     if "r2" not in only:
         return
     srcs = source_vrts(br.lidar_sources(args.date), outdir / "vrt_r2")
@@ -1804,6 +1983,8 @@ def main() -> None:
     ap.add_argument("stage", choices=sorted(STAGES))
     ap.add_argument("--date", choices=("2012", "2026", "lower"), help="lower: bed25 only (min of both)")
     ap.add_argument("--only", help="products: comma list of r2,r3e,r3b,r3n,r3d,r6,r7prep,pass1,r4,r5,r7 (default all built so far)")
+    ap.add_argument("--r5-mode", choices=("flat", "slope", "slope_width"), default="flat",
+                    help="tidal rivers without a survey: bedrules.R5_MODES (the sloping ones are under test, 12-22)")  # fmt: skip
     ap.add_argument("--smoke", action="store_true", help="products on the Raritan / Sayreville smoke box only")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     args = ap.parse_args()

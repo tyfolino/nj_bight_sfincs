@@ -169,4 +169,5 @@ Every script reads `NJ_DOMAIN` unless its row names a domain. Run from the repo 
 
 | script | what it does | status |
 |---|---|---|
+| `plot_mesh_resolution.py` | Side-by-side map of cell size in two meshes, Model 2.1 left and 3.0 right (`reports/figures/mesh_resolution_v21_v30.png`) | live |
 | `plot_v4_domain_figures.py` | v4 figures: the SnapWave domain, the MOTF extent as scored | live |

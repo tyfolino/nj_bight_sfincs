@@ -330,5 +330,58 @@ class TestAuditFixes(unittest.TestCase):
         np.testing.assert_array_equal(idx, [1])  # the 1 km gap closes; the 3 km gap does not
         np.testing.assert_array_equal(tgt, [-5.0])
 
+
+class TestLakePool(unittest.TestCase):
+    def test_a_dammed_lake_is_not_tidal(self):
+        """12-22: Union Lake (raster says tidal, pool +8.1 m) holds its pool; a real tidal pond does not."""
+        got = br.r6_holds_pool([8.1, 0.9, 1.1, 3.0, np.nan, 8.0], [0.99, 1.0, 1.0, 0.1, 0.0, 0.9],
+                               [0.9, 0.9, 0.9, 0.9, 0.9, np.nan], 0.25)  # fmt: skip
+        self.assertEqual(got.tolist(), [True, False, False, True, False, False])
+
+
+class TestSlopingRiver(unittest.TestCase):
+    s = np.arange(0.0, 20001.0, 100.0)
+
+    def prof(self, measured, floor=2.0, tidal=None):
+        tidal = np.ones(len(self.s), bool) if tidal is None else tidal
+        return br.r5_profile(self.s, measured, tidal, np.full(len(self.s), floor))
+
+    def test_slopes_to_the_floor_at_the_head_of_tide(self):
+        m = np.where(self.s <= 4000, 6.0, np.nan)
+        d = self.prof(m, tidal=self.s <= 12000)
+        self.assertAlmostEqual(d[self.s == 8000][0], 4.0)
+        self.assertAlmostEqual(d[self.s == 12000][0], 2.0)
+        self.assertAlmostEqual(d[-1], 2.0)
+
+    def test_a_shallow_bar_does_not_set_the_river_above_it(self):
+        m = np.where(self.s <= 1000, 0.5, np.nan)
+        d = self.prof(m)
+        self.assertTrue((d[self.s > 1000] == 2.0).all())
+        self.assertAlmostEqual(d[0], 0.5)
+
+    def test_linear_between_two_measured_reaches(self):
+        m = np.full(len(self.s), np.nan)
+        m[self.s == 2000], m[self.s == 6000] = 5.0, 3.0
+        self.assertAlmostEqual(self.prof(m)[self.s == 4000][0], 4.0)
+
+    def test_nothing_measured_is_the_floor(self):
+        self.assertTrue((self.prof(np.full(len(self.s), np.nan)) == 2.0).all())
+
+    def test_floors_and_section(self):
+        self.assertAlmostEqual(float(br.r5_floor_axis(500.0, "slope")), 2.0)
+        np.testing.assert_allclose(br.r5_floor_axis([50, 100, 300, 900], "slope_width"), np.array([1.2, 1.5, 1.7, 2.6]) / 0.6)
+        xi = np.linspace(0, 1, 100001)
+        self.assertAlmostEqual(float(br.r5_shape(xi).mean()) * br.R5_MEAN_TO_AXIS, 1.0, places=4)
+
+    def test_a_shallow_dem_bed_is_not_a_measurement(self):
+        got = br.r5_measured([0.51, 9.0, 0.51, np.nan, 9.0], [0, 0, 8, 0, 0], [8, 8, 0, 8, 1], [10] * 5, 0.5)
+        self.assertEqual(got.tolist(), [0, 2, 1, 0, 0])
+
+    def test_a_chart_range_is_not_a_measurement(self):
+        a = np.array([0, 0, 1, 2, -1])
+        got = br.chart_range_only(a, [0, 5000, 0, 0, 0], [0, 0, 0, 0, 0], [False, False, True, False], [0], [0.0], [0.0], [2.0])
+        self.assertEqual(got.tolist(), [False, True, True, False, False])  # row 2 is dredged
+
+
 if __name__ == "__main__":
     unittest.main()

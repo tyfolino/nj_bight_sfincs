@@ -42,4 +42,4 @@ Creek 0.59 vs 0.28, Sea Isle 0.96 vs 0.74. The Cohansey mouth is 3 m shallower (
 A 5.4 km² block off Cape May (38.741, −74.735) is 0.0 m in 3.0 vs −17 m in 2.x, source `r1_base`: check that it is
 outside the active area.
 
-Order: `per_mark.py`, `bed_diff.py` (writes `/scratch/tpj8/nybays_3v2_2026-12-21/beds25.npz`), then the rest.
+Order: `per_mark.py`, `bed_diff.py` (writes `/scratch/tpj8/nybays_3v2_2026-12-21/beds25.npz`, deleted 12-22), then the rest.
