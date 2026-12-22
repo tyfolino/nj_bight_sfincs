@@ -72,7 +72,7 @@ class TestNj3Domain(unittest.TestCase):
     def test_every_older_domain_unpadded(self):
         padded = [n for n, d in domain.DOMAINS.items() if d.frame_pad_cells]
         # the nj3r_bed* domains = nj3r's mesh
-        self.assertEqual(padded, ["nj3", "nj3r", "nj3r_bed2012", "nj3r_bed2012b", "nj3r_bed2012c"])
+        self.assertEqual(padded, ["nj3", "nj3r", "nj3r_bed2012", "nj3r_bed2012b", "nj3r_bed2012c", "nj30"])
 
 
 class TestNj3rDomain(unittest.TestCase):
@@ -108,10 +108,30 @@ class TestNj3rDomain(unittest.TestCase):
 
     def test_only_nj3r_uses_the_new_rules(self):
         for n, d in domain.DOMAINS.items():
-            if (d.mesh_key or n) != "nj3r":  # nj3r and its bed domains (nj3r_bed2012) share the mesh
+            if (d.mesh_key or n) not in ("nj3r", "nj30"):  # nj3r's bed domains share its mesh; nj30 = its rebuild
                 self.assertEqual(d.frame_regions, (), n)
                 self.assertIsNone(d.edge_closed_below_tif, n)
                 self.assertIsNone(d.snapwave_band, n)
+
+
+class TestNj30Domain(unittest.TestCase):
+    """nj30 (2026-12-22): nj3r's rules on the rebuilt beds. Only what the rebuild makes may differ."""
+
+    REBUILT = {"name", "region", "refinement", "edge_closed_below_tif", "snapwave_footprint_ll", "obs_gauges",
+               "coarse_elevation_list", "gate_elevation_list", "building", "n_waterlevel_support"}  # fmt: skip
+
+    def test_only_the_rebuilt_inputs_differ_from_nj3r(self):
+        import dataclasses
+
+        a, b = domain.DOMAINS["nj3r"], domain.DOMAINS["nj30"]
+        self.assertEqual({f.name for f in dataclasses.fields(a) if getattr(a, f.name) != getattr(b, f.name)}, self.REBUILT)
+
+    def test_it_never_reads_nj3rs_mesh_bed_or_rebuilt_design_files(self):
+        b = domain.DOMAINS["nj30"]
+        for f in (b.region, b.refinement, b.edge_closed_below_tif, b.snapwave_footprint_ll[0][1]):
+            self.assertEqual(Path(f).parent, domain.DATA / "nj30_design", f)
+        for e in (*b.gate_elevation_list, b.coarse_elevation_list[0]):
+            self.assertIn("bed_rules_nj30/", e["elevation"])
 
 
 def _toy_a12():

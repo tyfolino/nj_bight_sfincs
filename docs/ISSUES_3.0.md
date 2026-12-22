@@ -31,7 +31,7 @@ older 2012b bed; mark RMSE = median, 50 m, n 163: waves off 0.475 (2.x 0.473), w
 |---|---|---|---|---|
 | C1 | **Water sloshes where 25 m cells stop at the waterfront** | 0.90 % of steady water; Burlington 0.41, Great Kills 0.19 | 100 m buffer, bed −20…+1 m (tested untrimmed: 0.12 %) | adopted, not meshed |
 | C2 | Streaky 25 m patches along the coast | 284 loose patches; looks only | smoothed band | adopted, not meshed |
-| C3 | **The mesh rules read a bed from before the chart fix** | `bed25`, Step 1 arrays of 12-20 | rebuild in order: beds → `bed25` + Step 1 → refinement → mesh → tables | do it in the rebuild |
+| C3 | **The mesh rules read a bed from before the chart fix** | `bed25`, Step 1 arrays of 12-20 | rebuild in order: beds → `bed25` + Step 1 → refinement → mesh → tables. The frozen area also used a cached bed from earlier on 12-20 (area +30 / −2.4 km² of 15,764 when re-run on the current bed) | in the rebuild script (`logs/rebuild_nj30_2026-12-22/`) |
 | C4 | Small holes of 50 m cells inside 25 m areas | 2,317 pockets, 18.7 km² | fill pockets under 4 ha; cosmetic | optional |
 | C5 | Straight 6 km edge of the coastal band across bays | 96 km of edge | none needed; cosmetic | state it |
 

@@ -82,6 +82,9 @@ class TestR6LakeCache(unittest.TestCase):
         tid[:, 40:] = 1
         (cls.tmp / "datums").mkdir()
         _tif(cls.tmp / "datums/tidal_nj3r.tif", tid, from_origin(x0 - 100, y1 + 100, 25.0, 25.0), "EPSG:32618", 0)
+        # MHHW (12-22 lake rule: tidal only if the pool is <= MHHW + 0.25 m), same grid
+        _tif(cls.tmp / "datums/mhhw_navd88_nj3r.tif", np.full((80, 80), 0.8, np.float32),
+             from_origin(x0 - 100, y1 + 100, 25.0, 25.0), "EPSG:32618", -9999)  # fmt: skip
         lon, lat = np.meshgrid(np.linspace(0, 1, 40), np.linspace(0, 1, 40))
         cls.geoids = {}
         for k, (name, off) in enumerate((("GEOID03", -33.1), ("GEOID09", -33.0), ("GEOID12B", -32.9))):

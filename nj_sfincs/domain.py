@@ -3896,6 +3896,40 @@ def _nj30_gauge(g: ObsGauge) -> ObsGauge:
     return replace(g, lon=lon, lat=lat, note=note.strip())
 
 
+# ── nj30 — MODEL 3.0 REBUILT (user 2026-12-22: "one rebuild" with every agreed fix, docs/ISSUES_3.0.md) ─────────
+# nj3r's rules, re-run on the new beds (sloping rivers if the river test supports them, lakes at their own level, bridge
+# decks lowered to the final channel), plus the 100 m waterfront buffer, the smoothed 25 m coastal band and New Castle's
+# gauge point. A new name, so nj3r and its runs stay checkable. Forced line, wave band, inflows and discharge are nj3r's
+# files: the rebuild REFUSES if its own copies differ. `building` until the user decides the freeze: then
+# building=False, n_waterlevel_support=3, premier.NJ30 = the fingerprint in the job's accept.txt.
+# Built by logs/rebuild_nj30_2026-12-22/ into data/nj30_design/ and bed_rules_nj30/.
+_NJ30 = DATA / "nj30_design"
+_NJ30_BED25 = Path("/scratch/tpj8/nj_bight_sfincs_data/bed_rules_nj30/bed25/bed25_min_lower.tif")
+NJ30 = replace(
+    NJ3R,
+    name="nj30",
+    region=_NJ30 / "region_nj30.geojson",
+    refinement=_NJ30 / "refinement_nj30.geojson",
+    edge_closed_below_tif=_NJ30 / "fill_level_nj30.tif",
+    snapwave_footprint_ll=(
+        (
+            "snapwave_area",
+            _NJ30 / "snapwave_area_nj30.geojson",
+            "every ocean-connected water cell (bed < 0 m, connected to the forced line) + 1 km (step1c_tables.py)",
+        ),
+    ),
+    obs_gauges=tuple(_nj30_gauge(g) for g in NJ3R.obs_gauges),
+    coarse_elevation_list=(
+        {"elevation": str(_NJ30_BED25)},
+        {"elevation": str(DATA / "elevation_v4" / "gmrt_v4.tif")},
+    ),
+    gate_elevation_list=({"elevation": str(_NJ30_BED25)},),
+    n_waterlevel_support=None,  # nj3r's 3, declared again at the freeze (a building domain has no mesh to count on)
+    building=True,
+)
+# At the freeze also: NJ30_BED2012 / NJ30_BED2026 = replace(NJ30, name="nj30_bed2012", mesh_key="nj30",
+# face_z_from="_subgrid_nj30_2012"), as nj3r_bed2012c (a building domain may not share a mesh_key).
+
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
 # The harbour CSI-dip test (logs/csi_dip_design_2026-11-22/README.md): nj2w's mesh + 2012 bed + weirs, but 1.1.0's
 # ring and boundary — the Upper Bay, Hudson and East River INACTIVE again, the `narrows` and `kvk_east` arms forced
@@ -3986,6 +4020,7 @@ DOMAINS: dict[str, Domain] = {
         NJ3R_BED2012,
         NJ3R_BED2012B,
         NJ3R_BED2012C,
+        NJ30,
         NJ2W_OLDCUT,
         NJ2W_OLDCUT_BED2012,
     )

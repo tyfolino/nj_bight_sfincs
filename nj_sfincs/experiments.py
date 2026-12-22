@@ -1282,6 +1282,8 @@ EXPERIMENTS_BY_DOMAIN: dict[str, dict[str, Experiment]] = {
     "nj3": {},
     # nj3r (Model 3.0 rule-built, 2026-12-19): the MESH domain, no arms yet.
     "nj3r": {},
+    # nj30 (Model 3.0 rebuilt with the 12-22 fixes): the MESH domain, building, no arms yet.
+    "nj30": {},
 }
 
 
