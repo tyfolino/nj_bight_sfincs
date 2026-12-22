@@ -23,19 +23,15 @@
 #
 #   TIER 1  irreplaceable INPUTS. ~/nj_bight_sfincs/data/ holds per-subdir SYMLINKS into scratch
 #           (rsync copies those as links, so the bulk behind them is pulled separately, below)
-#           and, since 2026-11-07, the archive's share as real dirs of HARD LINKS to
-#           ~/nj_coast_sfincs/data (same inodes). The inputs and archive tiers are separate rsync
-#           calls, so -H cannot see across them: a full pull copies those files TWICE on the
-#           desktop (the archive's data, ~5.7 G). To avoid it, pull `--only archive` and `--only runs`, and `--only
-#           inputs` only when the scratch data or ~/sfincs_data changed. Then:
+#           and the former archive's share as real dirs. Then:
 #           /scratch/tpj8/nj_bight_sfincs_data/        (~82 G, NOT backed up by OARC since the
 #           10-05 move: frozen meshes, elevation_v3/v4, the modern land, NACCS, buildings,
 #           infiltration. modern_2026/raw (106 G, public downloads) only with --with-raw)
 #           ~/sfincs_data/                             (~29 G: raw CUDEM/3DEP tiles that
 #           the elevation VRTs READ, the 16 G statewide DEM kept for the v4 Delaware
 #           Bay re-clip, and sfincs-env.tar.gz, the VSCode-node fast-deploy env)
-#           ~/nj_coast_sfincs/                         (~12 G: the frozen predecessor —
-#           data + 26 campaign logs; read-only, see ARCHIVE.md)
+#           (~/nj_coast_sfincs was deleted from Amarel 2026-12-21: `--only archive` is retired;
+#           the desktop / OneDrive copy stays as it is, see ARCHIVE.md)
 #
 #   TIER 2  SCORED solver output, which lives on Amarel SCRATCH
 #           (/scratch/tpj8/nj_bight_sfincs/experiments — 1 TB, NOT backed up, files
@@ -60,7 +56,7 @@
 #   bash desktop_pull_backup.sh                        # tiers 1 + 2
 #   bash desktop_pull_backup.sh --with-maps            # ... plus sfincs_map.nc
 #   bash desktop_pull_backup.sh --with-raw             # ... plus modern_2026/raw (106 G)
-#   bash desktop_pull_backup.sh --only inputs|archive|runs
+#   bash desktop_pull_backup.sh --only inputs|runs
 #   DEST="$OD/amarel_archive" bash desktop_pull_backup.sh --units ...   # see ARCHIVE mode below
 #
 # ARCHIVE mode (2026-11-04, logs/scratch_survey_2026-11-04/): copy named run units off scratch before
@@ -100,7 +96,8 @@ for a in "$@"; do
     --with-maps) WITH_MAPS=1 ;;
     --with-raw) WITH_RAW=1 ;;
     --only) ;;
-    inputs|archive|runs) ONLY="$a" ;;
+    archive) echo "--only archive is retired: ~/nj_coast_sfincs was deleted 2026-12-21 (ARCHIVE.md)" >&2; exit 2 ;;
+    inputs|runs) ONLY="$a" ;;
     --list) LIST=1 ;;
     --units=*) UNITS="${a#--units=}"; ONLY=units ;;
     --units) NEXT_UNITS=1 ;;
@@ -215,7 +212,6 @@ dest   : $DEST
 tier 1 : $HOME_R/nj_bight_sfincs/data/   -> $DEST/nj_bight_sfincs/data/
          $SCRATCH_DATA_R/                -> $DEST/nj_bight_sfincs_data/  (modern_2026/raw only with --with-raw)
          $HOME_R/sfincs_data/            -> $DEST/sfincs_data/
-         $HOME_R/nj_coast_sfincs/        -> $DEST/nj_coast_sfincs/
 tier 2 : $SCRATCH_R/experiments/         -> $DEST/nj_bight_sfincs/experiments/
          keep: metrics*.csv report.html sfincs_his.nc sfincs.log sfincs.inp provenance*.txt engine.txt .retired MANIFEST.md
                floodmap_hmax_lev3.tif .window sfincs.obs sfincs.weir sfincs.crs snapwave.b* sfincs_net*.nc gis/
@@ -276,17 +272,11 @@ if [ "$ONLY" = all ] || [ "$ONLY" = inputs ]; then
   od_prepare "$HOME_R/sfincs_data" "$DEST/sfincs_data"
   "${RSYNC[@]}" ${TREE_EX[@]+"${TREE_EX[@]}"} "$REMOTE:$HOME_R/sfincs_data/" "$DEST/sfincs_data/"
 fi
-if [ "$ONLY" = all ] || [ "$ONLY" = archive ]; then
-  echo "== tier 1: frozen archive"
-  od_prepare "$HOME_R/nj_coast_sfincs" "$DEST/nj_coast_sfincs"
-  "${RSYNC[@]}" ${TREE_EX[@]+"${TREE_EX[@]}"} "$REMOTE:$HOME_R/nj_coast_sfincs/" "$DEST/nj_coast_sfincs/"
-fi
 if [ "$ONLY" = all ] || [ "$ONLY" = runs ]; then
   echo "== tier 2: scored runs (scratch)"
   "${RSYNC[@]}" "${RUN_FILTER[@]}" "$REMOTE:$SCRATCH_R/experiments/" "$DEST/nj_bight_sfincs/experiments/"
 fi
 if [ "$ONLY" = all ] || [ "$ONLY" = inputs ]; then
   od_free "$DEST/nj_bight_sfincs/data"; od_free "$DEST/nj_bight_sfincs_data"; od_free "$DEST/sfincs_data"; fi
-if [ "$ONLY" = all ] || [ "$ONLY" = archive ]; then od_free "$DEST/nj_coast_sfincs"; fi
 if [ "$ONLY" = all ] || [ "$ONLY" = runs ]; then od_free "$DEST/nj_bight_sfincs/experiments"; fi
 date "+%F %T  done" | tee -a "$LOGF"

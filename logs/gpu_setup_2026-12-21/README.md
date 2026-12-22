@@ -41,7 +41,7 @@ host SnapWave SERIAL — our wavefront sweep (`swomp`) needs OpenMP. A waves-on 
 | 65680218 | `cpu_side.slurm` try 1: STOPPED by its own guard (scratch 964 G after the 18 G extract; other jobs grew scratch ~44 G meanwhile) |
 | 65680564 | try 2: SDK installed (stage trimmed); GPU build FAILED — nvfortran read the conda env's gfortran-built `netcdf4_f03.mod` (`-I$ENV/include`) → private netCDF-C include dir |
 | **65680679** `cpu_side.slurm` (main, 64 c) | ✅ both GPU builds, gate dirs, CPU twin runs (16 min) |
-| **65680680** `gpu_tests.slurm` (gpu, 1 GPU, afterok) | `nvidia-smi` / `nvaccelinfo`, GPU runs, compares (`engine_gate.py compare` + `compare_extra.py`), GPU memory log — PENDING (Priority), est. start 12-22 03:08 |
+| **65680680** `gpu_tests.slurm` (gpu, 1 GPU, afterok) | `nvidia-smi` / `nvaccelinfo`, GPU runs, compares (`engine_gate.py compare` + `compare_extra.py`), GPU memory log — ✅ DONE 12-21 13:35 on `volta001` |
 
 Gate dirs `/scratch/tpj8/engine_gate/gpu_2026-12-21/`: `toy_{cpu,gpu}` = `v1_monmouth/faber-waves-premier`, 6 h,
 `snapwave=0` (547 k faces); `nj2w6_{cpu,gpu,gpu_managed}` = the 2.0 waves-off twin
@@ -74,8 +74,25 @@ the job lists all three with OTHER users' processes on two of them (devices are 
 `CUDA_VISIBLE_DEVICES` to confirm OpenACC lands on the allocated GPU. The 25.5 / CUDA 12.9 build runs on this driver
 (driver ≥ 525; a CUDA 13 SDK would also work now). The `ampere` probe (65679969) is still queued (est. 12-22 15:20).
 
-**GPU runs:** job 65680680 queued (est. 12-22 03:08). Read `gputests_65680680.out` (compare tables + `compare_extra.py`
-near-source / near-weir Δ, GPU memory peak) and fill in here.
+**GPU runs: job 65680680 DONE 12-21 13:35** (started 13:26, not 12-22 03:08; `volta001`, one **Tesla V100 32 GB**, host
+serial; another user's job sat on the node's other GPU). All three runs exit 0, waves off, first 6 h only:
+
+| cut | CPU, 64 threads (icelake) | GPU `ccall` | GPU managed memory |
+|---|---|---|---|
+| toy (547 k faces) | 42.6 s | 28.1 s (1.5×) | – |
+| nj2w (5.18 M faces) | 547.9 s | **138.1 s (4.0×)** | 286.8 s |
+
+- GPU memory: ~3.0 GB for nj2w (device 1 in `gpu_mem_65680680.csv`; the script's "peak 17,283 MiB" is the OTHER user's).
+- The two GPU builds are bit-identical to each other, so managed memory only costs time; upstream #287 (sources) does
+  not show: near sources max Δ 1 mm, near weirs 10 mm.
+- **GPU vs CPU, nj2w:** highest water of the 6 h: p50 1e-6 m, p99 1.3 mm, 1,159 of 2.55 M faces > 1 cm, 9 > 10 cm;
+  peaks at the 54 gauges differ by ≤ 3 mm. **But water level in time differs at a few harbour gauges:** Hackensack HUD-002
+  up to 0.31 m (median 0.05 m, > 1 cm at 29 of 37 steps), Narrows-Brooklyn 0.14, Great Kills 0.055, Newark Bay 0.048.
+  Newark / Hackensack / Great Kills are known slosh spots (`logs/gauge_jitter_2026-12-21/README.md`), so a tiny
+  rounding difference growing in the slosh is the likely reading. NOT proven: no CPU-vs-CPU null (another compiler, or
+  a perturbed input) was run on this engine and cut.
+- NOT tested: the storm itself, a 72 h run, waves on (SnapWave has no GPU code; this build runs it serial on the host),
+  our seeds / wavefront patches, nj3r.
 
 ## Queue: the real cost of the GPU route
 

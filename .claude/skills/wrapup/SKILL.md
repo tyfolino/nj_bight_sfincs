@@ -36,13 +36,13 @@ claim you're unsure of.
   a run output or a raster.
 - Show `git diff --cached --stat` in the reply.
 
-## 2. docs/STATUS.md: edit in place (CLAUDE.md §6; keep it ≤ ~300 lines)
+## 2. docs/STATUS.md: edit in place (CLAUDE.md §6; keep it ≤ ~150 lines)
 - Rewrite the **▶ PICK UP** line for the next session, with today's date. Say what's done today
   (✅), what's running (job ids, what each one is for, its md5 guard: "no edits to X until it
   starts"), the decisions the user took today (attributed "user MM-DD"), and the next steps in order.
 - **Running:** make it match the queue. Collapse finished items into one line each, with a pointer
   to their `logs/<dir>/README.md`. Delete superseded text: git has the history. Clean as you go.
-- Fold any older PICK UP the new one supersedes. If the file is over ~300 lines, compress the
+- Fold any older PICK UP the new one supersedes. If the file is over ~150 lines, compress the
   oldest sections into pointers.
 - **docs/FINDINGS.md** only for things now believed true, each with the conditions that make it
   true (estimator + radius on every HWM number). **CHANGELOG.md / docs/MODEL.md** only if a model

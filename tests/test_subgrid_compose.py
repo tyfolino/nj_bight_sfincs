@@ -294,7 +294,7 @@ class TestComposedBuilder(unittest.TestCase):
         sf.write()
         params = sp.BuildParams(nr_subgrid_pixels=PX, nrmax=NRMAX)
 
-        def build(name, box=None):
+        def build(name, box=None, params=params):
             d = root / name
             d.mkdir()
             import shutil
@@ -314,6 +314,8 @@ class TestComposedBuilder(unittest.TestCase):
         # a box over the frame's first level-0 block only
         p = sc.block_polygon(cls.b.geo.attrs, cls.b.geo.levels[0], sp._block_bounds(cls.b.geo.levels[0], 0, 0))
         c = p.centroid
+        bare = sp.BuildParams(nr_subgrid_pixels=PX, nrmax=NRMAX, write_dep_tif=False, write_man_tif=False)
+        _b, cls.arr_bare = build("bare", params=bare)
         cls.bbox_b, cls.arr_box = build("box", box=(c.x - 10, c.y - 10, c.x + 10, c.y + 10))
 
     @classmethod
@@ -322,6 +324,12 @@ class TestComposedBuilder(unittest.TestCase):
 
     def _tif(self, kind, lev, work="work_full"):
         return self.root / work / "subgrid" / f"{kind}_subgrid_lev{lev}.tif"
+
+    def test_tables_only_build_has_the_same_tables_and_no_tif(self):
+        self.assertEqual(set(self.arr), set(self.arr_bare))
+        for k, v in self.arr.items():
+            np.testing.assert_array_equal(np.asarray(v), np.asarray(self.arr_bare[k]), err_msg=k)
+        self.assertEqual(list((self.root / "work_bare").rglob("*.tif")), [])
 
     def test_module_functions_restored(self):
         from nj_sfincs import subgrid_parallel as sp

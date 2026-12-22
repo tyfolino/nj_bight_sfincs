@@ -1,6 +1,6 @@
 """Where on the nj3r mesh does the water level jitter, and what do those faces share?
 
-usage: python face_jitter.py <run_or_gate_dir> <outdir>
+usage: python face_jitter.py <run_or_gate_dir> <outdir> [<from_hour> <to_hour>]   (default: the whole map file)
 
 Reads sfincs_map.nc (zs every dtmapout), sfincs.nc (quadtree), sfincs_subgrid.nc, the source and
 weir files. Per face: J = std over time of the 2nd difference of zs at 600 s spacing (the same
@@ -40,6 +40,10 @@ t = mp.time.values
 dtm = float((t[1] - t[0]) / np.timedelta64(1, "s"))
 step = max(1, int(round(600 / dtm)))
 zs = mp.zs.values.astype(np.float32)  # (time, face)
+if len(sys.argv) > 4:  # one window only (2026-12-22): hours 0-3 of a cold start are river spin-up
+    h = (t - t[0]) / np.timedelta64(1, "h")
+    zs = zs[(h >= float(sys.argv[3])) & (h <= float(sys.argv[4]))]
+    print(f"window: hours {sys.argv[3]}-{sys.argv[4]} after the start")
 print(f"map: {zs.shape[0]} times every {dtm:.0f} s; J at {step * dtm:.0f} s spacing")
 sub = zs[::step]
 wet = np.all(np.isfinite(zs), axis=0) & (np.nanmin(zs, axis=0) > zmin + 0.05)

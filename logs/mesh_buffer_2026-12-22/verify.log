@@ -1,0 +1,8 @@
+  face z: 0 of 7,265,990 faces differ
+  scs: 0 of 7,265,990 faces differ
+  cnb smax: 0 of 7,265,990 faces differ
+  cnb seff: 0 of 7,265,990 faces differ
+  cnb ks: 0 of 7,265,990 faces differ
+VERIFY IDENTICAL: this script rebuilds run 3's own per-face inputs
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:41.82
+	Maximum resident set size (kbytes): 18895504

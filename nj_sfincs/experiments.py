@@ -2405,6 +2405,16 @@ if _NJ3R_BED12 in _DOMAINS and HAS_DISCHARGE_FROM and _NJ2_TWIN in EXPERIMENTS_B
             subgrid_from=_DOMAINS["nj3r_bed2012b"].face_z_from,
         )
         EXPERIMENTS_BY_DOMAIN["nj3r_bed2012b"] = {_nb.name: _nb}
+        # 12-21: run 2 repeated on the 2012 bed rebuilt with the fixed chart-depth rule (user: "rebuild and rerun")
+        _nc = replace(
+            _nb,
+            description="MODEL 3.0 SANDY RUN 3 (2026-12-21): run 2's arm on nj3r_bed2012c = the 2012 rule bed rebuilt "
+            "with the fixed chart-depth rule (charted soundings, 0.25 m tolerance). Pair: nj3r_bed2012b's same arm. "
+            "logs/nj3r_bed2012c_2026-12-21/README.md.",
+            subgrid_from=_DOMAINS["nj3r_bed2012c"].face_z_from,
+        )
+        EXPERIMENTS_BY_DOMAIN["nj3r_bed2012c"] = {_nc.name: _nc}
+        del _nc
         # 12-21 (user: "Now, on miche-2"): THE MODEL 3.0 WAVES-ON PREMIER + its RAIN-OFF twin (MOTF maps surge, so the
         # rain-off twin is the extent verdict; user 12-21). = run 2 with the 2.1.0 premier's SnapWave (CORA at 69 points,
         # wind + IG + wavemaker, 5 deg bins, hourly, niter 200, fw 0.01) and the 12-18 3.0 setup (FINDINGS §64): the

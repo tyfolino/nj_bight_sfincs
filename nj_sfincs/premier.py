@@ -304,6 +304,9 @@ NJ3R_BED2012 = DomainFingerprint(7265990, 4416, "a4d603333886d454")
 #: (bedrules.LIDAR_SURFACE_GAP_M: an eHydro survey > 2 m below R2 lidar wins; opens the Shark River throat the lidar's
 #: water surface had paved). Supersedes nj3r_bed2012 for runs. Same counts as nj3r; the sha is the only tell.
 NJ3R_BED2012B = DomainFingerprint(7265990, 4416, "21824ed1f864d087")
+#: nj3r_bed2012c (logs/nj3r_bed2012c_2026-12-21/): the 2012 bed rebuilt with the fixed chart-depth rule. The sha is
+#: written here by that dir's rebuild.slurm from setup_face_z's report; all zeros = not staged yet (every run refuses).
+NJ3R_BED2012C = DomainFingerprint(7265990, 4416, "65ebb17060d3cf19")
 
 EXPECTED: dict[str, DomainFingerprint] = {
     "v1_monmouth": V1_MONMOUTH,
@@ -332,6 +335,7 @@ EXPECTED: dict[str, DomainFingerprint] = {
     "nj3r": NJ3R,
     "nj3r_bed2012": NJ3R_BED2012,
     "nj3r_bed2012b": NJ3R_BED2012B,
+    "nj3r_bed2012c": NJ3R_BED2012C,
 }
 
 KNOWN = {
@@ -388,6 +392,10 @@ KNOWN = {
     NJ3R_BED2012B: (
         "nj3r_bed2012b STAGED 2026-12-21 — Model 3.0, 2012 bed rebuilt with rule C-T (eHydro > 2 m under "
         "lidar wins; Shark River open): face z from _subgrid_nj3r_2012b"
+    ),
+    NJ3R_BED2012C: (
+        "nj3r_bed2012c — Model 3.0, 2012 bed rebuilt with the fixed chart-depth rule (charted soundings, 0.25 m "
+        "tolerance): face z from _subgrid_nj3r_2012c"
     ),
     NJ3R: (
         "nj3r FROZEN 2026-12-20 — Model 3.0's rule-built mesh: every input by rule "

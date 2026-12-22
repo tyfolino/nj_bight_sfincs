@@ -199,6 +199,56 @@ class TestComposeProducts(unittest.TestCase):
 
 
 
+class TestChartDepth(unittest.TestCase):
+    """R3's chart tier (12-21): soundings of the same depth area, not the area's shallow limit."""
+
+    d1, d2, dredged = np.array([2.0, 2.0, 0.0, 3.3]), np.array([15.0, 5.0, 18.2, np.nan]), np.array([False] * 3 + [True])
+
+    def _run(self, area, x, y, sa=(), sx=(), sy=(), sd=()):
+        return br.chart_depth(np.array(area), x, y, self.d1, self.d2, self.dredged, np.array(sa), sx, sy, sd)
+
+    def test_channel_between_soundings_keeps_its_depth(self):
+        # a 2-15 m channel with soundings of 6 m at both ends: 6 m between them, not DRVAL1
+        np.testing.assert_allclose(self._run([0, 0], [50.0, 1.0], [0.0, 0.0], [0, 0], [0, 100], [0, 0], [6, 6]), 6.0)
+
+    def test_nearest_sounding_dominates(self):
+        d = self._run([0], [1.0], [0.0], [0, 0], [0.0, 100.0], [0.0, 0.0], [4.0, 10.0])
+        self.assertAlmostEqual(d[0], 4.0, places=2)
+
+    def test_never_shallower_than_the_area(self):
+        self.assertEqual(self._run([0], [0.0], [0.0], [0], [0.0], [0.0], [1.0])[0], 2.0)
+
+    def test_another_areas_sounding_does_not_count(self):
+        # area 1 (2-5 m) holds none: its midpoint, although area 0's 9 m sounding is right there
+        self.assertEqual(self._run([1], [0.0], [0.0], [0], [0.0], [0.0], [9.0])[0], 3.5)
+
+    def test_chart_acts_only_where_the_dem_contradicts_it(self):
+        # area 2-5 m deep (limit -2): a DEM at -0.5 is wrong, one at -3 is inside the range and stays; DEM void: chart
+        np.testing.assert_array_equal(br.chart_acts([-0.5, -3.0, np.nan], -2.0), [True, False, True])
+        np.testing.assert_array_equal(br.chart_acts([-0.5], [np.nan]), [False])
+        # within CHART_TOL_M above the limit is no contradiction: no one-metre drop for a DEM 0.1 m too high
+        np.testing.assert_array_equal(br.chart_acts([-1.9, -1.7], -2.0), [False, True])
+
+    def test_compose_reads_the_limit_and_old_products_still_compose(self):
+        z, src, water = np.array([-0.5, -3.0, 0.0]), np.full(3, br.BASE_ID, np.uint8), np.ones(3, bool)
+        prods = {"r3_enc": np.array([-4.0, -4.0, -4.0])}
+        zz, ss = br.compose_products(z, src, prods.get, water, products=("r3_enc",))
+        np.testing.assert_array_equal(zz, [-4.0, -4.0, -4.0])  # no limit raster: the pre-12-21 lower-only paint
+        prods[br.CHART_LIMIT] = np.array([-2.0, -2.0, np.nan])
+        zz, ss = br.compose_products(z, src, prods.get, water, products=("r3_enc",))
+        np.testing.assert_array_equal(zz, [-4.0, -3.0, 0.0])
+        np.testing.assert_array_equal(ss, [br.BY_NAME["r3_enc"].id, br.BASE_ID, br.BASE_ID])
+
+    def test_far_sounding_does_not_reach_up_a_creek(self):
+        # a coarse chart's 0-18.2 m area, its 14 m soundings 1.5 km off in the bay: the capped midpoint, not 14 m
+        d = self._run([2, 2], [0.0, 1400.0], [0.0, 0.0], [2, 2], [1500.0, 9000.0], [0.0, 0.0], [14.0, 2.0])
+        np.testing.assert_allclose(d, [br.CHART_MID_CAP_M, 14.0])
+
+    def test_no_sounding_midpoint_is_capped_and_dredged_keeps_drval1(self):
+        d = self._run([2, 3, -1], [0.0] * 3, [0.0] * 3)
+        np.testing.assert_array_equal(d, [br.CHART_MID_CAP_M, 3.3, np.nan])
+
+
 class TestLidarDateRule(unittest.TestCase):
     """R2's priority list (user DECISION 2026-12-20): newest flown by D first, then the earliest after D."""
 

@@ -5,8 +5,8 @@ Bight, built with HydroMT-SFINCS. Compound = surge + wave setup + wind + rain + 
 discharge together, validated against NOAA/USGS gauges, USGS high-water marks and the FEMA
 MOTF surge extent.
 
-This repo is a **fresh start**. Everything before 2026-08-13 is in `~/nj_coast_sfincs`,
-frozen and read-only — see [ARCHIVE.md](ARCHIVE.md). What is believed true *now* is in
+This repo is a **fresh start**. Everything before 2026-08-13 is in `nj_coast_sfincs`,
+now on GitHub only (deleted from Amarel 2026-12-21) — see [ARCHIVE.md](ARCHIVE.md). What is believed true *now* is in
 [docs/FINDINGS.md](docs/FINDINGS.md); what is happening now is in
 [docs/STATUS.md](docs/STATUS.md).
 
@@ -15,16 +15,10 @@ frozen and read-only — see [ARCHIVE.md](ARCHIVE.md). What is believed true *no
 ## 1. What this repo is for, and where it stands
 
 A Sandy compound-flood hindcast of the New Jersey coast that holds up against the gauges,
-the marks and the MOTF extent, built domain by domain (§2). **v3** (Cape May → the Narrows)
-is DONE and is the reference. **v4** (v3 + Delaware Bay and river, the Raritan to Manville,
-Newark Bay; the far banks computed) was PARKED 09-30 on two questions the user decided on
-2026-10-05: **rivers are cut at today's head of tide (A+** — the Cohansey and Neshaminy keep
-the +3 m reach; upriver of a cut is out of scope by design, the +3 m containment rule applies
-within that ring**)** and **waves = SnapWave with 5° bins and HOURLY updates** (`dtwave` 3600,
-FINDINGS §61). **Model 1.1.0 (user 2026-11-09) is `p4-premier+weir-elizabeth-rahway` on `v4_refreeze_swz_v11`**
-(the v1.1c flow bed, wave bed = its mean ground, Overpeck dam open, Elizabeth / Rahway levees in; `docs/MODEL.md`,
-`CHANGELOG.md`). 1.0.0 = `p4-premier` on `v4_refreeze_swz` (tag `v1.0.0`; FINDINGS part 4 (j)). `v4_refreeze` keeps only its rain
-pair; the 10-11 `naccs-premier` and its bed are retired (rows kept).
+the marks and the MOTF extent. The work now is **Model 3.0** (`nj3r`): a grid and two beds (2012,
+December 2026) built entirely by stated rules on public data (user 2026-12-19). The released
+numbers are Model 2.0.1's (poster, site) and 2.1.0's; 1.x is retired. `docs/MODEL.md`, `CHANGELOG.md`.
+A Sandy run is not on the final 3.0 mesh yet: docs/STATUS.md says what is being tested.
 
 **The lineage's founding argument, still the rule for how to argue a boundary:** the
 predecessors ran the water-level boundary *through the middle of Raritan Bay*, forced by a
@@ -46,19 +40,13 @@ to run until it is set; tests that need *a* domain declare the `v1_monmouth` fix
 
 | `NJ_DOMAIN` | what | status |
 |---|---|---|
+| `nj3r` | **MODEL 3.0, rule-built** (area, forced line, cell sizes, wave area and beds R1–R9 by rule; `data/nj3r_design/`, `scripts/build_bed_rules.py`, `nj_sfincs/bedrules.py`) | **FROZEN 2026-12-20**, mesh only — `faces=7265990 boundary_edges=4416 sha=4f914000cb49a7e3`; a re-freeze is decided after the mesh-buffer test |
+| `nj3r_bed2012c` | its 2012 bed with the fixed chart rule — **use this one** | STAGED 2026-12-22, `sha=65ebb17060d3cf19` |
+| `nj3r_bed2012b` / `nj3r_bed2012` | the earlier 2012 beds: runs 1–2, the first waves-on pair, the tide-only run | records; do not start new runs on them |
+| `nj2w_bed2012_final` / `nj2w_bed2026_final` | Model 2.x final beds, the comparison twin | done — `sha=71c9af048f8e2e02` / `9f29b7aa86148b43` |
 | `v1_monmouth` | Sandy Hook → Sea Girt, 547,408 faces | **FROZEN** — port-verification fixture only |
-| `v1_5_raritan` | boundary relocated to the Narrows + Arthur Kill | **FROZEN 2026-08-14** — `faces=696230 boundary_edges=1652 sha=2a23667dd16e449c`, three arms run + scored (see STATUS) |
-| `v3` | full NJ ocean coast, Cape May → the Narrows, NACCS boundary | **DONE 2026-09-24** — `faces=3412470 boundary_edges=4108 sha=1596ce1ecc71b374` (mask repaired 09-22); reference = `naccs-premier` (FINDINGS §50) |
-| `v4` | v3 + Delaware Bay and river to where Sandy +3 m ends (Washington Crossing; forced at the mouth) + the Raritan to Manville + the Arthur Kill shore **and Newark Bay**; **far banks (DE/PA/Staten Island) COMPUTED, not walled**; Track C coarse shelf | **FROZEN 2026-09-28, PARKED 2026-09-30** — `faces=4881654 boundary_edges=4388 sha=23ea65f8b81ee1bd` (after the freeze, on the same mesh: 4 Elizabeth-crossing faces walled, then 193 forced-line-end + Henlopen-Atlantic outflow faces, then 5 Darby Creek faces; FINDINGS part 4); the forced boundary is the DRAWN line `data/v4_design/waterlevel_line_v4.csv` (7 arms, NACCS 241 points), the ring `data/v4_design/region_v4_vertices.csv` (194 named vertices; edit by hand, check with `scripts/audit_region_v4.py --ring <csv>`); first runs = the design gate, waves-off Sandy at +0/+2/+3 m (`naccs-nowaves+rain-off+slr-*`, read with `scripts/overflow_check.py … --compare`) — STATUS |
-| `v4_hot` / `v4_hot_plus` | v4's mesh, river arms cut at today's head of tide (A) / A with the Cohansey + Neshaminy +3 m reaches kept (A+, user's pick 10-05; Maurice cut on the Union Lake dam crest) | STAGED 10-02 / RE-STAGED 10-05 — mask-only variants via `scripts/setup_boundary_depth.py`, `sha=446d671cd97037ee` / `e5e9d8668fe29292` |
-| `v4_hot_plus_walls` | A+ + 11 leak walls + the Cape Henlopen gap closed + 4 inflows moved into their channels — run B's domain, the pre-re-freeze record | STAGED 10-05, `sha=77b5eda1fcd51cf6`; run B 10-05 |
-| `v4_refreeze` | `v4_hot_plus_walls` + the Lewes edge, Keansburg + Overpeck weirs, ERA5-bilinear template meteo; the Phase 4 record | STAGED 10-06, `sha=378014e154b4ff41`; side runs retired 11-01 |
-| `v4_refreeze_swz` | `v4_refreeze` with face `z` = the flow bed's mean ground — MODEL 1.0.0 (tag `v1.0.0`), superseded by 1.1.0 | STAGED 10-28, `sha=90cc7468614a5814`; premier `p4-premier` (job 63181564); runs + bed table RETIRED off scratch 11-28 (OneDrive; `experiments/ARCHIVED.md`) |
-| `v4_refreeze_swz_v11` | `v4_refreeze_swz` with face `z` = the v1.1c flow bed's mean ground — **MODEL 1.1.0** | STAGED 11-06, `sha=4bc97aae885f0aa4`; premier `p4-premier+weir-elizabeth-rahway` (job 63617802; 819 weir u/v); template, tables + runs RETIRED off scratch 12-01 (records `logs/scratch_survey_2026-12-01/retired_tables/`; the premier's map is NOT on OneDrive) |
-| `nj2` | **MODEL 2.0 mesh**: 1.1.0's domain + the Upper Bay, Kill van Kull, Hudson to 40.860 and East River to Hell Gate COMPUTED (two short forced cuts replace the Narrows / KvK arms); bed domains `nj2_bed2012` / `nj2_bed2026` after the freeze | **FROZEN 2026-11-15** — `faces=5181372 boundary_edges=4367 sha=5759f6fa6cca6826` (GATE 1 registered; base support 3; engine weir u/v 850 for 1.1.0's weir, 3582 the dike set); pass 2 (2012 bed) → GATE 2 → J3 next — `logs/nj2_freeze_2026-11-14/README.md` |
-| `nj2w` / `nj2w_bed2012` | nj2 + the J3 leak walls (Astoria Park, Millville-east: 11 outflow faces closed); `nj2w_bed2012` = face z from the 2012 bed | STAGED 2026-11-17 — `sha=668a7f853d6801e1` / `0f87265091209585`, same counts as nj2; **the 2.0 premier `p4-premier+struct-cohansey-checkvalve+weir-dikes-levees` + its rain-off twin run here (engine weir u/v 3578 on the 2012 bed)**; `nj2w_bed2026` (2026 bed, `sha=f63e8ff0a984c598`) registered 11-18 — `logs/nj2_freeze_2026-11-14/README.md` |
-| `nj3r` | **MODEL 3.0, rule-built** (user 12-19, Goal 1): area / forced line / cell sizes / SnapWave area by rule (`data/nj3r_design/`, `logs/grid_rules_2026-12-20_rulebed/`), beds R1–R9 by ONE script (`scripts/build_bed_rules.py`, `nj_sfincs/bedrules.py`, both dates); supersedes the hand-recipe `nj3` | **FROZEN 2026-12-20** — `faces=7265990 boundary_edges=4416 sha=4f914000cb49a7e3` (re-frozen after the R5 fix) (mesh only, `freeze_mesh.py --mesh-only`; subgrid tables per bed date from `scripts/build_subgrid_compose.py`, S3 next; mesh build ~8 min with `nj_sfincs/quadtree_fast.py`) — `logs/nj3r_freeze_2026-12-20/README.md` |
-| `nj3` | **MODEL 3.0 mesh**: nj2w's ring / lines / walls + the A12 river band at LEVEL 4 (12.5 m) + a frame padded one level-0 cell (`frame_pad_cells`); bed domains `nj3_bed2012` / `nj3_bed2026` after the freeze | **BUILDING since 2026-12-17** — no mesh yet (probe 65440725: 5,322,004 faces); freeze waits for the ONE merge script — `logs/nj3_probe_2026-12-17/README.md` |
+
+Every other domain (v1.5, v2, v3, the v4 family, nj2, nj3) and its fingerprint: [docs/DOMAINS.md](docs/DOMAINS.md).
 
 **The same experiment name exists on every domain and means a different model each time.**
 That is why runs live at `experiments/<domain>/<arm>`, why `EXPERIMENTS` is keyed by domain
@@ -99,10 +87,11 @@ scripts/            flat, indexed in scripts/README.md (a hygiene test keeps the
 experiments/<domain>/<arm>/     run dirs (gitignored; SYMLINK → /scratch/tpj8 — NOT backed up,
                                  files unread for 90 days are purged; STATUS "Disk")
 data/               bulk: the archive's share as real dirs of HARD LINKS (2026-11-07; same
-                    inodes as ~/nj_coast_sfincs/data, read-only modes kept), and per-subdir
+                    archive itself deleted 2026-12-21; read-only modes kept), and per-subdir
                     symlinks into /scratch/tpj8/nj_bight_sfincs_data/ (elevation_v3/, frozen_mesh_v3/, NACCS/, …)
 docs/FINDINGS.md    ⭐ what is believed true NOW. No history, no retractions.
-docs/STATUS.md      ⭐ the live campaign state (≤ ~300 lines; the old log is git history).
+docs/STATUS.md      ⭐ the live campaign state (≤ ~150 lines; the old log is git history).
+docs/DOMAINS.md     every domain and its fingerprint, retired ones included.
 logs/               gitignored; dated campaign dirs + logs/slurm/<yyyy-mm>/ for job stdout
 ARCHIVE.md          the frozen predecessor + an index of its 26 campaign logs
 ```
@@ -371,25 +360,14 @@ not trip that guard. Do not run the sweep driver to "just rebuild" a template.
   Narrows and Delaware Bay gauges in 6 h, and raising `snapwave_niter` does not stop it: a
   waves-on arm Δ of a few cm in the bays is inside the noise.
   Waves-off runs are well-conditioned (mm).
-- 🔴 **A wind-on SnapWave solve on v3 needs the FAST nodes** (confirmed 2026-09-13 on the
-  full 73 h run): 3.3 sim-h per wall-h on `emeraldrapids` (21 h 55 total) vs 0.98 on
-  `icelake` (`hal02xx`) → ~74 h, past the 40 h limit, and a TIMEOUT is NOT auto-requeued
-  (`--requeue` covers preemption only). Submit with `SOLVE_CONSTRAINT=emeraldrapids`
-  (`hpc/stage_and_submit_v3.slurm`) or `--constraint=emeraldrapids`; check `sacct
-  --format=NodeList` before believing a pace. It is per-core speed plus cap-hits, not
-  threading: the SnapWave node sweep is SERIAL (FINDINGS §20), so every finished 64-thread
-  solve used 5.9–6.8 effective cores. ⚠️ 3.3 was F.4 (IG off, `fw 0.02`,
-  no buildings); the PREMIER config paces 2.2–2.6 on the same nodes (09-14) — budget
-  33–36 h. ✅ **All of that is the OLD serial engine. On the production engine
-  (`hpc/production_engine.txt`, `…swomp-2-gf11`, since 11-02) the full 72 h waves-on premier
-  takes ~2.5 h on 64 threads, ~5.4 h on 16, bit-identical (FINDINGS §20)** — the
-  emeraldrapids rule and the 33–36 h budget do not apply to it. Read pace from the restart-file mtimes: a SnapWave call over 999.99 s logs
-  `took ****** seconds` (Fortran overflow), so summing the `took` field drops the slowest calls. ⚠️ And check
-  `scontrol show reservation` first: the monthly maintenance takes every hal node for ~40 h,
-  (next: 10-13, 11-10, 12-15, 08:00 → next day 23:59),
-  and a job whose time limit overlaps it will not START (`Reserved for maintenance`) —
-  ~1.5× the measured pace is enough, and users may shorten a queued job's limit with
-  `scontrol update JobId=<id> TimeLimit=<h>:00:00` (only an increase is refused).
+- 🔴 **A TIMEOUT is not requeued, and resubmitting a CAMPAIGN script re-stages the run** (its resume branch needs
+  `SLURM_RESTART_COUNT` > 0), which wipes it. Resume the run dir itself: `run.submit_slurm(dir, binary=…,
+  extra_args=["--time=…", "--mem=180G"])` continues from the newest restart file (2026-12-22, the tide-only run).
+  Size the limit from the restart-file mtimes: pace × 1.5. (The old serial engine's node-speed rules are gone with it:
+  FINDINGS §20.) A SnapWave call over 999.99 s logs `took ****** seconds`, so summing the `took` field drops the slowest.
+- **Monthly maintenance takes every hal node for ~40 h** (next: 2027-01-12 08:00 → 01-13 23:59; `scontrol show
+  reservation`). A job whose time limit overlaps it will not START; a queued job's limit can be shortened with
+  `scontrol update JobId=<id> TimeLimit=<h>:00:00` (the user runs it), never raised.
 - 🔴 **Gridded meteo files are written in the ENGINE's corner convention (2026-10-06).** Our
   SFINCS reads the first x / y of `netamuv` / `netamp` / `netampr` as a cell CORNER; hydromt writes
   CENTRES, so every run before 10-06 sampled wind and pressure ~12.5 km W + 12.5 km N of each point

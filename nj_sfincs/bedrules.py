@@ -145,8 +145,8 @@ def manning_from_src(man: np.ndarray, src: np.ndarray, n_water: float = 0.02) ->
 #: (product, mode, source name, condition), painted in this order onto the R1 base.
 #: condition ``water``: only inside mapped water (NHD water polygons; R3 "in mapped water");
 #: ``water_unsurveyed``: mapped water where no EARLIER sounding tier has a value (R3's priority
-#: eHydro > BlueTopo > ENC; BlueTopo and ENC are lower-only: a chart band's DRVAL1 is the shallowest
-#: depth of the band, and BlueTopo is "lower-only in mapped water", REPORT row 116).
+#: eHydro > BlueTopo > ENC; BlueTopo and ENC are lower-only: charts are shoal-biased even through their
+#: soundings (:func:`chart_depth`), and BlueTopo is "lower-only in mapped water", REPORT row 116).
 #: r3_dem_lower is already restricted to stream / canal polygons by its product (over-digging guard).
 PAINT_ORDER = (
     ("r2_lidar", "paint", "r2_lidar", None),
@@ -168,10 +168,69 @@ SOUNDING_TIERS = ("r3_ehydro", "r3_bluetopo", "r3_enc")
 #: and ENC stay blocked there (audit F2). Shark River Inlet's 2012 throat: NCMP 2010 flat at 0.0 to +0.25 m over the
 #: 2015 survey's -6 to -10.8 m (1.6 -> ~369 m2 below 0 m); the beach-fill survey's own gaps (p10 -0.9 m) stay lidar.
 LIDAR_SURFACE_GAP_M = 2.0
+#: R3 charts (12-21, logs/chart_rule_2026-12-21/README.md): neighbours of the inverse-distance mean; how far a
+#: sounding speaks (held out, a sounding beats the midpoint to ~1 km; without a limit a coarse chart's 0-18 m area
+#: carried 14 m bay soundings up the Mullica); and the furthest below a depth area's shallow limit that the midpoint
+#: of its range may lie.
+CHART_K = 6
+CHART_SOUNDING_MAX_M = 1000.0
+CHART_MID_CAP_M = 2.0
+#: a DEM within this of the shallow limit does not contradict the chart (as TIDAL_TOL). Without it a DEM 0.1 m above the
+#: limit of a 0-1.8 m area dropped a whole metre: 0.2 m too deep against pre-2004 NOS soundings, about 0 with it
+#: (12-21, logs/bed_leftovers_2026-12-21/README.md).
+CHART_TOL_M = 0.25
+#: the charted areas' shallow limits (m NAVD88), read beside ``r3_enc`` (:func:`chart_acts`); not a paint tier. The gate
+#: is tested on the composed pixels: on the product's own 10 m pixels it left a 0 m ridge along a DEM seam at sea (12-21).
+CHART_LIMIT = "r3_enc_limit"
 #: pass 1 = everything R4 / R5 / R7 are computed ON (they need the composed bed)
 PASS1 = PRODUCTS[: PRODUCTS.index("r4_continuity")]
 PRODUCT_OF_ID = {BY_NAME[sname].id: prod for prod, _m, sname, _c in PAINT_ORDER}
 WATER_MASK_METHOD = "rule:mask:water"
+
+
+def chart_depth(area, x, y, d1, d2, dredged, snd_area, snd_x, snd_y, snd_d):
+    """Charted depth (m below MLLW, positive down) at points ``x, y``, each in chart depth area ``area`` (row of
+    ``d1`` / ``d2`` / ``dredged``; -1 = no chart -> NaN).
+
+    A depth area only states a RANGE (DRVAL1 shallow .. DRVAL2 deep): its shallow limit alone reads 1.3 m too shallow
+    against surveys (Hackensack, run 2). So: the inverse-distance-squared mean of the (up to) CHART_K nearest
+    soundings of the SAME area within CHART_SOUNDING_MAX_M, never shallower than its DRVAL1. Contours are left out on purpose: in a narrow channel the two
+    banks' contours flatten the bed between soundings to the bank value. No such sounding: the middle of the area's
+    range, at most CHART_MID_CAP_M below DRVAL1; a dredged area then keeps its DRVAL1."""
+    from scipy.spatial import cKDTree
+
+    area, x, y = np.asarray(area), np.asarray(x, float), np.asarray(y, float)
+    d1, d2 = np.asarray(d1, float), np.asarray(d2, float)
+    snd_area, snd_d = np.asarray(snd_area), np.asarray(snd_d, float)
+    snd_xy = np.c_[np.asarray(snd_x, float), np.asarray(snd_y, float)]
+    out = np.full(area.shape, np.nan)
+    order = np.argsort(area, kind="stable")
+    ids, first = np.unique(area[order], return_index=True)
+    for a, ix in zip(ids, np.split(order, first[1:])):
+        if a < 0:
+            continue
+        half = (d2[a] - d1[a]) / 2 if d2[a] > d1[a] and not dredged[a] else 0.0
+        out[ix] = d1[a] + min(half, CHART_MID_CAP_M)
+        s = np.flatnonzero((snd_area == a) & np.isfinite(snd_d))
+        if len(s):
+            n = min(CHART_K, len(s))
+            dist, nb = cKDTree(snd_xy[s]).query(np.c_[x[ix], y[ix]], k=n)
+            dist, nb = dist.reshape(len(ix), n), nb.reshape(len(ix), n)
+            near = dist <= CHART_SOUNDING_MAX_M
+            w = np.where(near, 1.0 / np.maximum(dist, 1.0) ** 2, 0.0)
+            ok = near.any(axis=1)
+            v = (w * snd_d[s][nb]).sum(axis=1)[ok] / w.sum(axis=1)[ok]
+            out[ix[ok]] = np.maximum(v, d1[a])
+    return out
+
+
+def chart_acts(dem, limit):
+    """Where a chart may set the bed: the DEM stands more than CHART_TOL_M ABOVE the shallow limit (NAVD88) of the
+    charted depth area, so it contradicts the chart. A DEM inside the charted range stays: against withheld surveys it is as good as the
+    soundings or better (rivers RMSE 0.71 vs 0.81 m), and "the deeper of the two" would bias the bays deep."""
+    limit = np.asarray(limit)
+    with np.errstate(invalid="ignore"):
+        return np.isfinite(limit) & ~(np.asarray(dem) <= limit + CHART_TOL_M)  # a void in the DEM contradicts nothing: the chart acts
 
 
 def compose_products(z, src, read, water=None, products=PRODUCTS):
@@ -205,6 +264,10 @@ def compose_products(z, src, read, water=None, products=PRODUCTS):
             ov[~water | blocked] = np.nan
             if cond == "water_unsurveyed":
                 ov[surveyed] = np.nan
+            if prod == "r3_enc":
+                lim = read(CHART_LIMIT)  # None: products from before 12-21 (value = the limit itself)
+                if lim is not None:
+                    ov[~chart_acts(z, lim)] = np.nan
         if prod in SOUNDING_TIERS:
             surveyed |= np.isfinite(ov)
         z, src = paint(z, src, ov, mode, BY_NAME[sname].id)
@@ -236,6 +299,8 @@ def compose_block(orig_merge, da_list, gdf_list=None, da_like=None, kind="dep", 
             base.append(d)
         else:
             prods[PRODUCT_OF_ID[r[1]]] = d["da"]
+    if "r3_enc" in prods:
+        raise ValueError("the chart tier needs its limit raster: compose with nj_sfincs/subgrid_compose.py")
     out = orig_merge(da_list=base, gdf_list=gdf_list or [], da_like=da_like, **kw)
     nodata = out.raster.nodata
     z = out.values.astype(np.float64)

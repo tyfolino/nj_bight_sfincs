@@ -13,8 +13,9 @@ pixel, uint8; ids in ``nj_sfincs/bedrules.py`` SOURCES), ``subgrid/dep_subgrid_m
 timings, per-level source shares, peak memory). The bed is the composer's
 (``build_bed_rules.base_on`` + ``bedrules.compose_products``) on each block's rotated lattice; no
 data catalog, no hydromt merge. ``--box`` (EPSG:32618) builds only the blocks meeting it (a
-smoke run). RESUME: the same command again (checkpoints in ``--work-dir`` are reused when its
-``manifest.json`` matches; ``--fresh`` discards them).
+smoke run). ``--tables-only`` skips every tif (~40 GB on nj3r): enough to solve, not to
+downscale a flood map (test meshes, logs/mesh_buffer_2026-12-22/). RESUME: the same command
+again (checkpoints in ``--work-dir`` are reused when its ``manifest.json`` matches; ``--fresh`` discards them).
 
 Run through an allocation (``srun --jobid … -n 1 -c 16``), never on the VS Code node.
 Campaign log: ``logs/s3_subgrid_2026-12-20/README.md``.
@@ -90,6 +91,7 @@ def main(argv=None) -> int:
     ap.add_argument("--nr-levels", type=int, default=10, help="table levels (hydromt default 10 = every premier)")
     ap.add_argument("--merged-base-level", type=int, default=2, help="nj3r: 2 (3.125 m)")
     ap.add_argument("--no-merged", action="store_true")
+    ap.add_argument("--tables-only", action="store_true", help="sfincs_subgrid.nc only, no tifs (implies --no-merged)")
     ap.add_argument("--heavy-cap", type=int, default=None)
     ap.add_argument("--gdal-cachemax", type=int, default=512)
     ap.add_argument("--tif-threads", type=int, default=4)
@@ -113,7 +115,9 @@ def main(argv=None) -> int:
         shutil.rmtree(work)
 
     cs = sc.rule_sources(args.date, args.pdir)
-    params = sp.BuildParams(nr_levels=args.nr_levels, nr_subgrid_pixels=args.nr_subgrid_pixels)
+    tifs = not args.tables_only
+    params = sp.BuildParams(nr_levels=args.nr_levels, nr_subgrid_pixels=args.nr_subgrid_pixels,
+                            write_dep_tif=tifs, write_man_tif=tifs)  # fmt: skip
     print(f"[build_subgrid_compose] {args.date} bed on {mesh}/sfincs.nc -> {dst} ({workers} workers)", flush=True)
     print(f"    base tiers: {cs.base_tiers}\n    products: {sorted(cs.product_files)}\n    R9: {cs.manning_tif}",
           flush=True)  # fmt: skip
@@ -144,7 +148,7 @@ def main(argv=None) -> int:
         print(f"    sfincs_subgrid.nc written in {time.time() - t2:.0f}s", flush=True)
         del sf, arr, ds
         merged_s = None
-        if not args.no_merged:
+        if tifs and not args.no_merged:
             t3 = time.time()
             (dst / "subgrid" / "dep_subgrid_merged.tif").unlink(missing_ok=True)
             sp.build_merged_parallel(dst / "subgrid", workers=workers, base_level=args.merged_base_level,

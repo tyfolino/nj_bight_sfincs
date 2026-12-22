@@ -827,13 +827,17 @@ ENC_RES = 10.0
 
 def build_r3_enc_vectors(outdir: Path) -> Path:
     """Every DEPARE / DRGARE polygon with a DRVAL1 from the NOAA state ENC zips that meets the frame -> one
-    GeoParquet (UTM) with drval1 (m below MLLW), the cell's compilation scale and kind. Updates applied."""
+    GeoParquet (UTM) with drval1 / drval2 (m below MLLW), the cell's compilation scale and kind, and an ``area_no``;
+    every SOUNDG point -> ``r3_enc_soundings.parquet`` with the id of each same-band area that holds it.
+    Updates applied."""
     import zipfile
 
-    os.environ["OGR_S57_OPTIONS"] = "SPLIT_MULTIPOINT=ON,RETURN_PRIMITIVES=OFF,UPDATES=APPLY,LNAM_REFS=OFF"
+    os.environ["OGR_S57_OPTIONS"] = (
+        "SPLIT_MULTIPOINT=ON,ADD_SOUNDG_DEPTH=ON,RETURN_PRIMITIVES=OFF,UPDATES=APPLY,LNAM_REFS=OFF")
     import geopandas as gpd
     import pandas as pd
     import pyogrio
+    import shapely
     from rasterio.warp import transform_bounds
 
     raw = OUT / "raw/enc"
@@ -849,7 +853,7 @@ def build_r3_enc_vectors(outdir: Path) -> Path:
     cells = {}
     for f in sorted(ext.rglob("*.000")):
         cells.setdefault(f.stem, f)  # a cell in two state zips is the same cell
-    parts, meta = [], []
+    parts, snds, meta = [], [], []
     for cell, f in sorted(cells.items()):
         try:
             q = pyogrio.read_dataframe(f, layer="DSID", read_geometry=False).iloc[0]
@@ -859,34 +863,59 @@ def build_r3_enc_vectors(outdir: Path) -> Path:
         cscale = int(q.get("DSPM_CSCL") or 0)
         for layer in ("DEPARE", "DRGARE"):
             try:
-                v = pyogrio.read_dataframe(f, layer=layer, bbox=bb, columns=["DRVAL1", "SORDAT"])
+                v = pyogrio.read_dataframe(f, layer=layer, bbox=bb, columns=["DRVAL1", "DRVAL2", "SORDAT"])
             except Exception:  # noqa: BLE001, S112
                 continue
             v = v[v.geom_type.isin(["Polygon", "MultiPolygon"])].copy()
             v["drval1"] = pd.to_numeric(v.DRVAL1, errors="coerce")
+            v["drval2"] = pd.to_numeric(v.DRVAL2, errors="coerce")
             v = v[v.drval1.notna()]
             if not len(v):
                 continue
             v["cell"], v["cscale"], v["kind"], v["band"] = cell, cscale, layer, int(cell[2])
-            parts.append(v[["drval1", "SORDAT", "cell", "cscale", "kind", "band", "geometry"]])
+            parts.append(
+                v[["drval1", "drval2", "SORDAT", "cell", "cscale", "kind", "band", "geometry"]])
+        if "SOUNDG" in {n for n, _ in pyogrio.list_layers(f)}:
+            s = pyogrio.read_dataframe(f, layer="SOUNDG", bbox=bb, columns=["DEPTH"])
+            s = s[s.DEPTH.notna()]
+            if len(s):
+                snds.append(gpd.GeoDataFrame(dict(depth=s.DEPTH.astype(float), band=int(cell[2])),
+                                             geometry=shapely.force_2d(s.geometry.values), crs=4326))  # fmt: skip
         meta.append(dict(cell=cell, cscale=cscale, edition=q.get("DSID_EDTN"), update=q.get("DSID_UPDN"),
                          issued=q.get("DSID_ISDT")))  # fmt: skip
     g = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), crs=4326).to_crs(EPSG)
     g["SORDAT"] = g.SORDAT.astype(str)
+    g["area_no"] = np.arange(len(g))
+    s = gpd.GeoDataFrame(pd.concat(snds, ignore_index=True), crs=4326).to_crs(EPSG)
+    s["x"], s["y"] = s.geometry.x, s.geometry.y
+    s = s.drop_duplicates(["x", "y", "band"]).reset_index(drop=True)
+    # polygons are the query side (shapely prepares them once); a sounding goes to EVERY same-band area holding it
+    # (neighbouring cells overlap: each copy of an area must know its soundings)
+    ia, ip = shapely.STRtree(s.geometry.values).query(g.geometry.values, predicate="intersects")
+    same = g.band.values[ia] == s.band.values[ip]
+    sj = s.loc[ip[same], ["x", "y", "depth", "band"]].assign(area=ia[same])
+    outdir.mkdir(parents=True, exist_ok=True)
+    sj.to_parquet(outdir / "r3_enc_soundings.parquet", index=False)
     dst = outdir / "r3_enc_polys.parquet"
     outdir.mkdir(parents=True, exist_ok=True)
     g.to_parquet(dst, write_covering_bbox=True)
     pd.DataFrame(meta).to_csv(outdir / "r3_enc_cells.csv", index=False)
-    log(f"[r3n] {len(cells)} ENC cells, {len(g):,} DEPARE / DRGARE polygons with DRVAL1 meet the frame")
+    log(f"[r3n] {len(cells)} ENC cells, {len(g):,} DEPARE / DRGARE polygons with DRVAL1, {len(s):,} soundings "
+        f"({sj.area.nunique():,} areas hold one) meet the frame")
     return dst
 
 
 def enc_block(job):
-    """ENC on one block: coarse charts first, the largest-scale chart last; z = MLLW - DRVAL1, below MHHW."""
+    """ENC on one block: the depth area of the largest-scale chart at each pixel, its depth from the soundings it
+    holds (``bedrules.chart_depth``); z = MLLW - depth, below MHHW. With ``limit`` set: the area's shallow limit
+    MLLW - DRVAL1 instead, which the composer tests the DEM against (``bedrules.chart_acts``)."""
     import geopandas as gpd
+    import pandas as pd
     import rasterio
     from rasterio.enums import Resampling
     from rasterio.features import rasterize
+
+    from nj_sfincs import bedrules as br
 
     r0, c0, h, w, T0, src = job
     T = rasterio.Affine(T0.a, 0, T0.c + c0 * T0.a, 0, T0.e, T0.f + r0 * T0.e)
@@ -895,15 +924,21 @@ def enc_block(job):
     if not len(g):
         return r0, c0, None, None, {}
     g = g.sort_values(["band", "kind"], ascending=[True, False])  # DRGARE after DEPARE within a band
-    dr = np.full((h, w), np.nan, np.float32)
-    band = np.zeros((h, w), np.uint8)
-    for b, gb in g.groupby("band", sort=True):
-        a = rasterize(zip(gb.geometry, gb.drval1), out_shape=(h, w), transform=T, fill=np.nan, dtype="float32")
-        ok = np.isfinite(a)
-        dr[ok], band[ok] = a[ok], b
-    if not np.isfinite(dr).any():
+    g = g.reset_index(drop=True)
+    row = rasterize(((p, i) for i, p in enumerate(g.geometry)), out_shape=(h, w), transform=T, fill=-1, dtype="int32")
+    if not (row >= 0).any():
         return r0, c0, None, None, {}
+    band = np.where(row >= 0, g.band.values[np.maximum(row, 0)], 0).astype(np.uint8)
     ml = _read_on(OUT / "datums/mllw_navd88_nj3r.tif", (h, w), T, Resampling.bilinear)
+    if src.get("limit"):
+        z = np.where(row >= 0, ml - g.drval1.values[np.maximum(row, 0)], np.nan).astype(np.float32)
+        return r0, c0, z, band, {"limit": dict(px=int(np.isfinite(z).sum()))}
+    s = pd.read_parquet(src["soundings"], filters=[("area", "in", [int(a) for a in np.unique(g.area_no)])])
+    s["row"] = s.area.map(dict(zip(g.area_no, g.index)))
+    ii, jj = np.nonzero(row >= 0)
+    dr = np.full((h, w), np.nan, np.float32)
+    dr[ii, jj] = br.chart_depth(row[ii, jj], T.c + (jj + 0.5) * T.a, T.f + (ii + 0.5) * T.e, g.drval1.values,
+                                g.drval2.values, (g.kind == "DRGARE").values, s.row, s.x, s.y, s.depth)  # fmt: skip
     mh = _read_on(OUT / "datums/mhhw_navd88_nj3r.tif", (h, w), T, Resampling.bilinear)
     z = ml - dr
     with np.errstate(invalid="ignore"):
@@ -918,7 +953,9 @@ def enc_block(job):
 def build_r3_enc(outdir: Path, workers: int, box=None) -> None:
     polys = build_r3_enc_vectors(outdir)
     T, H, W = product_grid(ENC_RES, box)
-    tot = run_blocks(enc_block, {"polys": str(polys)}, T, H, W, "r3_enc", outdir, workers, region_only=box is None)
+    src = {"polys": str(polys), "soundings": str(outdir / "r3_enc_soundings.parquet")}
+    lim = run_blocks(enc_block, src | {"limit": True}, T, H, W, "r3_enc_limit", outdir, workers, region_only=box is None)
+    tot = run_blocks(enc_block, src, T, H, W, "r3_enc", outdir, workers, region_only=box is None) | lim
     log(f"[r3n] ENC raster at {ENC_RES:.0f} m: {tot}")
 
 
@@ -1126,6 +1163,7 @@ PRODUCT_FILES = {
     "r3_ehydro": "r3_ehydro.tif",
     "r3_bluetopo": "r3_bluetopo.vrt",
     "r3_enc": "r3_enc.tif",
+    "r3_enc_limit": "r3_enc_limit.tif",  # bedrules.CHART_LIMIT: read with r3_enc, never painted
     "r3_dem_lower": "r3_dem_lower.tif",
     "r6_lakes": "r6_lakes.tif",
     "r4_continuity": "r4_continuity.tif",

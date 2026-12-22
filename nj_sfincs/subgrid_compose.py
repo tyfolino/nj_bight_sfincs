@@ -484,7 +484,10 @@ class ComposedSubgridBuilder(sp.ParallelSubgridBuilder):
             with self._patched():
                 arr = super().build(sf, resume=resume)
                 t = time.time()
-                self.src_results = self.write_src_tifs(self.work_dir / "subgrid")
+                # no dep tif (a tables-only build): nothing reads the src raster either
+                self.src_results = (
+                    self.write_src_tifs(self.work_dir / "subgrid") if self.params.write_dep_tif else {}
+                )
                 self.timings["src_tif_s"] = round(time.time() - t)
         finally:
             self.prepare = orig_prepare

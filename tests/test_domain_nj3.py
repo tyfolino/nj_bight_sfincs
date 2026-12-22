@@ -53,7 +53,7 @@ class TestNj3Domain(unittest.TestCase):
     def test_every_older_domain_unpadded(self):
         padded = [n for n, d in domain.DOMAINS.items() if d.frame_pad_cells]
         # the nj3r_bed* domains = nj3r's mesh
-        self.assertEqual(padded, ["nj3", "nj3r", "nj3r_bed2012", "nj3r_bed2012b"])
+        self.assertEqual(padded, ["nj3", "nj3r", "nj3r_bed2012", "nj3r_bed2012b", "nj3r_bed2012c"])
 
 
 class TestNj3rDomain(unittest.TestCase):

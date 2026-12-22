@@ -550,6 +550,8 @@ class TestWaterlevelSupportOverride(_DomainEnv):
             "nj3r_bed2012": 3,
             # the same, on the 2012 bed rebuilt with rule C-T (12-21)
             "nj3r_bed2012b": 3,
+            # the same, with the fixed chart-depth rule (12-21)
+            "nj3r_bed2012c": 3,
             # Model 2.1.0 final beds (11-30): nj2w_bed2012 / nj2w_bed2026 with face z from the
             # final bed tables — same mask and line, so the same three.
             "nj2w_bed2012_final": 3,

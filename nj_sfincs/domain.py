@@ -3870,6 +3870,16 @@ NJ3R_BED2012B = replace(
     face_z_from="_subgrid_nj3r_2012b",
 )
 
+#: nj3r with face z = the 2012 rule bed REBUILT with the fixed chart-depth rule (12-21: nearest charted soundings, only
+#: where the DEM stands > 0.25 m above the depth area's shallow limit; logs/chart_rule_2026-12-21/README.md),
+#: ``_subgrid_nj3r_2012c``. nj3r_bed2012b stays as run 2's record. Same mesh, mask and counts; the sha is the only tell.
+NJ3R_BED2012C = replace(
+    NJ3R,
+    name="nj3r_bed2012c",
+    mesh_key="nj3r",
+    face_z_from="_subgrid_nj3r_2012c",
+)
+
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
 # The harbour CSI-dip test (logs/csi_dip_design_2026-11-22/README.md): nj2w's mesh + 2012 bed + weirs, but 1.1.0's
 # ring and boundary — the Upper Bay, Hudson and East River INACTIVE again, the `narrows` and `kvk_east` arms forced
@@ -3959,6 +3969,7 @@ DOMAINS: dict[str, Domain] = {
         NJ3R,
         NJ3R_BED2012,
         NJ3R_BED2012B,
+        NJ3R_BED2012C,
         NJ2W_OLDCUT,
         NJ2W_OLDCUT_BED2012,
     )

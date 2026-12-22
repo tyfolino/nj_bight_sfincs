@@ -59,7 +59,8 @@ def var(ds, k, i=None):
     if k not in ds.variables:
         return None
     v = ds[k]
-    a = v[i] if (i is not None and "time" in v.dimensions) else v[:]
+    # zs / hm0 are (time, face); zsmax is (timemax, face), one block per dtmaxout.
+    a = v[i] if (i is not None and v.dimensions[0] in ("time", "timemax")) else v[:]
     a = np.asarray(a, dtype=np.float64).ravel()
     fv = getattr(v, "_FillValue", None)
     if fv is not None:

@@ -120,7 +120,7 @@ Env manager is **micromamba** (no conda module on Amarel), installed into
 `/scratch`).
 
 > ⚠️ **`$PROJ` is the TOOLCHAIN directory, not the repo.** The project is
-> `~/nj_bight_sfincs` (since 2026-08-13; `~/nj_coast_sfincs` before it, now frozen, ARCHIVE.md),
+> `~/nj_bight_sfincs` (since 2026-08-13; `nj_coast_sfincs` before it, now on GitHub only, ARCHIVE.md),
 > while `~/nj_sandy_sfincs` was demoted on 2026-08-05 to holding only `micromamba/`, `hydromt_sfincs/` and the `.sif` images. They are
 > deliberately separate: a conda env bakes its own absolute prefix into 79 shebangs and
 > into PROJ/GDAL data paths, so the env cannot be moved without rewriting it — but the

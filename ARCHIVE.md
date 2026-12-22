@@ -1,13 +1,19 @@
-# The archives — `~/nj_coast_sfincs` and `~/nj_sandy_sfincs`
+# The archives — `nj_coast_sfincs` and `~/nj_sandy_sfincs`
 
-This repo is the only live one. Two predecessors stay on disk, frozen:
+🔴 **`~/nj_coast_sfincs` was DELETED from Amarel on 2026-12-21 (user).** Its code, docs and 26 campaign logs are
+on GitHub (`tyfolino/nj_coast_sfincs`, archived, read-only, commit `21e28f2`); every shared input file (1,356
+hard-linked inodes, checked before and after) lives on in this repo's `data/`; its papers moved to `refs/`
+(gitignored). Its runs are on the user's OneDrive (2026-11-12). `~/nj_sandy_sfincs/data` (orphan June inputs)
+went the same day. Paths below that start with `~/nj_coast_sfincs` are history: read them on GitHub.
 
-- **`~/nj_coast_sfincs`**: the predecessor project (code, data, docs, 26 campaign logs). Data and docs only.
+This repo is the only live one. Its two predecessors:
+
+- **`nj_coast_sfincs`** (GitHub only): the predecessor project (code, docs, 26 campaign logs).
 - **`~/nj_sandy_sfincs`**: the first repo, demoted 2026-08-05 to the TOOLCHAIN's home (`micromamba/`, the
   `hydromt_sfincs` checkout, the engine builds and `.sif` images). It stays on disk because a conda env cannot
-  move (its prefix is baked into scripts and data paths); as a repo it is retired.
+  move (its prefix is baked into scripts and data paths); as a repo it is retired, and its own code was removed from disk 2026-12-22 (all on GitHub, `2a75f19`).
 
-**On GitHub** both are to be marked *archived* (read-only) by the user; checked 2026-11-03: no unpushed commits
+**On GitHub** both are *archived* (read-only; checked 2026-12-21); checked 2026-11-03: no unpushed commits
 in either, and the two hpc scripts edited in `nj_coast_sfincs`'s working tree are identical to this repo's copies.
 
 ## `~/nj_coast_sfincs`
@@ -46,17 +52,6 @@ Nothing in `nj_sfincs/`, `scripts/`, `tests/` or `hpc/` may import from, exec, o
 archive to `sys.path` — `tests/test_repo_hygiene.py` asserts this. The same rule
 `CLAUDE.md` already applies to the toolchain repo, for the same reason: two copies of a
 module is how you end up running the one you did not edit.
-
-The archive should be **read-only on disk**. If it is not yet, make it so:
-
-```bash
-cd ~/nj_coast_sfincs && chmod -R a-w nj_sfincs scripts docs reports tests data *.md *.py
-# to undo:  chmod -R u+w nj_sfincs scripts docs reports tests data *.md *.py
-```
-
-`experiments/` is deliberately left writable — the port verification in
-`docs/STATUS.md` copies a run dir out of it, and the floodmap cache writes into whatever
-directory it scores.
 
 ## What was NOT brought across
 
