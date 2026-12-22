@@ -39,7 +39,7 @@ older 2012b bed; mark RMSE = median, 50 m, n 163: waves off 0.475 (2.x 0.473), w
 
 | # | issue | possible fix | state |
 |---|---|---|---|
-| D1 | Battery and New Castle gauge points sit on cells that dry at low tide | move each to the deep cell beside it | easy, before scoring |
+| D1 | New Castle's gauge point sits on a bank cell that cannot drain (reads 1.33 of a 1.57 m tide; peak unaffected). The Battery's cell was fixed by the 2012c bed | New Castle moved 160 m for `nj30` (`logs/gauge_points_2026-12-22/`) | coded; re-check on the new mesh |
 | D2 | Rain ponds inland count as false flooding (52.8 km² on ground 2.x never had) | read flood extent on rain-off runs only | decided 12-21 |
 | D3 | First 3 h: rivers fill from a flat start, 10 % of water noisy | skip in scoring; storm peaks unaffected | state it |
 | D4 | Hereford Inlet partly filled by lidar (643 vs 1,789 m² in 2.x) | none needed: the tide behind it is right | state it |
@@ -50,3 +50,27 @@ older 2012b bed; mark RMSE = median, 50 m, n 163: waves off 0.475 (2.x 0.473), w
 ## Suggested order (one rebuild)
 1. Read the wave test (A1, A2). 2. Desk check of the upper Delaware (A3). 3. River tide test on the current mesh (B1, with B2 and B3). 4. ONE rebuild: B1–B3,
 C1–C3, D1, C4 if wanted. 5. The 6 h slosh check, then freeze. 6. Sandy once, waves off and on, on the frozen model.
+
+## When 3.0 is frozen (user 2026-12-22)
+**The gauges are the test**; the marks are reported beside them.
+1. **Tide, waves off, before the storm:** the range at every gauge that is good today stays as good; the damped creeks improve or are explained.
+   This is the test of channels and depths, with no wave noise in it.
+2. **Sandy's peak, waves on:** the coast and back-bay gauges, where waves are needed, at least as good as 2.1.0; the Delaware and the harbour no worse
+   than waves off, with no impossible waves in Delaware Bay.
+3. **Marks:** waves off level with 2.x (within about 0.01 m); any remaining waves-on gap comes from a few named marks we can explain (A2, the dune).
+
+**Order for the wave fix (user 2026-12-22):** (1) the steepness limit (`miche`) if 65733947 supports it; (2) else one attempt at the same limit in the
+solver's final height cap; (3) else look at ending the wave area at the Delaware Bay mouth (what Cape May loses is unchecked).
+**Upstream (read 12-22):** 15–20 m spikes are reported on draft PR #465 (comment of 12-17, the 5.2 M-face case); no issue or PR was found that
+proposes a steepness limit. The steepness formula sits commented out for ordinary waves in `snapwave_solver.f90` on `main` and on
+`Enh/stable_snapwave_version` (2c4301b6), but is used for IG waves; their only guard is `gammax` x depth. They are reworking SnapWave's stability now
+(draft PR #465). On our 2.x mesh their stock build made larger spikes than ours (`logs/engine_upstream_2026-12-21/README.md` §7c).
+
+Gauge peak error now, RMSE in m, 47 protocol gauges (`logs/waves_diag_2026-12-22/gauge_groups.py`):
+| water | n | 3.0 waves off | 3.0 waves on | on, twin without the spike | 2.1 off | 2.1 on |
+|---|---|---|---|---|---|---|
+| NJ coast + back bays | 22 | 0.327 | 0.205 | 0.242 | 0.340 | 0.257 |
+| Delaware | 16 | 0.224 | **0.412** | 0.208 | 0.209 | 0.163 |
+| NY harbor / Raritan | 9 | 0.216 | 0.187 | 0.188 | 0.191 | 0.175 |
+
+Waves are needed on the coast and in the back bays; the damage is one event at the Delaware mouth.

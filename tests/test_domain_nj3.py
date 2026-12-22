@@ -27,6 +27,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import build_refinement_nj3 as brn  # noqa: E402
 
 
+class TestNj30MovedGauges(unittest.TestCase):
+    """The moved gauge points are for nj30 only; earlier domains keep the published ones."""
+
+    def test_moved_a_short_way_and_nothing_else_changes(self):
+        from pyproj import Geod
+
+        have = {g.name: g for g in domain.DOMAINS["nj3r_bed2012c"].obs_gauges}
+        self.assertLessEqual(set(domain.NJ30_MOVED_GAUGES), set(have))
+        for name, g in have.items():
+            new = domain._nj30_gauge(g)
+            if name not in domain.NJ30_MOVED_GAUGES:
+                self.assertIs(new, g)
+                continue
+            self.assertEqual((new.lon, new.lat), domain.NJ30_MOVED_GAUGES[name])
+            d = Geod(ellps="GRS80").inv(g.lon, g.lat, new.lon, new.lat)[2]
+            self.assertTrue(1 < d < 200, (name, d))
+            self.assertEqual((new.obs_file, new.obs_station), (g.obs_file, g.obs_station))
+
+
 class TestNj3Domain(unittest.TestCase):
     def setUp(self):
         self.d = domain.DOMAINS["nj3"]

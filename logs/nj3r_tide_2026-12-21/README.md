@@ -187,7 +187,8 @@ Output WHOLE, weir u/v 5,372 as predicted, one splice at 11-12 00:00 with no jum
 - **NOAA stations, 28 days, model / predicted range:** 13 of 14 between 0.93 and 1.01 (Delaware mouth 1.00–1.01, Sandy Hook 0.96, falling to
   0.94 / 0.93 at Burlington / Newbold); timing within 18 min; RMSE 3–16 cm. The 14th is the Battery, 0.85: a gauge-point problem.
 - **Two gauge points sit on cells that dry at low water:** the Battery (bed −0.86) and New Castle (bed −0.52). Water that stays wet within 400 m
-  has the full tide (2.04 m at both on 10-16, against 1.68 / 1.29 at the points). Move both points before 3.0 is scored.
+  has the full tide (2.04 m at both on 10-16, against 1.68 / 1.29 at the points). (Later 12-22: the 2012c bed fixed the
+  Battery's cell; only New Castle moves, `logs/gauge_points_2026-12-22/`.)
 - **Tide really too small, calm weather, at the gauge AND around it:** Christina Newport, Greenwich, Murderkill Frederica, Sluice Creek; Waretown
   mildly. The low water stays near −0.1 m (Frederica +0.1) and does not drain. Run 3 (2012c bed, storm) shows the same ratios, so the new
   chart rule did not fix them. Greenwich was fine in 2.x (1.08 of observed; 0.67 in 3.0). Cause not found; a sill downstream is the first suspect.

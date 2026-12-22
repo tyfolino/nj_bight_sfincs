@@ -3880,6 +3880,22 @@ NJ3R_BED2012C = replace(
     face_z_from="_subgrid_nj3r_2012c",
 )
 
+#: Gauge points moved for the rebuilt 3.0 (2026-12-22, logs/gauge_points_2026-12-22/README.md). New Castle's published spot
+#: falls on a shallow bank cell cut off from the river below about -0.1 m, so it reads 1.33 m of a 1.57 m tide. Moved 160 m to
+#: the nearest cell that reads the river's tide. The Battery was a candidate too; the 2012c bed already fixed its cell.
+#: For ``nj30`` only: earlier domains keep the published points. Re-check on the new mesh with ``check_points.py``.
+NJ30_MOVED_GAUGES = {"usgs_tidal_new_castle": (-75.58703, 39.64996)}
+
+
+def _nj30_gauge(g: ObsGauge) -> ObsGauge:
+    """``g`` at its moved point, if it has one (see ``NJ30_MOVED_GAUGES``)."""
+    if g.name not in NJ30_MOVED_GAUGES:
+        return g
+    lon, lat = NJ30_MOVED_GAUGES[g.name]
+    note = f"{g.note} Point moved from {g.lon}, {g.lat} (shallow bank cell, clipped low water; 2026-12-22)."
+    return replace(g, lon=lon, lat=lat, note=note.strip())
+
+
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
 # The harbour CSI-dip test (logs/csi_dip_design_2026-11-22/README.md): nj2w's mesh + 2012 bed + weirs, but 1.1.0's
 # ring and boundary — the Upper Bay, Hudson and East River INACTIVE again, the `narrows` and `kvk_east` arms forced
