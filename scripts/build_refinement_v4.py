@@ -163,10 +163,14 @@ def narrow_from(
     buf_m: float,
     step: float = 25.0,
     with_points: bool = False,
+    median_n: int = 1,
 ):
     """THE RULE, on any source: sample every centreline of ``path`` every ``step`` m, keep
     the samples inside the ``area`` water whose width (2 x distance to the bank) is under
     ``max_w``, buffer them ``buf_m``. ``with_points`` also returns (points, widths).
+    ``median_n`` > 1 tests the running MEDIAN width over that many samples instead, so one
+    wide or narrow spot does not switch the cell size on and off along a creek (Model 3.0,
+    2026-12-23, `logs/creek_mesh_2026-12-23/`); the widths returned are then the medians.
     (Split out of `narrow` 2026-11-14 so nj2 applies the same rule to its new ground.)"""
     polys = area.geometry.make_valid().values
     tree = shapely.STRtree(polys)
@@ -183,7 +187,11 @@ def narrow_from(
         water = shapely.union_all(near)
         p = shapely.line_interpolate_point(ln, np.arange(0.0, ln.length, step))
         w = 2 * shapely.distance(water.boundary, p)
-        keep = shapely.contains(water, p) & (w < max_w)
+        inside = shapely.contains(water, p)
+        if median_n > 1:
+            s = pd.Series(np.where(inside, w, np.nan))
+            w = s.rolling(median_n, center=True, min_periods=1).median().values
+        keep = inside & (w < max_w)
         pts.append(p[keep])
         wid.append(w[keep])
     pts = np.concatenate(pts) if pts else np.array([], dtype=object)

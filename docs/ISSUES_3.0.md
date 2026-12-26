@@ -1,6 +1,6 @@
 # Model 3.0: known issues and possible fixes
 
-**PLAN approved (user 2026-12-22):** wave test and river test → one rebuild → independent review → freeze (user) → Sandy. Edit in place; delete a row when it closes (its fact goes
+**PLAN approved (user 2026-12-22):** tests → one rebuild → independent review → freeze (user) → Sandy. Edit in place; delete a row when it closes (its fact goes
 to FINDINGS). "Same in 2.x" = not caused by 3.0. Errors are model − observed, m. Sandy waves-off = run 3 (`nj3r_bed2012c`), waves-on = the
 older 2012b bed; mark RMSE = median, 50 m, n 163: waves off 0.475 (2.x 0.473), waves on 0.377 (2.1.0 0.317).
 
@@ -8,8 +8,8 @@ older 2012b bed; mark RMSE = median, 50 m, n 163: waves off 0.475 (2.x 0.473), w
 
 | # | issue | size | possible fix | state |
 |---|---|---|---|---|
-| A1 | **Wave spike in the Delaware Bay mouth at the peak hour**: ~16 m waves of ~6 s in ~40 m of water, far too steep to be real. The breaking rule limits height by depth only, so it never acts there. SnapWave stops at its iteration cap in 43 of 73 calls (25 in 2.1.0). 2.1.0 has a smaller spike | Cape May +1.43; gauge RMSE 0.337, 0.185 without it (2.1.0 0.152); also upsets the river up to Newbold (A3) | (a) steepness-limited breaking (`miche`), the direct fix; (b) 400 iterations: both in 65733947. (c) If neither: the same steepness limit in the solver's final height cap, one attempt, then state it | test queued |
-| A2 | **Waves no longer top the beach at 4 Monmouth marks** (6121–6124) | 78 % of the waves-on mark gap, 6121 alone 62 % | Two suspects, not separated: long waves at the shore drop at hour 48 (A1's test reads it); the 25 m dune is 0.6 m higher than 2.x's 50 m one. If it is the dune: state it, do not tune | test queued |
+| A1 | **Wave spike in the Delaware Bay mouth at the peak hour**: 13–20 m waves in 25–45 m of water, period 3–12 s depending on the run. 2.1.0 has it too. **Cause seen 12-23:** the solver cycles over a few channel cells (3 → 15 → 4.5 m every 3 iterations) and never settles, so a spike appears or not depending on where the last iteration stops | Cape May +1.43; gauge RMSE 0.337, 0.185 without it (2.1.0 0.152); also upsets the river up to Newbold (A3) | Tried, none cures it: `miche`, 400 iterations, new breaking formulas, the steepness ceiling in the final cap (12-23, `logs/steepness_cap_2026-12-23/`). The solver's own damping (`snapwave_nj_relax` 0.25) FAILS too (12-24, `logs/wave_storm_2026-12-23/`): still cycling, spikes larger | open, no candidate left; user's call: state it, or end the wave area at the bay mouth |
+| A2 | **Waves no longer top the beach at 4 Monmouth marks** (6121–6124) | 78 % of the waves-on mark gap, 6121 alone 62 % | **Mostly not the dune (12-23, `logs/dune_marks_2026-12-23/`):** the land is the same in both beds (pass at 6121 3.94 / 3.95 m on the pixels; 3.88 in 3.0's cells, 3.78 in 2.1.0's). The water peak in front is lower: 3.86 against 4.12 m, 2 cm short of getting over. Long waves off Monmouth drop at hour 48 (1.39 → 0.31 m; on the 2.x mesh too). Suspects: their source comes from the previous hourly call; the cycling of A1 makes cells count as finished too early. ⚠️ The fix raises long waves on the whole coast **Cause shown (12-24, `logs/wave_storm_2026-12-23/`):** building the long-wave source inside the call removes the drop (0.31 → 1.69 m) and the water gets over at 6121 (4.30 m), but coast-wide long waves rise and the spike gets worse | not adoptable before A1 is cured |
 | A3 | **Upper Delaware peaks low** (Philadelphia → Newbold) | waves off 0.08–0.14 below 2.x (Newbold −0.36 vs −0.26); waves on 0.24–0.42 below 2.1.0, of which the twin without the hour-48 spike recovers 0.09–0.26 | Waves-on part: A1. Waves-off part opens at Philadelphia (km 40–57) and is NOT channel size, roughness or storage (`logs/creek_sills_2026-12-22/README.md`); energy lost to the waterfront sloshing (C1) fits, not shown | open; re-read on the final Sandy run |
 | A4 | Atlantic City too high | +0.42 (2.x +0.44) | none: the NACCS forcing is +0.43 high 3 km away | state it |
 | A5 | Keansburg marks 6154 / 6155; Monmouth lakes 6121 / 6122 | known, single marks | none by rule; already flagged | state it |
@@ -18,7 +18,7 @@ older 2012b bed; mark RMSE = median, 50 m, n 163: waves off 0.475 (2.x 0.473), w
 
 | # | issue | size | possible fix | state |
 |---|---|---|---|---|
-| B1 | **Unsurveyed tidal rivers too shallow**: flat 1.2 m below low tide, or the middle of a chart's depth range taken as a depth (most of the Cohansey) | 225 km² of tidal water with < 80 % of its range; Greenwich 0.67 of observed (2.x 1.08), Newport 0.63 (0.71), Frederica 0.60 (0.67), Sluice Creek 0.59 (0.27) | 2.x's sloping, rounded channel as a rule for every tidal river; floor 1.2 m or by width. **Coded, off by default (`--r5-mode slope` / `slope_width`); small-area build checked** | tide test 65743696 queued |
+| B1 | **Narrow and unsurveyed tidal rivers damped** | 225 km² of tidal water with < 80 % of its range; Greenwich 0.67 of observed (2.x 1.08), Newport 0.63 (0.71), Frederica 0.60 (0.67), Sluice Creek 0.59 (0.27) | Two causes. (a) Assumed beds too shallow: 2.x's sloping channel as a rule (`--r5-mode slope`; ties with `slope_width` in 65743696 and is simpler). M2 range score: Greenwich 0.63 → 0.99, Sluice Creek 0.69 → 1.35 (too much); Newport and Frederica do not respond. (b) C6 | `slope` IN the rebuild (user 12-23; built 12-24, 65818123); watch Sluice Creek (too much tide), South Amboy noise, the time step |
 | B2 | **Dammed lakes treated as tidal** | 610 lakes, 10.3 km² (Union Lake: water +8.1, bed −0.2) | tidal only if its surveyed level ≤ MHHW + 0.25 m. **Coded, takes effect at the next lake build** | user said yes 12-22 |
 | B3 | Bridges could dam the deepened rivers: rule R7 lowers a deck only to the bed BEFORE the river rule | would appear with B1 | R7 reads the final channel. Coded with B1 | with B1 |
 | B4 | Lakes and creeks outside the river map kept at a flat 0.0 m | 15.3 km² | partly B2; the rest needs mapping | state it |
@@ -29,11 +29,12 @@ older 2012b bed; mark RMSE = median, 50 m, n 163: waves off 0.475 (2.x 0.473), w
 
 | # | issue | size | possible fix | state |
 |---|---|---|---|---|
-| C1 | **Water sloshes where 25 m cells stop at the waterfront** | 0.90 % of steady water; Burlington 0.41, Great Kills 0.19 | 100 m buffer, bed −20…+1 m (tested untrimmed: 0.12 %) | adopted, not meshed |
+| C1 | **Water sloshes where 25 m cells stop at the waterfront** | 0.90 % of steady water; Burlington 0.41, Great Kills 0.19 | 100 m buffer, bed −20…+1 m (tested untrimmed: 0.12 %). Without it, `nuviscfac` 1 leaves 0.25 % (limit 0.2), so the buffer stays (12-23) | adopted, not meshed |
 | C2 | Streaky 25 m patches along the coast | 284 loose patches; looks only | smoothed band | adopted, not meshed |
 | C3 | **The mesh rules read a bed from before the chart fix** | `bed25`, Step 1 arrays of 12-20 | rebuild in order: beds → `bed25` + Step 1 → refinement → mesh → tables. The frozen area also used a cached bed from earlier on 12-20 (area +30 / −2.4 km² of 15,764 when re-run on the current bed) | in the rebuild script (`logs/rebuild_nj30_2026-12-22/`) |
 | C4 | Small holes of 50 m cells inside 25 m areas | 2,317 pockets, 18.7 km² | fill pockets under 4 ha; cosmetic | optional |
 | C5 | Straight 6 km edge of the coastal band across bays | 96 km of edge | none needed; cosmetic | state it |
+| C6 | **The engine multiplies viscosity by 100 at every change of cell size** (`nuviscfac`, default), and our 25 m creek rule switches on and off along the same creek | 3,685 switches along tidal channel; with factor 1, first 13 h, Newport's range 0.54 → 0.77 m, Frederica's high water 0.36 → 0.47 m (observed 0.66) | 25 m cells wherever a named channel's 1 km median width is < 100 m: 226 switches (desk count), +0.9 % cells. **Works (12-23): Newport 0.51 → 0.67, Frederica 0.45 → 0.75, no other gauge worse by > 0.02.** Newport's rest is untraced. Changing the factor is out (12-23): over 38 h it helps (Newport 0.51 → 0.65, Frederica 0.45 → 0.67) but breaks the Battery (0.91 → 2.39) | IN the rebuild (user 12-23; built 12-24, 65818123) |
 
 ## D. Set-up and scoring
 
@@ -48,8 +49,8 @@ older 2012b bed; mark RMSE = median, 50 m, n 163: waves off 0.475 (2.x 0.473), w
 | D7 | No 2026-bed domain; tide-map scripts not ready for the rotated grid | after the freeze | later |
 
 ## Suggested order (one rebuild)
-1. Read the wave test (A1, A2). 2. Desk check of the upper Delaware (A3). 3. River tide test on the current mesh (B1, with B2 and B3). 4. ONE rebuild: B1–B3,
-C1–C3, D1, C4 if wanted. 5. The 6 h slosh check, then freeze. 6. Sandy once, waves off and on, on the frozen model.
+1. Read the storm test (A1, A2; the creek mesh test is read). 2. Desk check of the upper Delaware (A3). 3. The creek and river rules are picked (12-23). 4. ONE rebuild, built 12-24 (65818123, all checks pass): B1–B3,
+C1–C3, C6, D1, C4 if wanted. 5. The 6 h slosh check, then freeze. 6. Sandy once, waves off and on, on the frozen model.
 
 ## When 3.0 is frozen (user 2026-12-22)
 **The gauges are the test**; the marks are reported beside them.
@@ -57,10 +58,10 @@ C1–C3, D1, C4 if wanted. 5. The 6 h slosh check, then freeze. 6. Sandy once, w
    This is the test of channels and depths, with no wave noise in it.
 2. **Sandy's peak, waves on:** the coast and back-bay gauges, where waves are needed, at least as good as 2.1.0; the Delaware and the harbour no worse
    than waves off, with no impossible waves in Delaware Bay.
-3. **Marks:** waves off level with 2.x (within about 0.01 m); any remaining waves-on gap comes from a few named marks we can explain (A2, the dune).
+3. **Marks:** waves off level with 2.x (within about 0.01 m); any remaining waves-on gap comes from a few named marks we can explain (A2).
 
-**Order for the wave fix (user 2026-12-22):** (1) the steepness limit (`miche`) if 65733947 supports it; (2) else one attempt at the same limit in the
-solver's final height cap; (3) else look at ending the wave area at the Delaware Bay mouth (what Cape May loses is unchecked).
+**Order for the wave fix (user 2026-12-22, updated 12-23):** steps 1 (`miche`) and 2 (the steepness limit in the final height cap) are done and failed. Now: one storm test of the damping and of
+long waves built inside the call (user 12-23, 65793320): both read 12-24, neither cures the spike. Left: state it, or look at ending the wave area at the Delaware Bay mouth (what Cape May loses is unchecked).
 **Upstream (read 12-22):** 15–20 m spikes are reported on draft PR #465 (comment of 12-17, the 5.2 M-face case); no issue or PR was found that
 proposes a steepness limit. The steepness formula sits commented out for ordinary waves in `snapwave_solver.f90` on `main` and on
 `Enh/stable_snapwave_version` (2c4301b6), but is used for IG waves; their only guard is `gammax` x depth. They are reworking SnapWave's stability now

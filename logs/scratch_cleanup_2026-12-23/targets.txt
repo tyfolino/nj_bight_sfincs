@@ -1,0 +1,8 @@
+/scratch/tpj8/engine_gate/breaking_fix_2026-12-18
+/scratch/tpj8/engine_gate/wave_test_2026-12-22/miche
+/scratch/tpj8/engine_gate/wave_test_2026-12-22/niter400
+/scratch/tpj8/engine_gate/wave_test_2026-12-22/null
+/scratch/tpj8/engine_gate/mesh_buffer_2026-12-22/b100
+/scratch/tpj8/mesh_speed_2026-12-20
+/scratch/tpj8/grid_rules_2026-12-19/nj3r_build
+/scratch/tpj8/nj_bight_sfincs/experiments/nj3r/_subgrid_nj3r_2026

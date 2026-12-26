@@ -1,4 +1,4 @@
-# Can SnapWave's breaking be made to bind? Peak-window cuts (2026-12-18) — PREPARED, NOT SUBMITTED
+# Can SnapWave's breaking be made to bind? Peak-window cuts (2026-12-18) — RUN (65476805), READ 2026-12-23: NOT MET
 
 User 12-18: physical realism over the best Sandy fit; the gammax ceiling (`snapwave_gammax` 2, Hrms ≤ 2 h) binds in
 the last 1–3 wet faces at the shore at every value tried (Fable review `../gammax_review_2026-12-18/REPORT.md` §1),
@@ -72,4 +72,21 @@ EXPECT_MD5=logs/breaking_fix_2026-12-18/expected.md5 sbatch logs/breaking_fix_20
 Dry-tested 12-18 (make + `set_window.py` into a throwaway dir, deleted): inp keys as above, the restart file links in,
 `sfincs.nc` identical to the scored premier's. The solve itself has not run.
 
-Gate dirs: `/scratch/tpj8/engine_gate/breaking_fix_2026-12-18/{spin,D0m2,D0m3,D1,D2}`. Result: not run.
+Gate dirs: `/scratch/tpj8/engine_gate/breaking_fix_2026-12-18/{spin,D0m2,D0m3,D1,D2}`. Result: below.
+
+## Result (read 2026-12-23; `out/read_diag.txt`, `out/spikes_and_gauges.txt`, `out/D*_clip_census.txt`, `out/D*_log_calls.txt`)
+All five solves finished 12-18. `read_cuts.py` had crashed on a scalar variable (fixed 12-23), so the job looked unread. At 10-30 00:00:
+| diagnostic | want | D0m2 | D1 (uncapped) | D2 (uncapped + cubic) |
+|---|---|---|---|---|
+| T0 engine check | identical | D0m3 = D0m2, STRICT (`T0_compare.txt`, engine_gate's fields) | | |
+| (i) faces at the ceiling | < 10 % of D0m2 | 9,735 | 4,242 (44 %) | 2,604 (27 %) ❌ |
+| (ii) p99 hm0/depth, < 3 m | <= ~1.0 | 2.83 | 1.96 | 1.60 ❌ |
+| (iii) fw/fwmax on D0m2's ceiling faces, median | <~ 1 | 4.8 | 4.5 | 3.1 ❌ |
+| (iv) calls at the iteration cap, of 13 | <= D0m2 | 10 | 10 | 10 ✅ |
+| (v) change in hm0 where deeper than 3 m, median / p99 | a few cm | – | 0.003 / 1.91 m | 0.022 / 0.22 m (3.2 m at 02:00) ❌ |
+
+D1 fell by 56 %, a little more than the review's "less than half". (i)-(iii) are not met, so by the rule above there is **no D3: gammax 2 stays a stated safeguard**.
+**For issue A1** (not a pre-written diagnostic): face-hours above 11 m in the Delaware mouth 1,230 / 0 / 12, but the 12-22 wave test showed a null input change
+removes the same spike, and this job has no null, so it is not evidence for either setting. D1 raised Bivalve's peak 0.33 m, D2 0.08 m.
+**For issue A2:** the long-wave height at the wavemaker line also drops at hour 48 here (1.36 -> 0.60 -> 0.78 m), in every cut, on the 2.x mesh. So the drop is not
+special to the 3.0 mesh and does not explain why 3.0 alone misses the four Monmouth marks: that points to the dune. Its cause is still not traced.

@@ -1254,9 +1254,19 @@ CLAUDE.md §5.
     (f) **Sea Bright cannot choose a gammax:** every face near the sensor sits on the ceiling at all three values, so
     the apparent match to USGS's Hs ~1.16 m at gammax 1.0 is the ceiling times the face depth.
     **Rules:** do not map or quote hm0 where hm0 / SnapWave depth > √2·0.78 (≈ 1.1; breaking is not in control there);
-    report the runup- and lake-flagged marks in their own row. **Open:** whether breaking can be made to bind (Baldock
-    on the real H with the cubic form, `snapwave_baldock_opt = 2`, engine nj-miche-3) so the ceiling's value stops
-    mattering — cuts prepared, `logs/breaking_fix_2026-12-18/README.md`.
+    report the runup- and lake-flagged marks in their own row.
+    (g) **Breaking cannot be made to bind with the formulas tried (65476805, hours 40–52, read 2026-12-23), so gammax 2 stays a
+    stated safeguard:** faces at the clip at 10-30 00:00: 9,735 as is / 4,242 with Baldock on the real H / 2,604 with the cubic form too
+    (27 %; wanted < 10 %); p99 of hm0 / depth 2.83 / 1.96 / 1.60 (wanted ≤ ~1). The planned 72 h run was not made.
+    `logs/breaking_fix_2026-12-18/README.md`.
+    (h) **The solver does not settle at the storm peak.** In a replay of hour 47 (2012b bed, nj3r mesh) its largest energy cycles
+    every 3 iterations over a few cells of the Delaware channel (hm0 3 → 15 → 4.5 m, 21–45 m deep); whether an output holds a spike
+    depends on where the iteration cap stops it. A 0.008 % change of air density removes the spike as well as 400 iterations do, so one
+    spike-free run is NOT evidence of a fix. `miche` and a steepness ceiling in the final cap do not cure it.
+    `logs/steepness_cap_2026-12-23/README.md`, `logs/wave_test_2026-12-22/README.md`. Solver damping
+    (`snapwave_nj_relax` 0.25) and the long-wave source built inside the call were tested over hours 36–54 (65793320, 2012b bed, waves on; `logs/wave_storm_2026-12-23/README.md`):
+    damping does NOT stop the cycling and all three cuts spike more than the default (up to 26 m). Building the long-wave source inside the call DOES remove the hour-48 drop
+    off Monmouth (0.31 → 1.69 m), so that drop is the lag of one hourly call; it raises long waves along the whole coast (+13 % at hour 47). Neither is adopted.
 
 50. ⭐ **An outflow edge on HIGH GROUND is a drain too, once the surge tops it — v3's NY edge
     was leaking the Raritan / Lower Bay surge, and walling it closes about half of the

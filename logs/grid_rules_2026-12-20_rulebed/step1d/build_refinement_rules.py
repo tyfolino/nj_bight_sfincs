@@ -6,7 +6,7 @@ corners overlaps [zmin, zmax]):
    50 m   bed below +3 m; and every NHD river / canal area (StreamRiver, CanalDitch) (r2_below_3m, r2_nhd_rivers)
    25 m   bed -8..+3 m within 6 km of the forced sea line (surf zone, inlets, barrier islands, back-bay margins)
           developed land (NLCD 2012 or 2025, classes 21-24) with bed -1..+5 m          (r3_built_low)
-          NHD channels narrower than 50 m, bed below +3 m                              (narrow_channels_*, rivers/)
+          named NHD channels, median width over 1 km < 100 m, bed below +3 m           (narrow_channels_*, rivers/)
  12.5 m   every inflow channel, gauge to open water, narrower than 25 m, bed >= -4.5 m  (river_4_*, rivers/)
 Everything else 200 m. Large rule polygons are cut into 10 km tiles: hydromt builds one shapely square per cell in a
 polygon's bounding box, so tiling only bounds the run time; the union is unchanged. MultiPolygons are exploded

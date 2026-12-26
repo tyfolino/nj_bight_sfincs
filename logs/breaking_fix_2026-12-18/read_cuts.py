@@ -73,7 +73,7 @@ for fn in ("sfincs_map.nc", "sfincs_his.nc"):
                 for i in range(va.shape[0])
             )
         else:
-            same = np.array_equal(np.asarray(va[:]).view(np.uint8), np.asarray(vb[:]).view(np.uint8))
+            same = np.array_equal(np.atleast_1d(np.asarray(va[:])).view(np.uint8), np.atleast_1d(np.asarray(vb[:])).view(np.uint8))
         if not same:
             bad.append(v)
     print(f"   {fn}: {len(a.variables)} variables, differing: {bad or 'none'}")

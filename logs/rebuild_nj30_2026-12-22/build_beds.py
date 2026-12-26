@@ -33,8 +33,11 @@ RIVER = LIVE / "products_river_2026-12-22"
 def root():
     ROOT.mkdir(parents=True, exist_ok=True)
     for d in INPUTS:
-        if not (ROOT / d).exists():
+        try:
             (ROOT / d).symlink_to(LIVE / d)
+        except FileExistsError:  # a rerun, or the other date's build made it a moment ago (65800120 died here)
+            if (ROOT / d).resolve() != (LIVE / d).resolve():
+                raise
 
 
 def products(date, mode, n, box=None):

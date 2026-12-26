@@ -41,7 +41,8 @@ def dt(d):
 if RUN == S / "t2012":
     fa, fb = (premier.domain_fingerprint(S / p) for p in ("frozen_mesh_nj30_candidate", "audit/nj3r_build"))
     add("two mesh builds agree", str(fa), str(fb), fa == fb)
-    inv = re.search(r"invariants (.*)", (H / "mesh_audit.log").read_text()).group(1)
+    # the script's own verdict line, not the "[mask] ... invariants below ..." message before it (false FAIL, 12-24)
+    inv = re.search(r"^mask in .*; invariants (.*)$", (H / "mesh_audit.log").read_text(), re.M).group(1)
     add("mesh invariants", inv, "PASS", inv.strip() == "PASS")
 with netCDF4.Dataset(RUN / "sfincs.nc") as g:
     n, act = g["mask"].size, int((g["mask"][:] > 0).sum())

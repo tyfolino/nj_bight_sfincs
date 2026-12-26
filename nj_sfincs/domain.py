@@ -3905,6 +3905,8 @@ def _nj30_gauge(g: ObsGauge) -> ObsGauge:
 # Built by logs/rebuild_nj30_2026-12-22/ into data/nj30_design/ and bed_rules_nj30/.
 _NJ30 = DATA / "nj30_design"
 _NJ30_BED25 = Path("/scratch/tpj8/nj_bight_sfincs_data/bed_rules_nj30/bed25/bed25_min_lower.tif")
+#: v4's bracket was 3,100-3,650.
+NJ30_OCEAN_MAX_CELLS = 3_850
 NJ30 = replace(
     NJ3R,
     name="nj30",
@@ -3924,6 +3926,12 @@ NJ30 = replace(
         {"elevation": str(DATA / "elevation_v4" / "gmrt_v4.tif")},
     ),
     gate_elevation_list=({"elevation": str(_NJ30_BED25)},),
+    # nj3r's arms, the ocean one with a higher maximum (user 2026-12-24): the same line, but part of it off Monmouth now
+    # has 25 m cells instead of 50 m, so 3,666 forced cells (nj3r 3,516). logs/rebuild_nj30_2026-12-22/boundary_check.py
+    boundary_arms=tuple(
+        replace(a, max_cells=NJ30_OCEAN_MAX_CELLS) if a.name == "ocean" else a
+        for a in NJ3R.boundary_arms
+    ),
     n_waterlevel_support=None,  # nj3r's 3, declared again at the freeze (a building domain has no mesh to count on)
     building=True,
 )

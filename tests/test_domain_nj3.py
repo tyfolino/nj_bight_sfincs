@@ -118,13 +118,27 @@ class TestNj30Domain(unittest.TestCase):
     """nj30 (2026-12-22): nj3r's rules on the rebuilt beds. Only what the rebuild makes may differ."""
 
     REBUILT = {"name", "region", "refinement", "edge_closed_below_tif", "snapwave_footprint_ll", "obs_gauges",
-               "coarse_elevation_list", "gate_elevation_list", "building", "n_waterlevel_support"}  # fmt: skip
+               "coarse_elevation_list", "gate_elevation_list", "building", "n_waterlevel_support",
+               "boundary_arms"}  # fmt: skip
 
     def test_only_the_rebuilt_inputs_differ_from_nj3r(self):
         import dataclasses
 
         a, b = domain.DOMAINS["nj3r"], domain.DOMAINS["nj30"]
         self.assertEqual({f.name for f in dataclasses.fields(a) if getattr(a, f.name) != getattr(b, f.name)}, self.REBUILT)
+
+    def test_only_the_ocean_arms_maximum_moved(self):
+        """Same forced line, smaller cells off Monmouth (user 2026-12-24); nj3r keeps its own bracket."""
+        import dataclasses
+
+        old, new = domain.DOMAINS["nj3r"].boundary_arms, domain.DOMAINS["nj30"].boundary_arms
+        self.assertEqual([a.name for a in old], [a.name for a in new])
+        for a, b in zip(old, new):
+            if a.name == "ocean":
+                self.assertEqual((a.min_cells, a.max_cells), (3_100, 3_650))
+                self.assertEqual(b, dataclasses.replace(a, max_cells=3_850))
+            else:
+                self.assertEqual(a, b)
 
     def test_it_never_reads_nj3rs_mesh_bed_or_rebuilt_design_files(self):
         b = domain.DOMAINS["nj30"]
