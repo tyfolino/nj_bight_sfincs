@@ -1,0 +1,3 @@
+wave cells by flag {0: 1458482, 1: 6130673, 2: 1936} | Cape cells with waves 599 of 599
+differs from the hand-patched test mesh in 259 cells: waves added 255 removed 4 | of these bed below 0: 0 | near the cape 259
+wave cells beside deeper flow water without waves: 34 (34 known: Rockaway Inlet, C&D canal, Arthur Kill); near the cape 0

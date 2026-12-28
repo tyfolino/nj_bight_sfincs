@@ -1,0 +1,9 @@
+srun: job 66010528 queued and waiting for resources
+srun: job 66010528 has been allocated resources
+Cape Henlopen: waves switched on in 0 cells
+wave cells {0: 1458733, 1: 6130422, 2: 1936} | turned off in the bay 2635329 of them boundary 0
+Cape Henlopen cells switched on: 599 with waves 599 | without, bed below 0: 0
+   where: [(-75.65, 39.65, 1), (-74.15, 40.7, 2), (-73.9, 40.6, 31)]
+full wave cells beside deeper flow water without waves: 34 of them off the capes' line 34
+   where: [(-74.85, 39.15, 9), (-74.85, 39.2, 3), (-74.15, 40.7, 2), (-73.9, 40.6, 31)]
+trim wave cells beside deeper flow water without waves: 496 of them off the capes' line 45

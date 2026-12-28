@@ -1,0 +1,29 @@
+srun: job 66006055 queued and waiting for resources
+srun: job 66006055 has been allocated resources
+shut 468462.5 4360164.5 468764.9 4360019.4 3 6.2 | cells [1602255 4674272] size [50. 25.] active True inside True OK
+shut 576004.4 4476903.3 576003.2 4476978.3 3 100.4 | cells [4844183 4842773] size [25. 25.] active True inside True OK
+shut 472674.11 4405938.50 472672.48 4406038.50 2 9.17 | cells [3447658 3444958] size [25. 25.] active True inside True OK
+shut 471825.03 4405875.00 471835.70 4405987.75 2 22.50 | cells [3421615 3419366] size [25. 25.] active True inside True OK
+shut 472980.53 4405543.50 472928.91 4405642.50 2 13.29 | cells [3466312 3462157] size [25. 25.] active True inside True OK
+shut 475950.48 4406654.25 475899.67 4406703.00 2 48.39 | cells [3533690 3531442] size [25. 25.] active True inside True OK
+shut 476050.86 4406630.75 476052.08 4406555.75 2 51.82 | cells [3538438 3540838] size [25. 25.] active True inside True OK
+shut 474905.05 4406362.25 474829.25 4406411.00 2 44.62 | cells [3508120 3504845] size [25. 25.] active True inside True OK
+shut 475403.80 4406445.25 475377.17 4406544.75 2 41.20 | cells [3521949 3518190] size [25. 25.] active True inside True OK
+shut 503387.29 4311685.34 503472.01 4311551.84 3 3.10 | cells [2923546 2927984] size [50. 50.] active True inside True OK
+shut 503947.22 4311422.69 503843.50 4311394.32 3 3.10 | cells [2940992 6485141] size [50. 25.] active True inside True OK
+shut 503947.22 4311422.69 503850.68 4311323.98 3 6.98 | cells [2940992 6490617] size [50. 25.] active True inside True OK
+shut 503988.54 4311018.21 503879.43 4311042.60 3 3.10 | cells [6524526 6512968] size [25. 25.] active True inside True OK
+shut 503873.00 4310757.63 503760.30 4310817.19 3 3.10 | cells [6533185 6518706] size [25. 25.] active True inside True OK
+open 468462.5 4360164.5 468764.9 4360019.4 3 6.2 | cells [1602255 4674272] size [50. 25.] active True inside True OK
+open 472674.11 4405938.50 472672.48 4406038.50 2 9.17 | cells [3447658 3444958] size [25. 25.] active True inside True OK
+open 471825.03 4405875.00 471835.70 4405987.75 2 22.50 | cells [3421615 3419366] size [25. 25.] active True inside True OK
+open 472980.53 4405543.50 472928.91 4405642.50 2 13.29 | cells [3466312 3462157] size [25. 25.] active True inside True OK
+open 475950.48 4406654.25 475899.67 4406703.00 2 48.39 | cells [3533690 3531442] size [25. 25.] active True inside True OK
+open 476050.86 4406630.75 476052.08 4406555.75 2 51.82 | cells [3538438 3540838] size [25. 25.] active True inside True OK
+open 474905.05 4406362.25 474829.25 4406411.00 2 44.62 | cells [3508120 3504845] size [25. 25.] active True inside True OK
+open 475403.80 4406445.25 475377.17 4406544.75 2 41.20 | cells [3521949 3518190] size [25. 25.] active True inside True OK
+open 503387.29 4311685.34 503472.01 4311551.84 3 3.10 | cells [2923546 2927984] size [50. 50.] active True inside True OK
+open 503947.22 4311422.69 503843.50 4311394.32 3 3.10 | cells [2940992 6485141] size [50. 25.] active True inside True OK
+open 503947.22 4311422.69 503850.68 4311323.98 3 6.98 | cells [2940992 6490617] size [50. 25.] active True inside True OK
+open 503988.54 4311018.21 503879.43 4311042.60 3 3.10 | cells [6524526 6512968] size [25. 25.] active True inside True OK
+open 503873.00 4310757.63 503760.30 4310817.19 3 3.10 | cells [6533185 6518706] size [25. 25.] active True inside True OK

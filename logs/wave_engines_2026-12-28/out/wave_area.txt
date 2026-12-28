@@ -1,0 +1,7 @@
+CONTROL old line and area against the file: differ by 0.0 m2 of 8096 km2
+new strip 7.05 km2, bed known on 100 % of its cells
+NEW area 8095.90 -> 8103.47 km2; gained 7.58 km2 in lon/lat box [-75.097  38.73  -75.041  38.817]; lost 0.0055 km2
+model cells: gained 755 lost 4 | Cape cells inside: old 99 new 599 of 599 | still outside, bed below 0: 0
+   lost cells: [(491928, 4293918, 1.92), (491966, 4293726, 0.99), (491969, 4293691, 1.05), (491973, 4293656, 1.39)]
+   gained, active before the move: 255 bed below 0: 0 x 491573..492182 y 4291954..4292850
+written data/nj30_design/snapwave_area_nj30.geojson

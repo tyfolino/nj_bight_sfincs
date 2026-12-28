@@ -42,7 +42,7 @@ to run until it is set; tests that need *a* domain declare the `v1_monmouth` fix
 |---|---|---|
 | `nj3r` | **MODEL 3.0, rule-built** (area, forced line, cell sizes, wave area and beds R1–R9 by rule; `data/nj3r_design/`, `scripts/build_bed_rules.py`, `nj_sfincs/bedrules.py`) | **FROZEN 2026-12-20**, mesh only — `faces=7265990 boundary_edges=4416 sha=4f914000cb49a7e3`; a re-freeze is decided after the mesh-buffer test |
 | `nj3r_bed2012c` | its 2012 bed with the fixed chart rule — **use this one** | STAGED 2026-12-22, `sha=65ebb17060d3cf19` |
-| `nj3r_bed2012b` / `nj3r_bed2012` | the earlier 2012 beds: runs 1–2, the first waves-on pair, the tide-only run | records; do not start new runs on them |
+| `nj3r_bed2012b` / `nj3r_bed2012` | the earlier 2012 beds: runs 1–2, the first waves-on pair, the tide-only run | run output deleted 2026-12-28, small files in `logs/scratch_cleanup_2026-12-28/records/`; no new runs |
 | `nj2w_bed2012_final` / `nj2w_bed2026_final` | Model 2.x final beds, the comparison twin | done — `sha=71c9af048f8e2e02` / `9f29b7aa86148b43` |
 | `v1_monmouth` | Sandy Hook → Sea Girt, 547,408 faces | **FROZEN** — port-verification fixture only |
 

@@ -1,0 +1,74 @@
+error_key
+peak_err            29
+peak_err_pub        15
+peak_err_prefail     3
+Name: count, dtype: int64
+1. FALSE WAVES, cells > 11 m by hour: Delaware count (highest there, m) | elsewhere landward of the forced line; hours with none are left out
+asis          48:1686(17)|0 ; highest anywhere (17.3, 48.0, -75.17, 38.94)
+relax         46:2(11)|0 48:7142(24)|0 49:1833(22)|0 ; highest anywhere (23.5, 48.0, -75.08, 38.87)
+record stops before the window (scored on the published crest where one exists): {'off': [], 'asis': ['usgs_tidal_sea_bright', 'usgs_tidal_shark_river', 'usgs_tidal_ship_bottom', 'usgs_tidal_tuckerton', 'usgs_tidal_absecon_creek', 'usgs_tidal_inside_thorofare', 'usgs_tidal_absecon_channel', 'usgs_tidal_sea_isle', 'usgs_tidal_avalon', 'usgs_tidal_stone_harbor', 'usgs_tidal_bivalve', 'usgs_tidal_greenwich', 'usgs_tidal_pt_pleasant_canal', 'usgs_tidal_manasquan_pp', 'usgs_tidal_keansburg'], 'relax': ['usgs_tidal_sea_bright', 'usgs_tidal_shark_river', 'usgs_tidal_ship_bottom', 'usgs_tidal_tuckerton', 'usgs_tidal_absecon_creek', 'usgs_tidal_inside_thorofare', 'usgs_tidal_absecon_channel', 'usgs_tidal_sea_isle', 'usgs_tidal_avalon', 'usgs_tidal_stone_harbor', 'usgs_tidal_bivalve', 'usgs_tidal_greenwich', 'usgs_tidal_pt_pleasant_canal', 'usgs_tidal_manasquan_pp', 'usgs_tidal_keansburg']}
+
+2. GAUGE PEAKS, model - observed (m)
+Delaware         n 16  off 0.253 (-0.19)  asis 0.592 (-0.32)  relax 0.727 (-0.26)
+NJ coast + bays  n 22  off 0.326 (-0.22)  asis 0.240 (-0.04)  relax 0.239 (-0.05)
+NY harbor        n  9  off 0.246 (-0.18)  asis 0.187 (-0.08)  relax 0.188 (-0.08)
+ALL              n 47  off 0.289 (-0.20)  asis 0.391 (-0.14)  relax 0.462 (-0.13)
+                                  off  asis  relax            water
+name                                                               
+noaa_cape_may                   -0.26 -0.14   0.63         Delaware
+noaa_lewes                      -0.23 -0.13   1.17         Delaware
+noaa_ship_john_shoal            -0.16 -0.08  -0.09         Delaware
+noaa_reedy_point                -0.16 -0.17  -0.35         Delaware
+noaa_delaware_city              -0.30 -0.28  -0.48         Delaware
+noaa_marcus_hook                -0.31 -0.37  -0.68         Delaware
+noaa_philadelphia               -0.34 -0.93  -0.99         Delaware
+noaa_burlington                 -0.39 -1.39  -1.39         Delaware
+noaa_newbold                    -0.38 -1.44  -1.44         Delaware
+usgs_tidal_sluice_creek          0.10  0.22   0.14         Delaware
+usgs_tidal_bivalve               0.15  0.29   0.44         Delaware
+usgs_tidal_greenwich            -0.11  0.08  -0.18         Delaware
+usgs_tidal_murderkill_frederica  0.05 -0.10  -0.09         Delaware
+usgs_tidal_murderkill_bowers    -0.10  0.14   0.19         Delaware
+usgs_tidal_christina_newport    -0.27 -0.42  -0.48         Delaware
+usgs_tidal_christina_wilmington -0.35 -0.35  -0.61         Delaware
+usgs_stormtide_sea_bright       -0.67 -0.03  -0.04  NJ coast + bays
+usgs_tidal_sea_bright            0.05  0.20   0.20  NJ coast + bays
+usgs_tidal_shark_river          -0.56 -0.42  -0.41  NJ coast + bays
+noaa_atlantic_city               0.42  0.52   0.53  NJ coast + bays
+usgs_tidal_mantoloking          -0.23  0.01   0.00  NJ coast + bays
+usgs_tidal_barnegat_light        0.05  0.21   0.20  NJ coast + bays
+usgs_tidal_ship_bottom          -0.25 -0.06  -0.07  NJ coast + bays
+usgs_tidal_tuckerton            -0.38 -0.18  -0.20  NJ coast + bays
+usgs_tidal_absecon_creek        -0.10  0.04   0.03  NJ coast + bays
+usgs_tidal_inside_thorofare     -0.14  0.02   0.01  NJ coast + bays
+usgs_tidal_absecon_channel      -0.18  0.01  -0.02  NJ coast + bays
+usgs_tidal_ocean_city           -0.16 -0.02  -0.02  NJ coast + bays
+usgs_tidal_sea_isle             -0.33 -0.18  -0.20  NJ coast + bays
+usgs_tidal_avalon               -0.23 -0.16  -0.17  NJ coast + bays
+usgs_tidal_stone_harbor         -0.26 -0.20  -0.21  NJ coast + bays
+usgs_tidal_cape_may_harbor      -0.31 -0.20  -0.16  NJ coast + bays
+sss_great_bay                   -0.32 -0.10  -0.11  NJ coast + bays
+sss_great_egg                   -0.16 -0.04  -0.03  NJ coast + bays
+sss_cape_may                    -0.67 -0.62  -0.62  NJ coast + bays
+usgs_tidal_waretown             -0.11  0.13   0.12  NJ coast + bays
+usgs_tidal_pt_pleasant_canal     0.07  0.33   0.32  NJ coast + bays
+usgs_tidal_manasquan_pp         -0.36 -0.17  -0.17  NJ coast + bays
+sss_great_kills                 -0.13  0.00  -0.00        NY harbor
+sss_arthur_kill_mouth            0.02  0.12   0.12        NY harbor
+sss_narrows_si                  -0.11 -0.02  -0.02        NY harbor
+sss_narrows_bkln                -0.04  0.07   0.07        NY harbor
+usgs_tidal_keansburg            -0.60 -0.50  -0.50        NY harbor
+usgs_tidal_south_amboy          -0.15 -0.04  -0.04        NY harbor
+usgs_tidal_newark_bay           -0.28 -0.17  -0.17        NY harbor
+noaa_battery                    -0.21 -0.13  -0.13        NY harbor
+noaa_bergen_point               -0.12 -0.02  -0.02        NY harbor
+
+3. MARKS, cell level within 100 m, n 163 (NOT the published score): off 0.356 (-0.177)  asis 0.314 (-0.038)  relax 0.314 (-0.042)
+         off  asis  relax   obs
+hwm_id                         
+6121    3.67  3.65   3.65  4.18
+6122    0.89  1.12   1.16  3.14
+6123    3.20  3.33   3.36  3.54
+6124    3.15  3.15   3.15  3.20
+
+5. SECONDS, total / wave solver: {'off': ('16482.873', 'nan'), 'asis': ('11981.066', '3141.466'), 'relax': ('15209.260', '5840.000')}

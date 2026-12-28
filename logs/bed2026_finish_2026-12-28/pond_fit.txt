@@ -1,0 +1,4 @@
+srun: job 66005607 queued and waiting for resources
+srun: job 66005607 has been allocated resources
+control points alone: 6.560 mercator m/px, misses (px) [[3.0, -3.5], [-17.1, 12.8], [14.1, -9.3]]
+with the shoreline: 5.238 m/px on the ground; shoreline misses p50/p90 4 / 10 m (n 367); control misses (px) [[-1.2, 0.9], [-20.8, 11.2], [22.3, 6.8]]

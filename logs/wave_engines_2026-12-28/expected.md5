@@ -1,0 +1,6 @@
+fa71727e7ba267cd9288622308a7b342  logs/wave_engines_2026-12-28/engines.slurm
+b684607b6b5c3c4d4c9bed75842385ab  logs/wave_engines_2026-12-28/read_cuts.py
+29e85e56319219341e6f469fa3fe3fba  scripts/engine_gate.py
+5978dd34a38e0475906f560aec89b9af  logs/breaking_fix_2026-12-18/set_window.py
+44dd454002eeb9bbe9eb6f4aee8c060b  /scratch/tpj8/engine_gate/wave_engines_2026-12-28/stage/p4-premier+river-iv+struct-registry2012/sfincs.inp
+8fa7f9edc9e2f384eb7dd70672d03d35  /scratch/tpj8/engine_gate/wave_engines_2026-12-28/stage/p4-premier+river-iv+struct-registry2012/sfincs.wvm

@@ -1,0 +1,35 @@
+srun: job 66008009 queued and waiting for resources
+srun: job 66008009 has been allocated resources
+files 260 | deleting frees 80.4 GB; shared with other folders, stays: 45.7 GB
+kept 135 files, 105 MB | other large files that go:
+   107 MB nj3r_bed2012b/p4-premier+rain-off+river-iv+struct-registry2012/sfincs_netamp.nc
+   214 MB nj3r_bed2012b/p4-premier+rain-off+river-iv+struct-registry2012/sfincs_netamuv.nc
+   87 MB nj3r_bed2012b/p4-nowaves+river-iv+struct-registry2012/sfincs_cnb.nc
+   44 MB nj3r_bed2012b/p4-nowaves+river-iv+struct-registry2012/sfincs_netampr.nc
+   107 MB nj3r_bed2012b/p4-nowaves+river-iv+struct-registry2012/sfincs_netamp.nc
+   214 MB nj3r_bed2012b/p4-nowaves+river-iv+struct-registry2012/sfincs_netamuv.nc
+   26 MB nj3r_bed2012b/river-baseflow5+struct-registry2012+tide-0ft-noaacuts+weir-normalweather/sfincs_ini_sealevel.bin
+   87 MB nj3r_bed2012b/p4-premier+river-iv+struct-registry2012/sfincs_cnb.nc
+   44 MB nj3r_bed2012b/p4-premier+river-iv+struct-registry2012/sfincs_netampr.nc
+   107 MB nj3r_bed2012b/p4-premier+river-iv+struct-registry2012/sfincs_netamp.nc
+   214 MB nj3r_bed2012b/p4-premier+river-iv+struct-registry2012/sfincs_netamuv.nc
+   44 MB nj3r_bed2012b/_template_sealed/sfincs_netampr.nc
+copies that differ from the original: 0
+who shares the big ones:
+   90 engine_gate/steepness_cap_2026-12-23/r2
+   10 engine_gate/wave_storm_2026-12-23/iterref_relax
+   10 engine_gate/wave_storm_2026-12-23/iterref
+   10 engine_gate/wave_storm_2026-12-23/relax
+   10 engine_gate/wave_test_2026-12-22/asis
+   10 engine_gate/wave_test_2026-12-22/spin
+   10 engine_gate/steepness_cap_2026-12-23/b_ref1
+   10 engine_gate/steepness_cap_2026-12-23/b_m4
+   10 engine_gate/steepness_cap_2026-12-23/b_iterref2
+   10 engine_gate/steepness_cap_2026-12-23/a50_m2
+   10 engine_gate/steepness_cap_2026-12-23/b_m2
+   10 engine_gate/steepness_cap_2026-12-23/b_steepref2
+   10 engine_gate/steepness_cap_2026-12-23/a48_m2
+   10 engine_gate/steepness_cap_2026-12-23/b_iter
+   10 engine_gate/steepness_cap_2026-12-23/p47_m2
+   10 engine_gate/steepness_cap_2026-12-23/b_steep
+   10 engine_gate/steepness_cap_2026-12-23/b_ref2

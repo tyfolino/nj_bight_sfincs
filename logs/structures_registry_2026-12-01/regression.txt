@@ -57,8 +57,8 @@ C1. 2012 storm, era variants (PROPOSED 2012 set)
     ~ CHANGED pews_levee_gapclosed: 3 crests differ, 0 positions differ (of 212), crest change -2.66..-2.64 m
 
 C2. Dec 2026 storm, era variants (PROPOSED Dec 2026 storm set)
-  date 2026-12-31 gates=shut bed=2026 policy=era -> composed/C2_2026-12-31_shut_era_bed2026.weir (64 polylines, md5 d62b1c506438b27ec1f70665e289d2cf); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve, gloucester_culverts_v11
-  vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_nwbulkhead_seabright_nj2_bed2026.weir: 64 composed / 53 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
+  date 2026-12-31 gates=shut bed=2026 policy=era -> composed/C2_2026-12-31_shut_era_bed2026.weir (66 polylines, md5 80bea43ceed303ec3e807d933ebce99c); drn: cohansey_bacons_neck_gate_checkvalve, portmonmouth_pews_gate_checkvalve, gloucester_culverts_v11
+  vs sfincs_overpeck_open_elizabeth_rahway_dikes_levees_cohansey_nwbulkhead_seabright_nj2_bed2026.weir: 66 composed / 53 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
     + ADDED   elizabeth_rb_mesh_guard_m1 (31 rows)
     + ADDED   elizabeth_rb_mesh_guard_m2 (21 rows)
     + ADDED   elizabeth_rb_mesh_guard_a1 (11 rows)
@@ -69,6 +69,8 @@ C2. Dec 2026 storm, era variants (PROPOSED Dec 2026 storm set)
     + ADDED   portmonmouth_c3_floodwall_east (7 rows)
     + ADDED   pvsc_east_ring_shut (34 rows)
     + ADDED   pvsc_west_ring_shut (37 rows)
+    + ADDED   pond_creek_marsh_east_berm_2026 (82 rows)
+    + ADDED   pond_creek_marsh_north_berm_2026 (4 rows)
     + ADDED   fairmount_dam_PA00897 (11 rows)
     ~ CHANGED pews_levee_gapclosed: 3 crests differ, 0 positions differ (of 212), crest change -2.66..-2.64 m
     ~ CHANGED bayway_elizabeth_river_wall_nld1205000013: 29 crests differ, 0 positions differ (of 29), crest change -1.24..+1.13 m
@@ -86,11 +88,10 @@ C2. Dec 2026 storm, era variants (PROPOSED Dec 2026 storm set)
     ~ CHANGED elizabeth_rb_mesh_guard_5: 11 crests differ, 0 positions differ (of 11), crest change -0.21..+0.37 m
     ~ CHANGED rahway_sb_mesh_guard_9: 16 crests differ, 0 positions differ (of 16), crest change +0.04..+0.17 m
     ~ CHANGED rahway_sb_mesh_guard_10: 10 crests differ, 0 positions differ (of 11), crest change -0.20..+0.12 m
-    TODO (stands on 2026-12-31, NO GEOMETRY, not written): pond_creek_marsh_wcs_2026
 
 C3. Dec 2026 inundation, era variants (PROPOSED Dec 2026 inundation set)
-  date 2026-12-31 gates=open bed=2026 policy=era -> composed/C3_2026-12-31_open_era_bed2026.weir (73 polylines, md5 016613b7be4cb090e56600d57981a83c); drn: cohansey_bacons_neck_gate_checkvalve, gloucester_culverts_v11
-  vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 73 composed / 61 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
+  date 2026-12-31 gates=open bed=2026 policy=era -> composed/C3_2026-12-31_open_era_bed2026.weir (75 polylines, md5 cf0ad3df9182cf3c94c0ff3f064ea528); drn: cohansey_bacons_neck_gate_checkvalve, gloucester_culverts_v11
+  vs sfincs_modern_normalweather_dikes_levees_cohansey_nwbulkhead_seabright_nj2.weir: 75 composed / 61 reference polylines; BYTE-IDENTICAL=False; order of shared polylines identical=True
     + ADDED   pvsc_east_open_01 (8 rows)
     + ADDED   pvsc_east_open_02 (11 rows)
     + ADDED   pvsc_east_open_03 (2 rows)
@@ -102,8 +103,9 @@ C3. Dec 2026 inundation, era variants (PROPOSED Dec 2026 inundation set)
     + ADDED   pvsc_west_open_05 (7 rows)
     + ADDED   pvsc_west_open_06 (5 rows)
     + ADDED   pvsc_west_open_07 (3 rows)
+    + ADDED   pond_creek_marsh_east_berm_2026 (82 rows)
+    + ADDED   pond_creek_marsh_north_berm_2026 (4 rows)
     + ADDED   fairmount_dam_PA00897 (11 rows)
-    TODO (stands on 2026-12-31, NO GEOMETRY, not written): pond_creek_marsh_wcs_2026
 
 C4. 2012 inundation, era variants (no such file today; compared with NW for orientation)
   date 2012-10-29 gates=open bed=2012 policy=era -> composed/C4_2012-10-29_open_era_bed2012.weir (55 polylines, md5 b506050172f8e3e0f36d422b5ca016ea); drn: cohansey_bacons_neck_gate_checkvalve, gloucester_culverts_v11

@@ -1,0 +1,2 @@
+max |xz-face_x| 0.07088645652402192 |yz-face_y| 0.5155156804248691
+sfincs_registry_2026-12-31_open_nj30.weir edges 6282 | Pond Creek 95 crest there [1.981, 2.286]

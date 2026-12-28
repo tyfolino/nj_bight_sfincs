@@ -1,0 +1,15 @@
+srun: job 66005738 queued and waiting for resources
+srun: job 66005738 has been allocated resources
+east: crest 2.286 m; tie-ins 15 m and 67 m; 1858 m = 6094 ft
+north: crest 1.981 m; tie-ins 41 m and 0 m; 274 m = 898 ft
+both: 6992 ft; NJDEP 6,861 ft (berm system), northern 851 ft
+behind the north berm, ground 0.67
+  behind the east berm, no berm: water arrives at 0.79 m
+  behind the east berm, with berm: water arrives at 2.29 m, around x 503840 y 4311705
+  behind the north berm, no berm: water arrives at 0.67 m
+  behind the north berm, with berm: water arrives at 1.83 m, around x 503651 y 4311633
+valve north         48 in: landward cell 503387 4311685 (low 0.75) -> marsh cell 503472 4311552 (low 0.43), Q = 3.10 sqrt(dh)
+valve east creek 1  48 in: landward cell 503947 4311423 (low 0.18) -> marsh cell 503843 4311394 (low 0.24), Q = 3.10 sqrt(dh)
+valve east creek 2  72 in: landward cell 503947 4311423 (low 0.18) -> marsh cell 503851 4311324 (low 0.25), Q = 6.98 sqrt(dh)
+valve east          48 in: landward cell 503989 4311018 (low 0.39) -> marsh cell 503879 4311043 (low 0.33), Q = 3.10 sqrt(dh)
+valve south         48 in: landward cell 503873 4310758 (low 0.75) -> marsh cell 503760 4310817 (low 0.51), Q = 3.10 sqrt(dh)

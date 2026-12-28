@@ -1,0 +1,151 @@
+diff -ru /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp/source/src/sfincs_lib.f90 /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp-flux/source/src/sfincs_lib.f90
+--- /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp/source/src/sfincs_lib.f90	2026-12-21 13:39:11.432654788 -0500
++++ /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp-flux/source/src/sfincs_lib.f90	2026-12-28 11:28:11.566760000 -0500
+@@ -142,7 +142,7 @@
+    !
+    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    !
+-   build_revision = "$Rev: v2.5.1beta Hautacam+branch:stable_snapwave_version nj-igseed-1 nj-wmseed-1 nj-swomp-1 nj-swomp-2"
++   build_revision = "$Rev: v2.5.1beta Hautacam+branch:stable_snapwave_version nj-igseed-1 nj-wmseed-1 nj-swomp-1 nj-swomp-2 nj-fluxform-1"
+    build_date     = "$Date: 2026-12-18"
+    !
+    call write_startup_log()
+diff -ru /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp/source/src/snapwave/snapwave_data.f90 /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp-flux/source/src/snapwave/snapwave_data.f90
+--- /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp/source/src/snapwave/snapwave_data.f90	2026-12-21 10:55:25.675529554 -0500
++++ /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp-flux/source/src/snapwave/snapwave_data.f90	2026-12-28 11:28:11.564084000 -0500
+@@ -209,6 +209,7 @@
+    real*4                                    :: fwcutoff        ! depth below which to apply space-varying fw
+    real*4                                    :: alpha,gamma     ! coefficients in Baldock wave breaking dissipation model
+    real*4                                    :: gammax          ! max wave height/water depth ratio   
++   integer                                   :: nj_fluxform = 0 ! nj-fluxform-1: 1 = upwind inflow is the interpolated flux w1*cg1*ee1 + w2*cg2*ee2, not cgprev*eeprev
+    !integer                                   :: baldock_opt     ! option of Baldock wave breaking dissipation model (opt=1 is without gamma&depth, else is including)
+    real*4                                    :: baldock_ratio   ! option controlling from what depth wave breaking should take place: (Hk>baldock_ratio*Hmx(k)), default baldock_ratio=0.2 
+    integer                                   :: baldock_exponent! Exponent for multiplying the Baldock dissipation with a factor 'f = (Hloc / Hmax)**iexp' to enhance breaking when H > Hmax, with iexp = 0 (default, means unused), 1 or 2 
+diff -ru /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp/source/src/snapwave/snapwave_input.f90 /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp-flux/source/src/snapwave/snapwave_input.f90
+--- /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp/source/src/snapwave/snapwave_input.f90	2026-12-21 10:55:25.683931000 -0500
++++ /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp-flux/source/src/snapwave/snapwave_input.f90	2026-12-28 11:28:11.565381000 -0500
+@@ -72,6 +72,7 @@
+    call get_keyword(500, 'snapwave_dt',                     dt,                   36000.0)
+    call get_keyword(500, 'snapwave_tol',                    tol,                  1000.0)
+    call get_keyword(500, 'snapwave_dtheta',                 dtheta,               10.0)
++   call get_keyword(500, 'snapwave_nj_fluxform',            nj_fluxform,          0)                           ! nj-fluxform-1
+    call get_keyword(500, 'snapwave_crit',                   crit,                 0.001)
+    call get_keyword(500, 'snapwave_nrsweeps',               nr_sweeps,            4)
+    call get_keyword(500, 'snapwave_niter',                  niter,                10)                          !TL: Old default was 40
+diff -ru /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp/source/src/snapwave/snapwave_solver.f90 /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp-flux/source/src/snapwave/snapwave_solver.f90
+--- /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp/source/src/snapwave/snapwave_solver.f90	2026-12-21 13:38:35.258616000 -0500
++++ /scratch/tpj8/sfincs-build/up-src-2c4301b-seeds-swomp-flux/source/src/snapwave/snapwave_solver.f90	2026-12-28 11:28:11.569002000 -0500
+@@ -421,6 +421,7 @@
+    use hpsort_eps, only: hpsort_eps_epw
+    !$ use omp_lib                ! nj-swomp-1
+    !
++   use snapwave_data, only: nj_fluxform   ! nj-fluxform-1
+    implicit none
+    !
+    ! In/output variables and arrays
+@@ -536,6 +537,7 @@
+    real*4, dimension(:,:), allocatable        :: depthprev              ! water depth at upwind intersection point per direction     
+    real*4, dimension(:), allocatable          :: dee                    ! difference with energy previous iteration
+    real*4, dimension(:), allocatable          :: eeprev, cgprev         ! energy density and group velocity at upwind intersection point
++   real*4, dimension(:), allocatable          :: flxe, flxa, flxig      ! nj-fluxform-1: upwind energy, action and IG energy flux
+    real*4, dimension(:), allocatable          :: eeprev_ig, cgprev_ig   ! energy density and group velocity at upwind intersection point
+    real*4, dimension(:), allocatable          :: A,B,C,R                ! coefficients in the tridiagonal matrix solved per point
+    real*4, dimension(:), allocatable          :: B_aa,R_aa,aaprev       ! coefficients in the tridiagonal matrix solved per point
+@@ -613,6 +615,7 @@
+    allocate(dee(ntheta)); dee=0.0
+    allocate(eeprev(ntheta)); eeprev=0.0
+    allocate(cgprev(ntheta)); cgprev=0.0
++   allocate(flxe(ntheta), flxa(ntheta), flxig(ntheta)); flxe=0.0; flxa=0.0; flxig=0.0   ! nj-fluxform-1
+    allocate(A(ntheta)); A=0.0
+    allocate(B(ntheta)); B=0.0
+    allocate(C(ntheta)); C=0.0
+@@ -998,7 +1001,7 @@
+       !$omp parallel if(wavefront) default(shared) &
+       !$omp private(lv, ic, count, k, k1, k2, kn, ineu, itheta, Ek, Hk, Ak, Ek_ig, Hk_ig, &
+       !$omp         uorbi, Dfk, Dwk, Dvegk, DwT, DwAk, depthlimfac, ek_nosink, dovere_target, &
+-      !$omp         Dfk_ig, Dwk_ig, eeprev, cgprev, eeprev_ig, cgprev_ig, aaprev, &
++      !$omp         Dfk_ig, Dwk_ig, eeprev, cgprev, eeprev_ig, cgprev_ig, aaprev, flxe, flxa, flxig, &
+       !$omp         A, B, C, R, B_aa, R_aa, A_ig, B_ig, C_ig, R_ig)
+       do lv = 1, nlev(sweep)
+       !$omp do schedule(static)
+@@ -1080,6 +1083,26 @@
+             !
+          endif
+          !
++         ! nj-fluxform-1: the upwind inflow used below. 0 = upstream (product of the two interpolations)
++         !
++         do itheta = 1, ntheta
++            if (nj_fluxform == 1) then
++               k1 = prev(1, itheta, k)
++               k2 = prev(2, itheta, k)
++               flxe(itheta) = w(1, itheta, k) * cg(k1) * ee(itheta, k1) + w(2, itheta, k) * cg(k2) * ee(itheta, k2)
++               if (wind) then
++                  flxa(itheta) = w(1, itheta, k) * cg(k1) * aa(itheta, k1) + w(2, itheta, k) * cg(k2) * aa(itheta, k2)
++                  flxa(itheta) = min(flxa(itheta), flxe(itheta) / sigmin)
++                  flxa(itheta) = max(flxa(itheta), flxe(itheta) / sigmax)
++               endif
++               if (igwaves) flxig(itheta) = w(1, itheta, k) * cg_ig(k1) * ee_ig(itheta, k1) + w(2, itheta, k) * cg_ig(k2) * ee_ig(itheta, k2)
++            else
++               flxe(itheta) = cgprev(itheta) * eeprev(itheta)
++               if (wind) flxa(itheta) = cgprev(itheta) * aaprev(itheta)
++               if (igwaves) flxig(itheta) = cgprev_ig(itheta) * eeprev_ig(itheta)
++            endif
++         enddo
++         !
+          ! --- Step 3: Source and sink terms ------------------------------------------
+          !
+          ! Bottom friction
+@@ -1123,7 +1146,7 @@
+          !
+          do itheta = 1, ntheta
+             !
+-            ek_nosink = ek_nosink + (oneoverdt * ee(itheta, k) + cgprev(itheta) * eeprev(itheta) / ds(itheta, k)) &
++            ek_nosink = ek_nosink + (oneoverdt * ee(itheta, k) + flxe(itheta) / ds(itheta, k)) &
+                                   / (oneoverdt + cg(k) / ds(itheta, k) + DoverE(k))
+             !
+          enddo
+@@ -1183,7 +1206,7 @@
+          !
+          do itheta = 1, ntheta
+             !
+-            R(itheta) = oneoverdt * ee(itheta, k) + cgprev(itheta) * eeprev(itheta) / ds(itheta, k) &
++            R(itheta) = oneoverdt * ee(itheta, k) + flxe(itheta) / ds(itheta, k) &
+                       - srcig_local(itheta, k) * shinc2ig
+             !
+          enddo
+@@ -1233,7 +1256,7 @@
+             !
+             do itheta = 2, ntheta - 1
+                B_aa(itheta) = oneoverdt + cg(k) / ds(itheta, k) + DoverA(k)
+-               R_aa(itheta) = oneoverdt * aa(itheta, k) + cgprev(itheta) * aaprev(itheta) / ds(itheta, k)
++               R_aa(itheta) = oneoverdt * aa(itheta, k) + flxa(itheta) / ds(itheta, k)
+             enddo
+             !
+             if (ctheta(1, k) < 0.0) then
+@@ -1242,7 +1265,7 @@
+                B_aa(1) = oneoverdt + cg(k) / ds(1, k) + DoverA(k)
+             endif
+             !
+-            R_aa(1) = oneoverdt * aa(1, k) + cgprev(1) * aaprev(1) / ds(1, k)
++            R_aa(1) = oneoverdt * aa(1, k) + flxa(1) / ds(1, k)
+             !
+             if (ctheta(ntheta, k) > 0.0) then
+                B_aa(ntheta) = oneoverdt + ctheta(ntheta, k) / dtheta + cg(k) / ds(ntheta, k) + DoverA(k)
+@@ -1250,7 +1273,7 @@
+                B_aa(ntheta) = oneoverdt + cg(k) / ds(ntheta, k) + DoverA(k)
+             endif
+             !
+-            R_aa(ntheta) = oneoverdt * aa(ntheta, k) + cgprev(ntheta) * aaprev(ntheta) / ds(ntheta, k)
++            R_aa(ntheta) = oneoverdt * aa(ntheta, k) + flxa(ntheta) / ds(ntheta, k)
+             R_aa(:) = R_aa(:) + WsorA(:, k)
+             !
+             call solve_tridiag(A, B_aa, C, R_aa, aa(:, k), ntheta)
+@@ -1307,7 +1330,7 @@
+             !
+             do itheta = 1, ntheta
+                R_ig(itheta) = oneoverdt * ee_ig(itheta, k) &
+-                            + cgprev_ig(itheta) * eeprev_ig(itheta) / ds(itheta, k) &
++                            + flxig(itheta) / ds(itheta, k) &
+                             + srcig_local(itheta, k)
+             enddo
+             !

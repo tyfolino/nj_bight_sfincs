@@ -28,4 +28,4 @@ rain-on run does read: 174 of the newly switched-on beach cells had no soak-in v
 - 🔴 A new build from the rules is not known to give the 599 flags cell for cell: compare it with the frozen mask.
 
 ## Before a waves-on run
-`nj30c`'s 498 new cells had wave flag 0. The declared line and area now include them, so staging should set them; not tested.
+`nj30c`'s 498 new cells had wave flag 0. The declared wave area did not include them (99 of 599 got waves); redrawn 12-28, now 599 of 599 (`logs/wave_engines_2026-12-28/README.md`).

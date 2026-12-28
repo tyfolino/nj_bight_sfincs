@@ -27,7 +27,7 @@ Moved out of CLAUDE.md §2 and STATUS on 2026-12-22, rows unchanged. The code's 
 | domain | bed | sha | runs |
 |---|---|---|---|
 | `nj3r_bed2012` | the first rule-built 2012 bed | `a4d603333886d454` | run 1 (waves off); files deleted 12-27 |
-| `nj3r_bed2012b` | + rule C-T (the Shark River throat unpaved) | `21824ed1f864d087` | run 2, the waves-on pair, the tide-only run |
+| `nj3r_bed2012b` | + rule C-T (the Shark River throat unpaved) | `21824ed1f864d087` | run 2, the waves-on pair, the tide-only run; output deleted 2026-12-28 (`logs/scratch_cleanup_2026-12-28/README.md`) |
 | `nj3r_bed2012c` | + the fixed chart-depth rule | `65ebb17060d3cf19` | run 3 |
 
 ## Reference arms of the retired domains

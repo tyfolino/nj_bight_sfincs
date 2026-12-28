@@ -1,0 +1,18 @@
+srun: job 66005625 queued and waiting for resources
+srun: job 66005625 has been allocated resources
+east berm: 80 points, all within 8.8 px of yellow; length 1775 m = 5824 ft
+slide 10 -> map: scale 0.3493, corner misses (m) [ 9.  7.  7.  7. 12.]
+north berm as drawn: 233 m = 763 ft (NJDEP 851 ft); both 6587 ft (NJDEP 6,861 ft 'berm system')
+east 2018 ground along it p5/50/95 [0.49 0.65 1.18] | at its two ends [1.52 0.67] crest 2.286 | length already above the crest 0 m
+north 2018 ground along it p5/50/95 [0.5  0.59 1.96] | at its two ends [0.74 2.04] crest 1.981 | length already above the crest 12 m
+seed in the restored marsh, ground 0.49 | seed behind the berm 0.72
+  level 1.00 no berm  marsh side connects 1.68 km2; reaches behind the berm: True
+  level 1.00 berm     marsh side connects 0.65 km2; reaches behind the berm: False
+  level 1.50 no berm  marsh side connects 2.89 km2; reaches behind the berm: True
+  level 1.50 berm     marsh side connects 1.43 km2; reaches behind the berm: False
+  level 1.98 no berm  marsh side connects 4.13 km2; reaches behind the berm: True
+  level 1.98 berm     marsh side connects 4.11 km2; reaches behind the berm: True
+  level 2.28 no berm  marsh side connects 4.63 km2; reaches behind the berm: True
+  level 2.28 berm     marsh side connects 4.61 km2; reaches behind the berm: True
+3.0 cells beside the berm: sizes {np.float64(24.999999999999982): np.int64(223), np.float64(49.999999999999964): np.int64(36)} active 1.0
+structures lon/lat: {'north': [-74.96032, 38.95357], 'east creek 1': [-74.95489, 38.95163], 'east creek 2': [-74.95476, 38.95121], 'east': [-74.95449, 38.94817], 'south': [-74.95567, 38.94578]}
