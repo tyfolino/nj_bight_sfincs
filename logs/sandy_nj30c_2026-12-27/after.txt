@@ -1,0 +1,76 @@
+srun: job 65993136 queued and waiting for resources
+srun: job 65993136 has been allocated resources
+/cache/home/tpj8/nj_bight_sfincs/logs/sandy_nj30c_2026-12-27/harbor.py:18: RuntimeWarning: All-NaN axis encountered
+  v = netCDF4.Dataset(R + "/sfincs_map.nc")["zs"]; return np.nanmax([np.ma.filled(v[n], np.nan).ravel() for n in range(40, 56)], 0)
+forced cells north of 40.20: lat bin, n, lon, peak old, new, change; mean-over-time change
+  40.20 n   51 lon -74.000..-73.994  2.701 2.700 -0.001   +0.0000
+  40.22 n   64 lon -73.994..-73.988  2.700 2.701 +0.001   -0.0001
+  40.24 n   69 lon -73.988..-73.983  2.704 2.704 -0.000   -0.0000
+  40.26 n   79 lon -73.982..-73.978  2.708 2.708 +0.001   -0.0001
+  40.28 n   77 lon -73.978..-73.974  2.726 2.725 -0.001   +0.0003
+  40.30 n   72 lon -73.974..-73.970  2.740 2.742 +0.002   +0.0002
+  40.32 n   45 lon -73.970..-73.960  2.757 2.757 -0.000   +0.0002
+  40.34 n   34 lon -73.965..-73.962  2.775 2.773 -0.002   -0.0006
+  40.36 n   35 lon -73.965..-73.965  2.783 2.784 +0.000   -0.0005
+  40.38 n   39 lon -73.965..-73.960  2.811 2.811 +0.000   +0.0003
+  40.40 n   44 lon -73.960..-73.951  2.824 2.822 -0.002   -0.0002
+  40.42 n   34 lon -73.952..-73.951  2.810 2.815 +0.005   -0.0001
+  40.44 n   36 lon -73.953..-73.950  2.889 2.893 +0.004   +0.0022
+  40.46 n   48 lon -73.953..-73.940  2.978 2.994 +0.016   +0.0021
+  40.48 n   49 lon -73.940..-73.926  2.946 2.983 +0.037   +0.0144
+  40.50 n   56 lon -73.926..-73.906  2.898 2.912 +0.014   +0.0045
+  40.52 n   38 lon -73.906..-73.902  2.925 2.940 +0.015   +0.0046
+  40.54 n   42 lon -73.907..-73.903  3.111 3.109 -0.002   +0.0024
+  40.56 n   95 lon -73.913..-73.903  3.077 3.077 +0.000   +0.0000
+  40.58 n   13 lon -73.909..-73.902  3.077 3.077 +0.000   +0.0000
+  40.76 n    8 lon -73.942..-73.937  3.601 3.601 +0.000   +0.0000
+  40.84 n   27 lon -73.957..-73.938  2.750 2.750 +0.000   +0.0000
+peak level change nj30c - nj30b (hourly output), median of cells within 700 m
+  line mid mouth   +0.017 (n 611)
+  Sandy Hook N     +0.010 (n 613)
+  off Rockaway     -0.020 (n 1249)
+  Lower Bay        -0.036 (n 617)
+  Raritan Bay      -0.035 (n 610)
+  Narrows          -0.037 (n 756)
+  Battery          -0.037 (n 1049)
+  Rockaway inlet   -0.007 (n 2422)
+  ocean 40.40      no active cell
+  ocean 40.10      no active cell
+  ocean 39.70      no active cell
+  ocean 39.30      no active cell
+  Cape May ocean   -0.017 (n 612)
+/scratch/tpj8/sandy_nj30c_2026-12-27/p4-nowaves+river-iv+struct-registry2012-fairmount | map hours 0.0 to 72.0 n 73 | wet cells in the last frame 6589239
+forced 4757 cells within 1 km 199098 | cells ever > 3 m/s: 233 > 4: 34 > 5: 0
+  top 4.7 m/s at -73.9131,40.5731 h 53, bed -4.3; cells within 2 km > 3: 129, most hours > 3 there: 3 of 43
+  top 3.6 m/s at -73.9759,40.3638 h 54, bed -4.6; cells within 2 km > 3: 29, most hours > 3 there: 5 of 43
+  top 3.5 m/s at -73.9054,40.5451 h 48, bed -8.3; cells within 2 km > 3: 74, most hours > 3 there: 9 of 43
+  top 3.1 m/s at -73.9763,40.3106 h 51, bed -2.8; cells within 2 km > 3: 1, most hours > 3 there: 1 of 43
+/scratch/tpj8/sandy_nj30_2026-12-26/p4-nowaves+river-iv+struct-registry2012 | map hours 0.0 to 72.0 n 73 | wet cells in the last frame 6589994
+forced 4817 cells within 1 km 201305 | cells ever > 3 m/s: 3552 > 4: 1008 > 5: 438
+  top 13.8 m/s at -75.0883,38.8004 h 37, bed -5.8; cells within 2 km > 3: 353, most hours > 3 there: 43 of 43
+  top 7.3 m/s at -73.9054,40.5474 h 48, bed -7.7; cells within 2 km > 3: 844, most hours > 3 there: 24 of 43
+  top 6.3 m/s at -73.9395,40.4823 h 46, bed -9.6; cells within 2 km > 3: 269, most hours > 3 there: 10 of 43
+  top 5.8 m/s at -75.0430,38.8169 h 32, bed -31.4; cells within 2 km > 3: 310, most hours > 3 there: 12 of 43
+  top 5.8 m/s at -74.1843,39.6092 h 49, bed -9.1; cells within 2 km > 3: 765, most hours > 3 there: 30 of 43
+  top 5.3 m/s at -74.0623,39.7388 h 48, bed -14.6; cells within 2 km > 3: 279, most hours > 3 there: 9 of 43
+  top 4.7 m/s at -73.9131,40.5731 h 53, bed -4.3; cells within 2 km > 3: 124, most hours > 3 there: 3 of 43
+  top 3.8 m/s at -74.1142,39.6942 h 45, bed -10.9; cells within 2 km > 3: 15, most hours > 3 there: 7 of 43
+  top 3.6 m/s at -73.9759,40.3638 h 54, bed -4.6; cells within 2 km > 3: 29, most hours > 3 there: 5 of 43
+  top 3.5 m/s at -74.2033,39.5973 h 50, bed -8.3; cells within 2 km > 3: 1172, most hours > 3 there: 27 of 43
+  top 3.3 m/s at -74.8247,38.9348 h 47, bed -13.8; cells within 2 km > 3: 8, most hours > 3 there: 2 of 43
+  top 3.2 m/s at -74.2112,39.5721 h 46, bed -10.2; cells within 2 km > 3: 3, most hours > 3 there: 2 of 43
+  top 3.1 m/s at -74.8624,38.8838 h 47, bed -12.4; cells within 2 km > 3: 1, most hours > 3 there: 1 of 43
+experiments/nj2w_bed2012_final/p4-nowaves+river-iv+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright | map hours 0.0 to 72.0 n 73 | wet cells in the last frame 4225445
+forced 4450 cells within 1 km 173364 | cells ever > 3 m/s: 1445 > 4: 478 > 5: 150
+  top 7.4 m/s at -73.9064,40.5474 h 48, bed -7.7; cells within 2 km > 3: 508, most hours > 3 there: 22 of 43
+  top 6.0 m/s at -73.9761,40.3662 h 54, bed -2.9; cells within 2 km > 3: 34, most hours > 3 there: 16 of 43
+  top 5.7 m/s at -73.9386,40.4824 h 46, bed -9.8; cells within 2 km > 3: 304, most hours > 3 there: 11 of 43
+  top 5.6 m/s at -74.1842,39.6111 h 50, bed -10.9; cells within 2 km > 3: 414, most hours > 3 there: 27 of 43
+  top 4.2 m/s at -75.0427,38.8169 h 31, bed -31.3; cells within 2 km > 3: 7, most hours > 3 there: 7 of 43
+  top 4.2 m/s at -73.9142,40.5730 h 53, bed -4.5; cells within 2 km > 3: 33, most hours > 3 there: 2 of 43
+  top 3.5 m/s at -74.1098,39.7024 h 42, bed -10.1; cells within 2 km > 3: 4, most hours > 3 there: 9 of 43
+  top 3.5 m/s at -74.8625,38.8835 h 47, bed -12.6; cells within 2 km > 3: 5, most hours > 3 there: 2 of 43
+  top 3.3 m/s at -74.2028,39.5997 h 31, bed -9.0; cells within 2 km > 3: 355, most hours > 3 there: 27 of 43
+  top 3.3 m/s at -74.0384,40.1018 h 56, bed -4.9; cells within 2 km > 3: 2, most hours > 3 there: 3 of 43
+  top 3.3 m/s at -74.2113,39.5726 h 46, bed -10.6; cells within 2 km > 3: 2, most hours > 3 there: 2 of 43
+  top 3.2 m/s at -75.0861,38.7996 h 48, bed -9.4; cells within 2 km > 3: 3, most hours > 3 there: 2 of 43

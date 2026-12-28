@@ -156,7 +156,7 @@ def compare(polys, ref_path):
 
 # lines whose geometry was added AFTER a reference file was built (they stood on its date but had no geometry then):
 # the required B checks compare the rest byte for byte and list these as date-driven additions
-LATE_GEOMETRY = {"pvsc_": "PVSC floodwall, traced 2026-12-14"}
+LATE_GEOMETRY = {"pvsc_": "PVSC floodwall, traced 2026-12-14", "fairmount_dam_": "Fairmount Dam, added 2026-12-27"}
 
 
 def default_bed(when):

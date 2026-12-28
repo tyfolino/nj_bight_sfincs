@@ -1,0 +1,13 @@
+8f0157c205ddedaf919e234a1101f093  inflows_nj30.csv
+98874304dcc7c4f6624a2177731cb32a  mask_cape_3km.csv
+cb5105dcc27557b5e2d213336c606c48  table_s1_nj30.csv
+12bac285a3c401c59309b4075792bfe8  waterlevel_line_nj30.csv
+e8a29eb6e5071b3a82b576bb6acd1900  refinement_nj30.geojson
+5b1be1d6f539b92a5b1e1e3f983aa823  region_nj30_cape.geojson
+4c5f59baf89cec829f615b8849564636  region_nj30.geojson
+110241ea667739fe9317ebf8d108e923  snapwave_area_nj30.geojson
+ce1b5ae84309d45b230befa8692fa5cc  fill_level_nj30.tif
+ffb7399c2051b703fa32daef22e0bc14  structures/sfincs_registry_2012-10-29_open_nj30.drn
+b506050172f8e3e0f36d422b5ca016ea  structures/sfincs_registry_2012-10-29_open_nj30.weir
+ffb7399c2051b703fa32daef22e0bc14  structures/sfincs_registry_2012-10-29_shut_nj30.drn
+e96520bd3babd27d94731676ceaee727  structures/sfincs_registry_2012-10-29_shut_nj30.weir

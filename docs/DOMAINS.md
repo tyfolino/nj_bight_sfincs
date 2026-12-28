@@ -17,13 +17,16 @@ Moved out of CLAUDE.md §2 and STATUS on 2026-12-22, rows unchanged. The code's 
 | `nj2` | **MODEL 2.0 mesh**: 1.1.0's domain + the Upper Bay, Kill van Kull, Hudson to 40.860 and East River to Hell Gate COMPUTED (two short forced cuts replace the Narrows / KvK arms); bed domains `nj2_bed2012` / `nj2_bed2026` after the freeze | **FROZEN 2026-11-15** — `faces=5181372 boundary_edges=4367 sha=5759f6fa6cca6826` (GATE 1 registered; base support 3; engine weir u/v 850 for 1.1.0's weir, 3582 the dike set); pass 2 (2012 bed) → GATE 2 → J3 next — `logs/nj2_freeze_2026-11-14/README.md` |
 | `nj2w` / `nj2w_bed2012` | nj2 + the J3 leak walls (Astoria Park, Millville-east: 11 outflow faces closed); `nj2w_bed2012` = face z from the 2012 bed | STAGED 2026-11-17 — `sha=668a7f853d6801e1` / `0f87265091209585`, same counts as nj2; **the 2.0 premier `p4-premier+struct-cohansey-checkvalve+weir-dikes-levees` + its rain-off twin run here (engine weir u/v 3578 on the 2012 bed)**; `nj2w_bed2026` (2026 bed, `sha=f63e8ff0a984c598`) registered 11-18 — `logs/nj2_freeze_2026-11-14/README.md` |
 | `nj3r` | **MODEL 3.0, rule-built** (user 12-19, Goal 1): area / forced line / cell sizes / SnapWave area by rule (`data/nj3r_design/`, `logs/grid_rules_2026-12-20_rulebed/`), beds R1–R9 by ONE script (`scripts/build_bed_rules.py`, `nj_sfincs/bedrules.py`, both dates); supersedes the hand-recipe `nj3` | **FROZEN 2026-12-20** — `faces=7265990 boundary_edges=4416 sha=4f914000cb49a7e3` (re-frozen after the R5 fix) (mesh only, `freeze_mesh.py --mesh-only`; subgrid tables per bed date from `scripts/build_subgrid_compose.py`, S3 next; mesh build ~8 min with `nj_sfincs/quadtree_fast.py`) — `logs/nj3r_freeze_2026-12-20/README.md` |
+| `nj30` | **MODEL 3.0's MESH**: nj3r's rules re-run on the rebuilt beds (sloping rivers, creek cells, 100 m waterfront buffer) + the forced line's shore end 3 km down the beach from Cape Henlopen | **FROZEN 2026-12-28 (user)** — `faces=7591091 boundary_edges=4416 sha=24fc07325316bd57`; `logs/nj30_freeze_2026-12-28/README.md` |
+| `nj30_bed2012` | nj30 with face z from its 2012 bed — **use this one**; NACCS levels interpolated along the line (561 points), Fairmount Dam | `sha=2459049fb7d07f06`; Sandy waves off = `nj30c` (65983878) |
+| `nj30_bed2026` | nj30 with face z from its December 2026 bed, Long Slip filled (`logs/bed2026_finish_2026-12-28/README.md`); structures: Pond Creek berm missing | `sha=bfaf7e64c26def02`; no runs yet |
 | `nj3` | **MODEL 3.0 mesh**: nj2w's ring / lines / walls + the A12 river band at LEVEL 4 (12.5 m) + a frame padded one level-0 cell (`frame_pad_cells`); bed domains `nj3_bed2012` / `nj3_bed2026` after the freeze | **BUILDING since 2026-12-17** — no mesh yet (probe 65440725: 5,322,004 faces); freeze waits for the ONE merge script — `logs/nj3_probe_2026-12-17/README.md` |
 
 ## Model 3.0 beds (nj3r mesh, 7,265,990 faces / 4,416 boundary edges)
 
 | domain | bed | sha | runs |
 |---|---|---|---|
-| `nj3r_bed2012` | the first rule-built 2012 bed | `a4d603333886d454` | run 1 (waves off) |
+| `nj3r_bed2012` | the first rule-built 2012 bed | `a4d603333886d454` | run 1 (waves off); files deleted 12-27 |
 | `nj3r_bed2012b` | + rule C-T (the Shark River throat unpaved) | `21824ed1f864d087` | run 2, the waves-on pair, the tide-only run |
 | `nj3r_bed2012c` | + the fixed chart-depth rule | `65ebb17060d3cf19` | run 3 |
 

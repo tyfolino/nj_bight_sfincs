@@ -1,0 +1,7 @@
+srun: job 66003032 queued and waiting for resources
+srun: job 66003032 has been allocated resources
+built forced cells with bed above -0.5: 0
+frozen forced cells with bed above -0.5: 1
+   face 539661 -75.0842,38.7755 size 199 m bed 1.56 (2012 mean 1.56, lowest -3.42)
+nj30c, cells within 300 m of them: 8 top speed 2.17 at hour 41 | p99 of the top per cell 2.16
+water level there at h 36 / 48 / 60: median [1.52 1.19 1.04] max [8.89 8.89 8.89]

@@ -1,0 +1,4 @@
+z_zmin faces changed 57
+z_zmax faces changed 26
+z_volmax faces changed 60
+changed faces: x 581299-581892 y 4509607-4509716 | outside the Long Slip box: 0

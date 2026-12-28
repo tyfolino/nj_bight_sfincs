@@ -1,0 +1,14 @@
+72e362899f40ebd9191656d0387531c8  logs/sandy_nj30c_2026-12-27/sandy.slurm
+4919ac5653e82b3f8852c58e33fa527e  logs/sandy_nj30c_2026-12-27/read_sandy.py
+9f7027844b9442ca47a92c6c9137c746  logs/tide_score_2026-12-26/tide_score.py
+580879414a327a010162cc0d0a2d8e18  logs/mesh_buffer_2026-12-22/faces.py
+c0af306bc0c28f5055c10b52325f126e  logs/henlopen_2026-12-27/flow.py
+32ef63c6f17992ff6842c103bce16d40  logs/henlopen_2026-12-27/step_speed.py
+fd6bfdbbf17190001cb6e876ce6836a4  logs/fairmount_dam_2026-12-27/read_dam.py
+e19f0ef0c09a19f7a7a63011e5bcb450  hpc/sfincs_run.slurm
+3083a74d6254ee381e913b2081dbb116  hpc/production_engine.txt
+b460bbadd7204acfd97299324146b6a2  nj_sfincs/restart.py
+509eaea7cf05dea203832cdded19d030  /scratch/tpj8/sandy_nj30c_2026-12-27/p4-nowaves+river-iv+struct-registry2012-fairmount/sfincs.inp
+92d26036ffc0959ff0db2f42edf08a92  /scratch/tpj8/sandy_nj30c_2026-12-27/p4-nowaves+river-iv+struct-registry2012-fairmount/sfincs.obs
+e96520bd3babd27d94731676ceaee727  /scratch/tpj8/sandy_nj30c_2026-12-27/p4-nowaves+river-iv+struct-registry2012-fairmount/sfincs.weir
+f425394c2fc1cd8bff008d4809851221  /scratch/tpj8/sandy_nj30c_2026-12-27/p4-nowaves+river-iv+struct-registry2012-fairmount/sfincs_netbndbzsbzifile.nc

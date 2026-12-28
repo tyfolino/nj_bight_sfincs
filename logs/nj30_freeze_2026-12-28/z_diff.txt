@@ -1,0 +1,14 @@
+srun: job 66005098 queued and waiting for resources
+srun: job 66005098 has been allocated resources
+z float64 float64 differ 351 max 3.9942862579345686 NaN 0 0
+mask uint8 uint8 differ 0 max 0 NaN 0 0
+level int64 int64 differ 0 max 0 NaN 0 0
+n int64 int64 differ 0 max 0 NaN 0 0
+m int64 int64 differ 0 max 0 NaN 0 0
+mask where z differs: {np.float64(1.0): np.int64(332), np.float64(2.0): np.int64(19)}
+faces [534535 534536 535153 535154 535155 535156 535157 535158] registered [ -0.48410084  -6.37727879   0.9304416   -5.81390397  -7.85143952
+  -7.15990167 -13.00497583 -19.45811411] nj30c [ -1.57730281  -6.54902887  -0.42557335  -5.85798359  -7.87824011
+  -7.71039867 -13.66093826 -22.70705414]
+of them among the 599 changed flags: 351
+tables: variables 11 11
+frozen z equal: registered 0 nj30c 351 of 351

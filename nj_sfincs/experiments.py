@@ -1282,8 +1282,9 @@ EXPERIMENTS_BY_DOMAIN: dict[str, dict[str, Experiment]] = {
     "nj3": {},
     # nj3r (Model 3.0 rule-built, 2026-12-19): the MESH domain, no arms yet.
     "nj3r": {},
-    # nj30 (Model 3.0 rebuilt with the 12-22 fixes): the MESH domain, building, no arms yet.
+    # nj30 (Model 3.0's frozen mesh): the MESH domain, no arms; they live on nj30_bed2012.
     "nj30": {},
+    "nj30_bed2026": {},  # registered 12-28; arms wait for its structure set (Pond Creek berm)
 }
 
 
@@ -2416,6 +2417,21 @@ if _NJ3R_BED12 in _DOMAINS and HAS_DISCHARGE_FROM and _NJ2_TWIN in EXPERIMENTS_B
             subgrid_from=_DOMAINS["nj3r_bed2012c"].face_z_from,
         )
         EXPERIMENTS_BY_DOMAIN["nj3r_bed2012c"] = {_nc.name: _nc}
+        # 12-28 (user: freeze): MODEL 3.0 on its frozen mesh. Run 3's arm with nj30's own inputs: levels interpolated along
+        # the ocean line (561 points, logs/boundary_levels_2026-12-27/) and Fairmount Dam in the registry's structures.
+        if "nj30_bed2012" in _DOMAINS:
+            _n30 = replace(
+                _nc,
+                description="MODEL 3.0 SANDY, waves off, rain on, on the frozen mesh nj30 with the 2012 bed. Solved as nj30c "
+                "(65983878) before the registration. logs/nj30_freeze_2026-12-28/README.md, logs/sandy_nj30c_2026-12-27/README.md.",
+                waterlevel_geodataset="naccs_sandy_nj30",
+                n_waterlevel_support=561,
+                subgrid_from=_DOMAINS["nj30_bed2012"].face_z_from,
+                weir_from=DATA / "nj30_design" / "structures" / "sfincs_registry_2012-10-29_shut_nj30.weir",
+                drn_from=DATA / "nj30_design" / "structures" / "sfincs_registry_2012-10-29_shut_nj30.drn",
+            )
+            EXPERIMENTS_BY_DOMAIN["nj30_bed2012"] = {_n30.name: _n30}
+            del _n30
         del _nc
         # 12-21 (user: "Now, on miche-2"): THE MODEL 3.0 WAVES-ON PREMIER + its RAIN-OFF twin (MOTF maps surge, so the
         # rain-off twin is the extent verdict; user 12-21). = run 2 with the 2.1.0 premier's SnapWave (CORA at 69 points,

@@ -1,0 +1,8 @@
+srun: job 66003622 queued and waiting for resources
+srun: job 66003622 has been allocated resources
+long_slip  usgs_nj_ne6county        2024 covers 1.00 min/med/max [-0.65  1.73  8.7 ]
+long_slip  usgs_nj_sdl5_2014        2014 covers 1.00 min/med/max [-1.28  1.61  8.75]
+long_slip  usgs_ny_cmpg_2013        2013 covers 0.72 min/med/max [-1.28 -1.26  8.53]
+pond_creek usace_capemay_ac_2020    2020 covers 0.09 min/med/max [-1.66  2.46 12.02]
+pond_creek usgs_south_nj            2018 covers 0.94 min/med/max [-1.33  1.65 11.55]
+pond_creek usace_ncmp_2017          2017 covers 0.69 min/med/max [-0.69  1.84 11.4 ]

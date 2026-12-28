@@ -307,6 +307,15 @@ NJ3R_BED2012B = DomainFingerprint(7265990, 4416, "21824ed1f864d087")
 #: nj3r_bed2012c (logs/nj3r_bed2012c_2026-12-21/): the 2012 bed rebuilt with the fixed chart-depth rule. The sha is
 #: written here by that dir's rebuild.slurm from setup_face_z's report; all zeros = not staged yet (every run refuses).
 NJ3R_BED2012C = DomainFingerprint(7265990, 4416, "65ebb17060d3cf19")
+#: nj30 FROZEN 2026-12-28 (user; logs/nj30_freeze_2026-12-28/README.md): MODEL 3.0's MESH = the 12-24 rebuild
+#: (611bceaa94738d01, two identical builds) + the forced line's shore end moved 3 km down the beach from Cape Henlopen
+#: (599 mask flags). Face z = the lower of the two rule beds at 25 m; tables come per bed date.
+NJ30 = DomainFingerprint(7591091, 4416, "24fc07325316bd57")
+#: Sandy run nj30c (65983878) was solved BEFORE this registration on sha 2f497edad49b9b1b: same mask and tables, but 351 of
+#: the 498 cells switched on at Cape Henlopen still had the 25 m face z. The engine does not load face z in a subgrid run
+#: with waves off (sfincs_domain.f90:1606), so its output stands; a waves-on run needs these values.
+NJ30_BED2012 = DomainFingerprint(7591091, 4416, "2459049fb7d07f06")
+NJ30_BED2026 = DomainFingerprint(7591091, 4416, "bfaf7e64c26def02")
 
 EXPECTED: dict[str, DomainFingerprint] = {
     "v1_monmouth": V1_MONMOUTH,
@@ -336,6 +345,9 @@ EXPECTED: dict[str, DomainFingerprint] = {
     "nj3r_bed2012": NJ3R_BED2012,
     "nj3r_bed2012b": NJ3R_BED2012B,
     "nj3r_bed2012c": NJ3R_BED2012C,
+    "nj30": NJ30,
+    "nj30_bed2012": NJ30_BED2012,
+    "nj30_bed2026": NJ30_BED2026,
 }
 
 KNOWN = {
@@ -384,6 +396,16 @@ KNOWN = {
     V4_REFREEZE_SWZ_V11: (
         "v4_refreeze_swz_v11 STAGED 2026-11-06 — Model v1.1: v4_refreeze_swz with face z from "
         "the v1.1c flow bed (_subgrid_v1_1c)"
+    ),
+    NJ30: (
+        "nj30 FROZEN 2026-12-28 — Model 3.0's mesh: the 12-24 rebuild + the forced line's shore end 3 km down the "
+        "beach from Cape Henlopen; face z = the lower of the two rule beds at 25 m; no subgrid"
+    ),
+    NJ30_BED2012: (
+        "nj30_bed2012 — Model 3.0, 2012 bed: nj30 with face z from the 2012 rule tables (_subgrid_nj30_2012)"
+    ),
+    NJ30_BED2026: (
+        "nj30_bed2026 — Model 3.0, December 2026 bed: nj30 with face z from the 2026 rule tables, Long Slip filled"
     ),
     NJ3R_BED2012: (
         "nj3r_bed2012 STAGED 2026-12-20 — Model 3.0, 2012 bed: nj3r with face z from the 2012 rule tables "

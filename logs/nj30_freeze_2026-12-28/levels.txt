@@ -1,0 +1,19 @@
+save points 246 -> 249; shared 245, largest level difference there 0.0e+00 m; dropped [(np.float64(-75.107), np.float64(38.8091))] added [(np.float64(-75.0742), np.float64(38.7631)), (np.float64(-75.0699), np.float64(38.7653)), (np.float64(-75.0622), np.float64(38.7689)), (np.float64(-75.0699), np.float64(38.7813))]
+ocean line 4607 cells, 260 km, from [-75.0842  38.7755]; other sections 150 cells
+save points on the ocean line 209, off it 40; longest stretch without one 7.7 km
+now                      largest jump between neighbours 0.103 m at [-74.0549  39.7499]; pairs > 0.03 m: 26, > 0.05: 10
+new points, engine rule  largest jump between neighbours 0.103 m at [-74.0549  39.7499]; pairs > 0.03 m: 26, > 0.05: 9
+smoothed                 largest jump between neighbours 0.030 m at [-73.9121  40.5699]; pairs > 0.03 m: 0, > 0.05: 0
+smoothed - now, ocean line: RMS 0.007 m, largest 0.106; mean +0.0003; peak: mean -0.000, p5 -0.016, p95 +0.017; harbour + canal sections largest 1.1e-03
+   moved most: [-74.0549  39.7499] by 0.106 m, peak -0.106
+   moved most: [-75.0416  38.816 ] by 0.098 m, peak +0.034
+   moved most: [-73.9375  40.4834] by 0.096 m, peak +0.052
+   moved most: [-73.9032  40.5408] by 0.092 m, peak +0.084
+   moved most: [-75.0827  38.7769] by 0.092 m, peak -0.029
+   moved most: [-74.1838  39.6089] by 0.070 m, peak -0.063
+   moved most: [-74.8243  38.9345] by 0.056 m, peak -0.048
+   moved most: [-74.2104  39.5721] by 0.055 m, peak -0.036
+held-out save points n 157: RMS error median / p95, this rule 0.008 / 0.023 m, two nearest 0.008 / 0.027 m
+wrote bnd_points.nc (289, 249)
+wrote bnd_smooth.nc (289, 561)
+wrote /cache/home/tpj8/nj_bight_sfincs/data/gtsm/naccs_sandy_nj30.nc (769, 561)

@@ -1,0 +1,5 @@
+dropped vertices: ['cape_henlopen', 'sp_7171']
+region EPSG:4326 1 Polygon holes 59 area km2 15790.6 -> 15797.64
+active cells outside: rule area 491 | new area 0
+mask counts {0: 778158, 1: 6797705, 2: 4757, 3: 10471} changed 599
+FINGERPRINT faces=7591091 boundary_edges=4416 sha(z,mask)=24fc07325316bd57

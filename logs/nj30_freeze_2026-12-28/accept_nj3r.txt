@@ -1,0 +1,26 @@
+
+domain 'nj3r'   mesh /cache/home/tpj8/nj_bight_sfincs/data/frozen_mesh_nj3r
+
+  ✅ fingerprint matches EXPECTED           faces=7265990 boundary_edges=4416 sha(z,mask)=4f914000cb49a7e3
+  ✅ fingerprint is in KNOWN                nj3r FROZEN 2026-12-20 — Model 3.0's rule-built mesh: every input by rule (data/nj3r_design/), face z = the lower of the two rule beds at 25 m; no subgrid
+  ✅ no mask outside the drawn region       6,485,537 active cells, all inside
+  ✅ arm delaware_mouth                     633 cells [550..670], 1 run(s), max bed -1.46
+  ✅ arm ocean                              3516 cells [3100..3650], 1 run(s), max bed -7.13
+  ✅ arm lower_bay_entrance                 346 cells [320..400], 1 run(s), max bed -7.82
+  ✅ arm rockaway_inlet                     146 cells [115..175], 2 run(s), max bed -1.29
+  ✅ arm cd_canal                           4 cells [3..8], 1 run(s), max bed -3.73
+  ✅ arm hudson                             27 cells [22..36], 2 run(s), max bed -1.13
+  ✅ arm hell_gate                          8 cells [7..14], 1 run(s), max bed -13.70
+  ✅ no mask==2 outside every arm           0
+  ✅ no free-outflow BC on water            0 of 10314 below -1.0 m
+  ✅ declared dry land IS dry               5 box(es)
+  ✅ n_waterlevel_support declared          3
+  ✅ every HWM lands in a declared basin    251 in-region marks, 0 stray
+  ✅ HWM basin split                        upper_bay_islands=4 hudson_nj=13 east_river=23 upper_bay_ny=27 delaware_river=5 raritan_river=4 arthur_kill_nj=6 newark_bay=11 brooklyn_breezy=3 delaware_bay_shore=2 cape_may=5 cape_may_back_bays=5 great_egg=3 absecon_atlantic_city=13 lbi_barrier=7 great_bay_mullica=15 manasquan=12 barnegat_barrier=1 barnegat_bay=10 shark_river=4 south_coast=5 sandy_hook_bay=6 raritan_bay=28 lower_bay_si_shore=15 atlantic_oceanfront=9 shrewsbury_navesink=15
+  🔴 discharge inflows are wet + active     49 on dry ground, 2 on inactive cells
+  ✅ no out-of-domain inflow snaps onto a cell 0 point(s) outside this domain; all land on inactive ground
+  ✅ obs gauges on ACTIVE cells             55 declared
+  ✅ unit tests                             Ran 830 tests in 127.478s OK (skipped=9)
+
+🔴 1 CHECK(S) FAILED — this domain is not fit to run.
+

@@ -1,0 +1,72 @@
+row,kind,name,type,where,geometry_wkt_or_point,source
+1,neighbour water,hudson_cut,forced (NACCS),"Hudson River at 40.860 N, above the George Washington Bridge","LINESTRING (-73.95753 40.86, -73.9345 40.86)",this study (deposited)
+2,neighbour water,hell_gate_cut,forced (NACCS),East River at Hell Gate,"LINESTRING (-73.9425 40.7765, -73.9345 40.777499999999996)",this study (deposited)
+3,neighbour water,cd_canal,forced (NACCS),Chesapeake and Delaware Canal at 75.699 W,"LINESTRING (-75.699 39.49999999999999, -75.699 39.60000000000001)",this study (deposited)
+4,neighbour water,jamaica_bay,closed,Jamaica Bay; ground on its side of the bed's divide is left out (flood_fill_domain.py 3b),"LINESTRING (-73.90887479861074 40.57723600456531, -73.90764311158847 40.65289651031125)",this study (deposited)
+5,neighbour water,cape_henlopen,closed,Rehoboth Bay: the Lewes-Rehoboth lowland at 38.725 N,"LINESTRING (-75.14380107847981 38.7252697093871, -75.07937827608475 38.72533119701526)",this study (deposited)
+6,neighbour water,henlopen_atlantic,closed,"Cape Henlopen, Atlantic side (the Delaware ocean beach is outside)","LINESTRING (-75.08887361235426 38.72892907559416, -75.08896084904924 38.799220425070416)",this study (deposited)
+7,river inflow,01376534,USGS gauge discharge,RICHMOND CREEK AT LIGHTHOUSE AVE AT RICHMOND NY,POINT (-74.141271 40.573645),USGS 01376534; NHDPlus HR 10000100066047
+8,river inflow,01376558,USGS gauge discharge,LEMON CREEK AT AMBOY ROAD AT PLEASANT PLAINS NY,POINT (-74.20939 40.525417),USGS 01376558; NHDPlus HR 10000100037138
+9,river inflow,01378500,USGS gauge discharge,Hackensack River at New Milford NJ,POINT (-74.02669 40.94836),USGS 01378500; NHDPlus HR 10000100009449
+10,river inflow,01389890,USGS gauge discharge,Passaic River at Dundee Dam at Clifton NJ,POINT (-74.129641 40.885531),USGS 01389890; NHDPlus HR 10000100009130
+11,river inflow,01391500,USGS gauge discharge,Saddle River at Lodi NJ,POINT (-74.080635 40.890332),USGS 01391500; NHDPlus HR 10000100020509
+12,river inflow,01392500,USGS gauge discharge,Second River at Belleville NJ,POINT (-74.171465 40.788163),USGS 01392500; NHDPlus HR 10000100060416
+13,river inflow,01393450,USGS gauge discharge,Elizabeth River at Ursino Lake at Elizabeth NJ,POINT (-74.223813 40.675984),USGS 01393450; NHDPlus HR 10000100088758
+14,river inflow,01395000,USGS gauge discharge,Rahway River at Rahway NJ,POINT (-74.283344 40.618909),USGS 01395000; NHDPlus HR 10000100025389
+15,river inflow,01403060,USGS gauge discharge,Raritan River below Calco Dam at Bound Brook NJ,POINT (-74.548485 40.551516),USGS 01403060; NHDPlus HR 10000100052591
+16,river inflow,01403150,USGS gauge discharge,West Branch Middle Brook near Martinsville NJ,POINT (-74.5894 40.611284),USGS 01403150; NHDPlus HR 10000100001068
+17,river inflow,01403400,USGS gauge discharge,Green Brook at Seeley Mills NJ,POINT (-74.403128 40.666247),USGS 01403400; NHDPlus HR 10000100018961
+18,river inflow,01403540,USGS gauge discharge,Stony Brook at Watchung NJ,POINT (-74.451383 40.636393),USGS 01403540; NHDPlus HR 10000100047368
+19,river inflow,01405030,USGS gauge discharge,Lawrence Brook at Westons Mills NJ,POINT (-74.412498 40.482937),USGS 01405030; NHDPlus HR 10000100001911
+20,river inflow,01405400,USGS gauge discharge,Manalapan Brook at Spotswood NJ,POINT (-74.390371 40.390647),USGS 01405400; NHDPlus HR 10000100007694
+21,river inflow,01406050,USGS gauge discharge,Deep Run at Old Bridge NJ,POINT (-74.34875 40.41487),USGS 01406050; NHDPlus HR 10000100042237
+22,river inflow,01407500,USGS gauge discharge,Swimming River near Red Bank NJ,POINT (-74.114797 40.319332),USGS 01407500; NHDPlus HR 10000100003410
+23,river inflow,01407705,USGS gauge discharge,Shark River near Neptune City NJ,POINT (-74.06994 40.198703),USGS 01407705; NHDPlus HR 10000200242927
+24,river inflow,01407760,USGS gauge discharge,Jumping Brook near Neptune City NJ,POINT (-74.065835 40.203351),USGS 01407760; NHDPlus HR 10000200223331
+25,river inflow,01408029,USGS gauge discharge,Manasquan River near Allenwood NJ,POINT (-74.122522 40.146841),USGS 01408029; NHDPlus HR 10000200252464
+26,river inflow,01408120,USGS gauge discharge,North Branch Metedeconk River near Lakewood NJ,POINT (-74.15228 40.091818),USGS 01408120; NHDPlus HR 10000200058060
+27,river inflow,01408151,USGS gauge discharge,SB Metedeconk R at New Hampshire Av nr Lakewood NJ,POINT (-74.179721 40.083063),USGS 01408151; NHDPlus HR 10000200291054
+28,river inflow,01408500,USGS gauge discharge,Toms River near Toms River NJ,POINT (-74.223309 39.986519),USGS 01408500; NHDPlus HR 10000200193961
+29,river inflow,01408900,USGS gauge discharge,Cedar Creek at Western Blvd near Lanoka Harbor NJ,POINT (-74.190593 39.879106),USGS 01408900; NHDPlus HR 10000200057934
+30,river inflow,01409095,USGS gauge discharge,Oyster Creek near Brookville NJ,POINT (-74.250187 39.798221),USGS 01409095; NHDPlus HR 10000200106809
+31,river inflow,01409210,USGS gauge discharge,Mill Ck at Manahawkin NJ,POINT (-74.259604 39.695244),USGS 01409210; NHDPlus HR 10000200174612
+32,river inflow,01409280,USGS gauge discharge,Westecunk Creek at Stafford Forge NJ,POINT (-74.320328 39.666626),USGS 01409280; NHDPlus HR 10000200009041
+33,river inflow,01409400,USGS gauge discharge,Mullica River near Batsto NJ,POINT (-74.664851 39.67447),USGS 01409400; NHDPlus HR 10000200085353
+34,river inflow,01409810,USGS gauge discharge,West Branch Wading River near Jenkins NJ,POINT (-74.548122 39.68808),USGS 01409810; NHDPlus HR 10000200299293
+35,river inflow,01410000,USGS gauge discharge,Oswego River at Harrisville NJ,POINT (-74.523219 39.663881),USGS 01410000; NHDPlus HR 10000200115224
+36,river inflow,01410150,USGS gauge discharge,East Branch Bass River near New Gretna NJ,POINT (-74.441283 39.623015),USGS 01410150; NHDPlus HR 10000200047365
+37,river inflow,01410500,USGS gauge discharge,Absecon Creek at Absecon NJ,POINT (-74.520574 39.430273),USGS 01410500; NHDPlus HR 10000200163894
+38,river inflow,01411000,USGS gauge discharge,Great Egg Harbor River at Folsom NJ,POINT (-74.851751 39.59464),USGS 01411000; NHDPlus HR 10000200267996
+39,river inflow,01411300,USGS gauge discharge,Tuckahoe River at Head of River NJ,POINT (-74.820595 39.306975),USGS 01411300; NHDPlus HR 10000200064301
+40,river inflow,01411500,USGS gauge discharge,Maurice River at Norma NJ,POINT (-75.07628 39.495653),USGS 01411500; NHDPlus HR 10000200092471
+41,river inflow,01412800,USGS gauge discharge,Cohansey River at Seeley NJ,POINT (-75.255904 39.471107),USGS 01412800; NHDPlus HR 10000200294701
+42,river inflow,01463500,USGS gauge discharge,Delaware River at Trenton NJ,POINT (-74.779441 40.220292),USGS 01463500; NHDPlus HR 10000200191005
+43,river inflow,01464000,USGS gauge discharge,Assunpink Creek at Trenton NJ,POINT (-74.74935 40.22428),USGS 01464000; NHDPlus HR 10000200133062
+44,river inflow,01464500,USGS gauge discharge,Crosswicks Creek at Extonville NJ,POINT (-74.599942 40.136951),USGS 01464500; NHDPlus HR 10000200065842
+45,river inflow,01465500,USGS gauge discharge,"Neshaminy Creek near Langhorne, PA",POINT (-74.957427 40.174031),USGS 01465500; NHDPlus HR 10000200248176
+46,river inflow,01465798,USGS gauge discharge,"Poquessing Creek at Grant Ave. at Philadelphia, PA",POINT (-74.985122 40.056968),USGS 01465798; NHDPlus HR 10000200267163
+47,river inflow,01465850,USGS gauge discharge,South Branch Rancocas Creek at Vincentown NJ,POINT (-74.763163 39.940037),USGS 01465850; NHDPlus HR 10000200220045
+48,river inflow,01467000,USGS gauge discharge,North Branch Rancocas Creek at Pemberton NJ,POINT (-74.684471 39.970132),USGS 01467000; NHDPlus HR 10000200308327
+49,river inflow,01467048,USGS gauge discharge,"Pennypack Cr at Lower Rhawn St Bdg, Phila., PA",POINT (-75.032359 40.049948),USGS 01467048; NHDPlus HR 10000200257366
+50,river inflow,01467081,USGS gauge discharge,South Branch Pennsauken Creek at Cherry Hill NJ,POINT (-75.001267 39.941729),USGS 01467081; NHDPlus HR 10000200005133
+51,river inflow,01467087,USGS gauge discharge,"Frankford Creek at Castor Ave, Philadelphia, PA",POINT (-75.096841 40.015966),USGS 01467087; NHDPlus HR 10000200169868
+52,river inflow,01467150,USGS gauge discharge,Cooper River at Haddonfield NJ,POINT (-75.021462 39.90299),USGS 01467150; NHDPlus HR 10000200170311
+53,river inflow,01474500,USGS gauge discharge,"Schuylkill River at Philadelphia, PA",POINT (-75.188062 39.968531),USGS 01474500; NHDPlus HR 10000200236869
+54,river inflow,01475001,USGS gauge discharge,Mantua Creek at East Holly Avenue at Pitman NJ,POINT (-75.114689 39.739062),USGS 01475001; NHDPlus HR 10000200227758
+55,river inflow,01475548,USGS gauge discharge,"Cobbs Creek at Mt. Moriah Cemetery, Philadelphia",POINT (-75.237472 39.93266),USGS 01475548; NHDPlus HR 10000200100933
+56,river inflow,01475850,USGS gauge discharge,"Crum Creek near Newtown Square, PA",POINT (-75.435472 39.97218),USGS 01475850; NHDPlus HR 10000200293492
+57,river inflow,01476480,USGS gauge discharge,"Ridley Creek at Media, PA",POINT (-75.402987 39.916335),USGS 01476480; NHDPlus HR 10000200264378
+58,river inflow,01477000,USGS gauge discharge,"Chester Creek near Chester, PA",POINT (-75.408383 39.869141),USGS 01477000; NHDPlus HR 10000200293640
+59,river inflow,01477120,USGS gauge discharge,Raccoon Creek near Swedesboro NJ,POINT (-75.259233 39.740407),USGS 01477120; NHDPlus HR 10000200304374
+60,river inflow,01477800,USGS gauge discharge,"SHELLPOT CREEK AT WILMINGTON, DE",POINT (-75.518606 39.760912),USGS 01477800; NHDPlus HR 10000200166700
+61,river inflow,01478000,USGS gauge discharge,"CHRISTINA RIVER AT COOCHS BRIDGE, DE",POINT (-75.728051 39.637226),USGS 01478000; NHDPlus HR 10000200185214
+62,river inflow,01479000,USGS gauge discharge,"WHITE CLAY CREEK NEAR NEWARK, DE",POINT (-75.674941 39.699037),USGS 01479000; NHDPlus HR 10000200175730
+63,river inflow,01480015,USGS gauge discharge,"RED CLAY CREEK NEAR STANTON, DE",POINT (-75.640279 39.715707),USGS 01480015; NHDPlus HR 10000200271833
+64,river inflow,01481500,USGS gauge discharge,"BRANDYWINE CREEK AT WILMINGTON, DE",POINT (-75.57685 39.76935),USGS 01481500; NHDPlus HR 10000200147011
+65,river inflow,01482500,USGS gauge discharge,Salem River at Woodstown NJ,POINT (-75.330239 39.643624),USGS 01482500; NHDPlus HR 10000200177927
+66,river inflow,01483155,USGS gauge discharge,"SILVER LAKE TRIBUTARY AT MIDDLETOWN, DE",POINT (-75.709499 39.43102),USGS 01483155; NHDPlus HR 10000200282092
+67,river inflow,01483165,USGS gauge discharge,"SPRING MILL BRANCH NEAR ARMSTRONG, DE",POINT (-75.696312 39.484862),USGS 01483165; NHDPlus HR 10000200068588
+68,river inflow,01483170,USGS gauge discharge,"DOVE NEST BRANCH NEAR ODESSA, DE",POINT (-75.687768 39.462468),USGS 01483170; NHDPlus HR 10000200146635
+69,river inflow,01483200,USGS gauge discharge,"BLACKBIRD CREEK AT BLACKBIRD, DE",POINT (-75.66939 39.366279),USGS 01483200; NHDPlus HR 10000200253287
+70,river inflow,01483700,USGS gauge discharge,"ST JONES RIVER AT DOVER, DE",POINT (-75.519248 39.16367),USGS 01483700; NHDPlus HR 10000200079092
+71,river inflow,01484100,USGS gauge discharge,"BEAVERDAM BRANCH AT HOUSTON, DE",POINT (-75.51269 38.905698),USGS 01484100; NHDPlus HR 10000200273010

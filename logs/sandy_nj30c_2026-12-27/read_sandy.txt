@@ -1,0 +1,128 @@
+No region component found in components.
+No region component found in components.
+Error reading variable ini: did not find a match in any of xarray's currently installed IO backends ['netcdf4', 'scipy', 'cfgrib', 'rasterio', 'zarr']. Consider explicitly selecting one of the installed engines via the ``engine`` parameter, or installing additional IO dependencies, see:
+https://docs.xarray.dev/en/stable/getting-started-guide/installing.html
+https://docs.xarray.dev/en/stable/user-guide/io.html
+No region component found in components.
+No region component found in components.
+1. SANDY PEAK, model - observed [m], frozen gauge protocol
+                                 run3   2.x  nj30  nj30c            water
+name                                                                     
+noaa_cape_may                   -0.23 -0.26 -0.23  -0.26         Delaware
+noaa_lewes                      -0.15 -0.23 -0.14  -0.23         Delaware
+noaa_ship_john_shoal            -0.13 -0.12 -0.14  -0.16         Delaware
+noaa_reedy_point                -0.11 -0.12 -0.13  -0.16         Delaware
+noaa_delaware_city              -0.25 -0.25 -0.26  -0.30         Delaware
+noaa_marcus_hook                -0.28 -0.29 -0.30  -0.31         Delaware
+noaa_philadelphia               -0.31 -0.24 -0.32  -0.34         Delaware
+noaa_burlington                 -0.36 -0.24 -0.37  -0.39         Delaware
+noaa_newbold                    -0.36 -0.26 -0.36  -0.38         Delaware
+usgs_tidal_sluice_creek          0.11 -0.02  0.15   0.10         Delaware
+usgs_tidal_bivalve               0.19  0.19  0.17   0.15         Delaware
+usgs_tidal_greenwich            -0.07 -0.07 -0.08  -0.11         Delaware
+usgs_tidal_murderkill_frederica  0.12 -0.11  0.07   0.05         Delaware
+usgs_tidal_murderkill_bowers     0.01  0.01 -0.05  -0.10         Delaware
+usgs_tidal_christina_newport    -0.17 -0.26 -0.25  -0.27         Delaware
+usgs_tidal_christina_wilmington -0.32 -0.33 -0.33  -0.35         Delaware
+usgs_stormtide_sea_bright       -0.67 -0.68 -0.67  -0.67  NJ coast + bays
+usgs_tidal_sea_bright            0.11 -0.05  0.10   0.05  NJ coast + bays
+usgs_tidal_shark_river          -0.56 -0.56 -0.56  -0.56  NJ coast + bays
+noaa_atlantic_city               0.42  0.44  0.42   0.42  NJ coast + bays
+usgs_tidal_mantoloking          -0.21 -0.24 -0.22  -0.23  NJ coast + bays
+usgs_tidal_barnegat_light        0.02  0.03  0.07   0.05  NJ coast + bays
+usgs_tidal_ship_bottom          -0.23 -0.28 -0.24  -0.25  NJ coast + bays
+usgs_tidal_tuckerton            -0.38 -0.34 -0.37  -0.38  NJ coast + bays
+usgs_tidal_absecon_creek        -0.11 -0.07 -0.10  -0.10  NJ coast + bays
+usgs_tidal_inside_thorofare     -0.15 -0.14 -0.14  -0.14  NJ coast + bays
+usgs_tidal_absecon_channel      -0.19 -0.21 -0.18  -0.18  NJ coast + bays
+usgs_tidal_ocean_city           -0.17 -0.17 -0.16  -0.16  NJ coast + bays
+usgs_tidal_sea_isle             -0.35 -0.42 -0.33  -0.33  NJ coast + bays
+usgs_tidal_avalon               -0.26 -0.27 -0.22  -0.23  NJ coast + bays
+usgs_tidal_stone_harbor         -0.30 -0.30 -0.25  -0.26  NJ coast + bays
+usgs_tidal_cape_may_harbor      -0.31 -0.32 -0.29  -0.31  NJ coast + bays
+sss_great_bay                   -0.30 -0.40 -0.32  -0.32  NJ coast + bays
+sss_great_egg                   -0.17 -0.16 -0.16  -0.16  NJ coast + bays
+sss_cape_may                    -0.64 -0.67 -0.64  -0.67  NJ coast + bays
+usgs_tidal_waretown             -0.09 -0.12 -0.10  -0.11  NJ coast + bays
+usgs_tidal_pt_pleasant_canal     0.09  0.02  0.08   0.07  NJ coast + bays
+usgs_tidal_manasquan_pp         -0.36 -0.39 -0.36  -0.36  NJ coast + bays
+sss_great_kills                 -0.07 -0.04 -0.09  -0.13        NY harbor
+sss_arthur_kill_mouth            0.07  0.09  0.05   0.02        NY harbor
+sss_narrows_si                  -0.06 -0.04 -0.07  -0.11        NY harbor
+sss_narrows_bkln                 0.02  0.03  0.00  -0.04        NY harbor
+usgs_tidal_keansburg            -0.55 -0.52 -0.56  -0.60        NY harbor
+usgs_tidal_south_amboy          -0.10 -0.07 -0.12  -0.15        NY harbor
+usgs_tidal_newark_bay           -0.24 -0.18 -0.24  -0.28        NY harbor
+noaa_battery                    -0.18 -0.10 -0.16  -0.21        NY harbor
+noaa_bergen_point               -0.08 -0.02 -0.08  -0.12        NY harbor
+Delaware         n 16  run3: RMSE 0.224 mean -0.14  2.x: RMSE 0.209 mean -0.16  nj30: RMSE 0.235 mean -0.16  nj30c: RMSE 0.253 mean -0.19
+NJ coast + bays  n 22  run3: RMSE 0.327 mean -0.22  2.x: RMSE 0.340 mean -0.24  nj30: RMSE 0.322 mean -0.21  nj30c: RMSE 0.326 mean -0.22
+NY harbor        n  9  run3: RMSE 0.216 mean -0.13  2.x: RMSE 0.191 mean -0.09  nj30: RMSE 0.220 mean -0.14  nj30c: RMSE 0.246 mean -0.18
+ALL              n 47  run3: RMSE 0.276 mean -0.18  2.x: RMSE 0.276 mean -0.19  nj30: RMSE 0.277 mean -0.18  nj30c: RMSE 0.289 mean -0.20
+
+changed by > 0.05 m against run 3 (nj30c): better {'usgs_tidal_murderkill_frederica': -0.07, 'usgs_tidal_sea_bright': -0.06} | worse {'sss_narrows_si': 0.05, 'usgs_tidal_keansburg': 0.05, 'usgs_tidal_south_amboy': 0.05, 'sss_great_kills': 0.06, 'noaa_lewes': 0.08, 'usgs_tidal_murderkill_bowers': 0.09, 'usgs_tidal_christina_newport': 0.1}
+
+2. TIDE, quick look
+                      obs_m  to_h  R run3  high run3  R 2.x  high 2.x  R nj30  high nj30  R nj30c  high nj30c
+murderkill_frederica   0.25  38.0    0.45      -0.26   0.47     -0.29    0.88      -0.12     0.96       -0.16
+christina_newport      1.24  38.0    0.51      -0.54   0.66     -0.45    0.75      -0.38     0.77       -0.39
+greenwich              1.17  27.9    0.65      -0.35   1.05     -0.18    0.96      -0.20     0.99       -0.22
+sluice_creek           0.75  38.0    0.69      -0.38   0.24     -0.50    1.40      -0.21     1.51       -0.22
+new_castle             1.43  38.0    0.83      -0.13   0.76     -0.13    0.92      -0.16     0.95       -0.16
+christina_wilmington   1.45  38.0    0.89      -0.25   0.91     -0.24    0.89      -0.24     0.93       -0.25
+burlington             1.90  38.0    0.90      -0.28   1.03     -0.19    0.86      -0.34     0.87       -0.34
+philadelphia           1.55  38.0    0.91      -0.28   0.98     -0.22    0.89      -0.30     0.91       -0.31
+battery                1.49  38.0    0.91      -0.16   0.93     -0.19    0.91      -0.20     0.91       -0.20
+marcus_hook            1.47  38.0    0.91      -0.17   0.90     -0.21    0.89      -0.20     0.92       -0.21
+newbold                2.05  38.0    0.92      -0.21   1.03     -0.16    0.85      -0.29     0.87       -0.30
+newark_bay             1.61  38.0    0.92      -0.13   0.93     -0.16    0.94      -0.16     0.94       -0.15
+south_amboy            1.60  38.0    0.93      -0.18   0.93     -0.20    0.93      -0.21     0.94       -0.20
+atlantic_city          1.24  38.0    0.93      -0.12   0.94     -0.11    0.93      -0.12     0.93       -0.12
+bergen_point           1.57  38.0    0.93      -0.21   0.95     -0.18    0.94      -0.18     0.95       -0.18
+waretown               0.26  38.0    0.94      -0.14   0.93     -0.15    0.95      -0.14     0.95       -0.14
+sandy_hook             1.49  38.0    0.95      -0.26   0.95     -0.26    0.95      -0.26     0.95       -0.26
+delaware_city          1.43  38.0    0.97      -0.11   1.00     -0.11    0.93      -0.13     0.97       -0.14
+lewes                  1.05  38.0    0.97      -0.15   1.01     -0.23    0.94      -0.14     1.01       -0.23
+absecon_creek          0.98  27.9    0.98      -0.34   1.01     -0.31    0.99      -0.34     0.99       -0.34
+absecon_channel        1.12  27.9    0.98      -0.43   0.95     -0.47    1.00      -0.43     1.00       -0.43
+barnegat_light         0.61  37.9    0.99      -0.26   0.99     -0.25    1.06      -0.22     1.06       -0.22
+cape_may               1.25  38.0    1.00      -0.23   1.03     -0.30    0.98      -0.24     1.03       -0.30
+reedy_point            1.36  38.0    1.01      -0.06   1.03     -0.08    0.96      -0.08     1.00       -0.10
+ship_bottom            0.46  27.9    1.01      -0.29   0.94     -0.31    1.03      -0.29     1.02       -0.29
+shark_river            1.31  27.9    1.02      -0.32   1.02     -0.33    1.02      -0.32     1.02       -0.32
+keansburg              1.51  27.9    1.03      -0.34   1.02     -0.34    1.03      -0.33     1.03       -0.33
+brandywine_shoal       1.25  36.0    1.03      -0.11   1.07     -0.14    1.00      -0.12     1.06       -0.16
+stone_harbor           1.03  27.9    1.06      -0.44   1.05     -0.44    1.10      -0.42     1.10       -0.42
+sea_isle               0.99  27.9    1.06      -0.42   0.83     -0.48    1.08      -0.41     1.08       -0.41
+ship_john_shoal        1.40  38.0    1.07      -0.13   1.11     -0.11    1.03      -0.13     1.09       -0.15
+manasquan_pp           1.17  27.9    1.08      -0.19   1.05     -0.22    1.08      -0.20     1.08       -0.20
+tuckerton              0.75  27.9    1.09      -0.35   1.27     -0.28    1.11      -0.34     1.11       -0.34
+inside_thorofare       1.06  27.9    1.11      -0.33   1.15     -0.38    1.13      -0.31     1.13       -0.31
+bivalve                1.48  27.9    1.11      -0.11   1.17     -0.10    1.09      -0.12     1.13       -0.14
+sea_bright             1.11  27.9    1.17      -0.21   1.07     -0.28    1.17      -0.21     1.17       -0.21
+murderkill_bowers      1.08  38.0    1.21       0.04   1.28      0.03    1.12      -0.03     1.19       -0.08
+
+not scored (13): sss_great_kills (storm sensor); sss_arthur_kill_mouth (storm sensor); sss_narrows_si (storm sensor); sss_narrows_bkln (storm sensor); usgs_stormtide_sea_bright (storm sensor); mantoloking (observed range 0.10 m); ocean_city (record too short); avalon (record too short); cape_may_harbor (record too short); sss_great_bay (storm sensor); sss_great_egg (storm sensor); sss_cape_may (storm sensor); pt_pleasant_canal (observed range 0.17 m)
+
+37 gauges; 37 have a value in every run, used below
+TIDE SCORE run3: mean |R - 1| = 0.108; within 10 %: 26 of 37; mean high-water error -0.24 m
+TIDE SCORE 2.x: mean |R - 1| = 0.115; within 10 %: 26 of 37; mean high-water error -0.24 m
+TIDE SCORE nj30: mean |R - 1| = 0.087; within 10 %: 25 of 37; mean high-water error -0.23 m
+TIDE SCORE nj30c: mean |R - 1| = 0.085; within 10 %: 28 of 37; mean high-water error -0.24 m
+2.x: range further from observed than run3 by > 0.05: sluice_creek +0.45, tuckerton +0.19, sea_isle +0.11, murderkill_bowers +0.07, new_castle +0.07, bivalve +0.05
+2.x: high water further from observed than run3 by > 0.05: sluice_creek +0.12, lewes +0.08, cape_may +0.07, sea_bright +0.07, sea_isle +0.06, inside_thorofare +0.05
+nj30: range further from observed than run3 by > 0.05: sluice_creek +0.08, newbold +0.07
+nj30: high water further from observed than run3 by > 0.05: newbold +0.09, burlington +0.05
+nj30c: range further from observed than run3 by > 0.05: sluice_creek +0.19
+nj30c: high water further from observed than run3 by > 0.05: newbold +0.09, lewes +0.08, cape_may +0.07, burlington +0.06
+
+3. MARKS, peak level of the cells within 100 m (NOT the published score)
+163 of 163 marks have a wet cell in every run; run3: none near 0, RMSE 0.346 mean -0.150  2.x: none near 0, RMSE 0.391 mean -0.166  nj30: none near 0, RMSE 0.348 mean -0.152  nj30c: none near 0, RMSE 0.356 mean -0.177
+nj30c - run3 level: median -0.037, p5 -0.063, p95 +0.044 m; |change| > 0.10 m:
+         obs  run3   2.x  nj30  nj30c
+hwm_id                               
+6064    3.60  3.32  3.39  3.53   3.50
+6246    3.32  3.34  3.39  3.49   3.46
+6380    3.32  3.33  3.38  3.48   3.45
+6561    2.19  2.21  1.93  1.92   1.90
+wet near the mark in only one of the two: none

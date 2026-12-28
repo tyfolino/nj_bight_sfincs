@@ -1,0 +1,12 @@
+['b', 'res', 'usgs_nj_ne6county_2024', 'usgs_nj_sdl5_2014_2014', 'usgs_ny_cmpg_2013_2013', 'taken_by_R2'] (455, 1018)
+mapped water polygons 1 | refused pixels dry in 2024, water in 2014: 14398 m2; patches > 200 m2: [(14277, 1)]
+largest: x 581355-581887 y 4509625-4509703 area 14277 m2, ground p5/50/95 [1.6  1.74 2.65], below MHHW+0.3: 7
+   x 581355 canal y 4509678-4509701 (24 m wide) 2014 -1.27 2024 med 2.23 min 2.15
+   x 581415 canal y 4509670-4509696 (27 m wide) 2014 -1.27 2024 med 1.72 min 1.65
+   x 581475 canal y 4509664-4509690 (27 m wide) 2014 -1.27 2024 med 1.71 min 1.68
+   x 581535 canal y 4509657-4509684 (28 m wide) 2014 -1.27 2024 med 1.76 min 1.43
+   x 581595 canal y 4509651-4509678 (28 m wide) 2014 -1.27 2024 med 1.66 min 1.61
+   x 581655 canal y 4509645-4509672 (28 m wide) 2014 -1.27 2024 med 1.91 min 1.73
+   x 581715 canal y 4509640-4509666 (27 m wide) 2014 -1.27 2024 med 1.67 min 1.46
+   x 581775 canal y 4509634-4509659 (26 m wide) 2014 -1.27 2024 med 1.40 min 1.19
+   x 581835 canal y 4509626-4509653 (28 m wide) 2014 -1.27 2024 med 2.55 min 2.46

@@ -72,7 +72,8 @@ class TestNj3Domain(unittest.TestCase):
     def test_every_older_domain_unpadded(self):
         padded = [n for n, d in domain.DOMAINS.items() if d.frame_pad_cells]
         # the nj3r_bed* domains = nj3r's mesh
-        self.assertEqual(padded, ["nj3", "nj3r", "nj3r_bed2012", "nj3r_bed2012b", "nj3r_bed2012c", "nj30"])
+        self.assertEqual(padded, ["nj3", "nj3r", "nj3r_bed2012", "nj3r_bed2012b", "nj3r_bed2012c", "nj30",
+                                  "nj30_bed2012", "nj30_bed2026"])
 
 
 class TestNj3rDomain(unittest.TestCase):
@@ -118,8 +119,7 @@ class TestNj30Domain(unittest.TestCase):
     """nj30 (2026-12-22): nj3r's rules on the rebuilt beds. Only what the rebuild makes may differ."""
 
     REBUILT = {"name", "region", "refinement", "edge_closed_below_tif", "snapwave_footprint_ll", "obs_gauges",
-               "coarse_elevation_list", "gate_elevation_list", "building", "n_waterlevel_support",
-               "boundary_arms"}  # fmt: skip
+               "coarse_elevation_list", "gate_elevation_list", "boundary_arms", "waterlevel_line"}  # fmt: skip
 
     def test_only_the_rebuilt_inputs_differ_from_nj3r(self):
         import dataclasses
@@ -127,22 +127,27 @@ class TestNj30Domain(unittest.TestCase):
         a, b = domain.DOMAINS["nj3r"], domain.DOMAINS["nj30"]
         self.assertEqual({f.name for f in dataclasses.fields(a) if getattr(a, f.name) != getattr(b, f.name)}, self.REBUILT)
 
-    def test_only_the_ocean_arms_maximum_moved(self):
-        """Same forced line, smaller cells off Monmouth (user 2026-12-24); nj3r keeps its own bracket."""
-        import dataclasses
-
+    def test_the_arms_brackets_are_nj3rs_but_the_ocean_maximum(self):
+        """Smaller cells off Monmouth (user 2026-12-24); nj3r keeps its own bracket."""
         old, new = domain.DOMAINS["nj3r"].boundary_arms, domain.DOMAINS["nj30"].boundary_arms
         self.assertEqual([a.name for a in old], [a.name for a in new])
         for a, b in zip(old, new):
             if a.name == "ocean":
                 self.assertEqual((a.min_cells, a.max_cells), (3_100, 3_650))
-                self.assertEqual(b, dataclasses.replace(a, max_cells=3_850))
+                self.assertEqual((b.min_cells, b.max_cells), (3_100, 3_850))
             else:
-                self.assertEqual(a, b)
+                self.assertEqual((a.min_cells, a.max_cells), (b.min_cells, b.max_cells))
+
+    def test_the_line_is_nj3rs_but_the_shore_end(self):
+        """The shore end moved 3 km down the beach from Cape Henlopen (user 2026-12-27): nothing else on the line moves."""
+        old, new = (domain.read_waterlevel_line(domain.DOMAINS[d].waterlevel_line) for d in ("nj3r", "nj30"))
+        self.assertEqual([v[0] for v in old[:2]], ["cape_henlopen", "sp_7171"])
+        self.assertEqual([v[0] for v in new[:2]], ["cape_henlopen", "cape_rejoin"])
+        self.assertEqual(old[2:], new[2:])
 
     def test_it_never_reads_nj3rs_mesh_bed_or_rebuilt_design_files(self):
         b = domain.DOMAINS["nj30"]
-        for f in (b.region, b.refinement, b.edge_closed_below_tif, b.snapwave_footprint_ll[0][1]):
+        for f in (b.region, b.refinement, b.waterlevel_line, b.edge_closed_below_tif, b.snapwave_footprint_ll[0][1]):
             self.assertEqual(Path(f).parent, domain.DATA / "nj30_design", f)
         for e in (*b.gate_elevation_list, b.coarse_elevation_list[0]):
             self.assertIn("bed_rules_nj30/", e["elevation"])

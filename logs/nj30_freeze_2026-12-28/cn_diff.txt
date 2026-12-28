@@ -1,0 +1,7 @@
+srun: job 66005491 queued and waiting for resources
+srun: job 66005491 has been allocated resources
+{'smax': (7591091,), 'seff': (7591091,), 'ks': (7591091,)} faces 7591091 active 6812933
+smax 174 among the 599 flags 174 | registered [0.029 0.067 0.107 0.244 0.325 0.397 0.708 0.889] nj30c [0.]
+seff 174 among the 599 flags 174 | registered [0.029 0.067 0.107 0.244 0.325 0.397 0.708 0.889] nj30c [0.]
+ks 169 among the 599 flags 169 | registered [360.] nj30c [0.]
+box x 492051-492689 y 4291546-4294376; active 174; land above 0.8 m anywhere in the cell: 171

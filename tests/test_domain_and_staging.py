@@ -552,6 +552,10 @@ class TestWaterlevelSupportOverride(_DomainEnv):
             "nj3r_bed2012b": 3,
             # the same, with the fixed chart-depth rule (12-21)
             "nj3r_bed2012c": 3,
+            # Model 3.0's frozen mesh (12-28) and its 2012 bed: the same three; the arms force from 561.
+            "nj30": 3,
+            "nj30_bed2012": 3,
+            "nj30_bed2026": 3,
             # Model 2.1.0 final beds (11-30): nj2w_bed2012 / nj2w_bed2026 with face z from the
             # final bed tables — same mask and line, so the same three.
             "nj2w_bed2012_final": 3,
@@ -1384,8 +1388,8 @@ class TestBuilding(_DomainEnv):
         must be added deliberately. nj2 (Model 2.0) was building 2026-11-14..15 and froze
         2026-11-15 (premier.NJ2). nj3 (Model 3.0) is building since 2026-12-17; nj3r (the
         rule-built 3.0 grid) was building 2026-12-19..20 and froze 2026-12-20 (premier.NJ3R).
-        nj30 (its rebuild with the 12-22 fixes) is building since 2026-12-22."""
-        self.assertEqual(set(self._bld()), {"nj3", "nj30"})
+        nj30 (its rebuild) was building 2026-12-22..28 and froze 2026-12-28 (premier.NJ30)."""
+        self.assertEqual(set(self._bld()), {"nj3"})
 
     def test_one_state_at_a_time(self):
         for name, dom in domain.DOMAINS.items():
@@ -1413,8 +1417,6 @@ class TestBuilding(_DomainEnv):
         import json
 
         for name, dom in self._bld().items():
-            if name == "nj30" and not dom.region.exists():
-                continue  # its rebuild job writes it (logs/rebuild_nj30_2026-12-22)
             ring = json.loads(dom.region.read_text())["features"][0]["geometry"]
             self.assertGreater(len(ring["coordinates"][0]), 5, f"{name}: a rectangle")
 

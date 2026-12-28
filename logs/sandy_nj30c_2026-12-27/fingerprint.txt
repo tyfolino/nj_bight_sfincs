@@ -1,0 +1,2 @@
+(model_dir: 'Path | str') -> 'DomainFingerprint'
+faces=7591091 boundary_edges=4416 sha(z,mask)=2f497edad49b9b1b

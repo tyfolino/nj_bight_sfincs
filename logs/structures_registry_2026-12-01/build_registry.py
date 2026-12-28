@@ -30,6 +30,7 @@ SRC = {
     "K2012": V4 / "sfincs_overpeck_open_elizabeth_rahway_keansburg_2012crest.weir",
     "M26SHUT": V4 / "sfincs_modern_elizabeth_rahway_portmonmouth_ground.weir",
     "PVSC": HERE.parent / "pvsc_picker_2026-12-03" / "pvsc_floodwall_2026-12-14.weir",
+    "FAIR": HERE.parent / "fairmount_dam_2026-12-27" / "fairmount_dam.weir",
 }
 DRN = {
     "cohansey_bacons_neck_gate_checkvalve": S / "cohansey_bacons_neck_gate_checkvalve.drn",
@@ -148,6 +149,8 @@ add("seabright_seawall_club_frontage_ground", "any", "both", "both", "", "CLUB",
     status="rejected", note="variant built 11-23; user 11-24 kept the club gap OPEN")
 NWB = "north_wildwood_beachfront_bulkhead_2nd_16th_ave_2026bed"
 add(NWB, "any", "2026", "both", "P26,NW", "P26", [NWB])
+# Fairmount Dam (user 12-27); its rows in registry.csv / variants.csv / lines.geojson were appended by hand on 12-28
+add("fairmount_dam_PA00897", "any", "both", "both", "", "FAIR", ["fairmount_dam_PA00897"], note="coefficient 1.2, not 0.6")
 
 
 def write_variant(v):

@@ -28,6 +28,16 @@ data/*/*
 !data/nj3r_design/region_nj3r.geojson
 !data/nj3r_design/wave_band_nj3r.geojson
 !data/nj3r_design/snapwave_area_nj3r.geojson
+# nj30 (2026-12-28): the frozen 3.0 mesh's own small design inputs (the refinement, the tif and the weir files stay out)
+!data/nj30_design/README.md
+!data/nj30_design/MD5SUMS
+!data/nj30_design/waterlevel_line_nj30.csv
+!data/nj30_design/mask_cape_3km.csv
+!data/nj30_design/inflows_nj30.csv
+!data/nj30_design/table_s1_nj30.csv
+!data/nj30_design/region_nj30.geojson
+!data/nj30_design/region_nj30_cape.geojson
+!data/nj30_design/snapwave_area_nj30.geojson
 !data/quadtree/*.geojson
 !data/wavemakers_v3/*.geojson
 !data/wavemakers_v3/*.csv

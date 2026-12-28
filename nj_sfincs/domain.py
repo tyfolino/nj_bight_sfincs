@@ -3900,9 +3900,12 @@ def _nj30_gauge(g: ObsGauge) -> ObsGauge:
 # nj3r's rules, re-run on the new beds (sloping rivers if the river test supports them, lakes at their own level, bridge
 # decks lowered to the final channel), plus the 100 m waterfront buffer, the smoothed 25 m coastal band and New Castle's
 # gauge point. A new name, so nj3r and its runs stay checkable. Forced line, wave band, inflows and discharge are nj3r's
-# files: the rebuild REFUSES if its own copies differ. `building` until the user decides the freeze: then
-# building=False, n_waterlevel_support=3, premier.NJ30 = the fingerprint in the job's accept.txt.
-# Built by logs/rebuild_nj30_2026-12-22/ into data/nj30_design/ and bed_rules_nj30/.
+# files: the rebuild REFUSES if its own copies differ. Built by logs/rebuild_nj30_2026-12-22/ into data/nj30_design/ and
+# bed_rules_nj30/. FROZEN 2026-12-28 (user; logs/nj30_freeze_2026-12-28/README.md) with ONE edit after the rebuild:
+#   the forced line's shore end 3 km down the Atlantic beach from Cape Henlopen (user 12-27; at the headland tip the
+#   forced level pumped a false 13.8 m/s jet, logs/henlopen_2026-12-27/). Declared in `waterlevel_line` and `region`
+#   (= the rule's region + the strip); on the mesh it is 599 mask flags, data/nj30_design/mask_cape_3km.csv.
+# 🔴 A new build from the rules is not known to give those flags cell for cell: compare it with the frozen mask.
 _NJ30 = DATA / "nj30_design"
 _NJ30_BED25 = Path("/scratch/tpj8/nj_bight_sfincs_data/bed_rules_nj30/bed25/bed25_min_lower.tif")
 #: v4's bracket was 3,100-3,650.
@@ -3910,7 +3913,8 @@ NJ30_OCEAN_MAX_CELLS = 3_850
 NJ30 = replace(
     NJ3R,
     name="nj30",
-    region=_NJ30 / "region_nj30.geojson",
+    region=_NJ30 / "region_nj30_cape.geojson",
+    waterlevel_line=_NJ30 / "waterlevel_line_nj30.csv",
     refinement=_NJ30 / "refinement_nj30.geojson",
     edge_closed_below_tif=_NJ30 / "fill_level_nj30.tif",
     snapwave_footprint_ll=(
@@ -3926,17 +3930,41 @@ NJ30 = replace(
         {"elevation": str(DATA / "elevation_v4" / "gmrt_v4.tif")},
     ),
     gate_elevation_list=({"elevation": str(_NJ30_BED25)},),
-    # nj3r's arms, the ocean one with a higher maximum (user 2026-12-24): the same line, but part of it off Monmouth now
-    # has 25 m cells instead of 50 m, so 3,666 forced cells (nj3r 3,516). logs/rebuild_nj30_2026-12-22/boundary_check.py
-    boundary_arms=tuple(
-        replace(a, max_cells=NJ30_OCEAN_MAX_CELLS) if a.name == "ocean" else a
-        for a in NJ3R.boundary_arms
-    ),
-    n_waterlevel_support=None,  # nj3r's 3, declared again at the freeze (a building domain has no mesh to count on)
-    building=True,
+    # nj3r's arms cut on nj30's own line, the ocean one with a higher maximum (user 2026-12-24): part of it off Monmouth
+    # now has 25 m cells instead of 50 m, so 3,666 forced cells (nj3r 3,516). logs/rebuild_nj30_2026-12-22/boundary_check.py
+    boundary_arms=waterlevel_line_arms(
+        _NJ30 / "waterlevel_line_nj30.csv",
+        32618,
+        tuple((n, first, _V4_LINE_ARM[n].why) for n, first in _NJ2_SEA_SECTIONS),
+        corridor_m=_V4_LINE_CORRIDOR_M,
+        counts={
+            a.name: (a.min_cells, NJ30_OCEAN_MAX_CELLS if a.name == "ocean" else a.max_cells)
+            for a in NJ3R.boundary_arms
+            if a.line and a.name in dict(_NJ2_SEA_SECTIONS)
+        },
+    )
+    + tuple(a for a in NJ3R.boundary_arms if a.name not in dict(_NJ2_SEA_SECTIONS)),
+    n_waterlevel_support=3,  # the BASE (NOAA) selection: Battery, Atlantic City, Cape May, as nj3r. Arms force from 561.
+    building=False,  # FROZEN 2026-12-28 — premier.NJ30 (7591091 / 4416 / 24fc07325316bd57)
 )
-# At the freeze also: NJ30_BED2012 / NJ30_BED2026 = replace(NJ30, name="nj30_bed2012", mesh_key="nj30",
-# face_z_from="_subgrid_nj30_2012"), as nj3r_bed2012c (a building domain may not share a mesh_key).
+
+#: MODEL 3.0, 2012 bed: nj30 with face z = the 2012 rule bed's subgrid MEAN ground (``_subgrid_nj30_2012``). Same mesh,
+#: mask and counts; the sha is the only tell. NJ30_BED2026 is its twin.
+NJ30_BED2012 = replace(
+    NJ30,
+    name="nj30_bed2012",
+    mesh_key="nj30",
+    face_z_from="_subgrid_nj30_2012",
+)
+
+#: MODEL 3.0, December 2026 bed: the same mesh, face z from the 2026 rule tables, Long Slip (Hoboken) filled
+#: (logs/bed2026_finish_2026-12-28/). Its tables were built without the ground rasters.
+NJ30_BED2026 = replace(
+    NJ30,
+    name="nj30_bed2026",
+    mesh_key="nj30",
+    face_z_from="_subgrid_nj30_2026",
+)
 
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
 # The harbour CSI-dip test (logs/csi_dip_design_2026-11-22/README.md): nj2w's mesh + 2012 bed + weirs, but 1.1.0's
@@ -4029,6 +4057,8 @@ DOMAINS: dict[str, Domain] = {
         NJ3R_BED2012B,
         NJ3R_BED2012C,
         NJ30,
+        NJ30_BED2012,
+        NJ30_BED2026,
         NJ2W_OLDCUT,
         NJ2W_OLDCUT_BED2012,
     )

@@ -1,0 +1,8 @@
+srun: job 66003945 queued and waiting for resources
+srun: job 66003945 has been allocated resources
+product EPSG:32618 nodata nan window Window(col_off=50475, row_off=9562, width=300, height=50)
+taken: 1796 px = 16164 m2; ground p5/50/95 [1.61 1.76 2.71] | other refused dry patches in the window: [36, 18, 9, 9]
+r7_crossings.tif nodata nan cleared 8 px
+r7_crossings_src.tif nodata 0.0 cleared 8 px
+changed pixels 1796 = 16164 m2; change p5/50/95 [0.78 2.87 4.05]
+inside the fill, final bed: before p5/50/95 [-1.24 -1.14  1.15] after [1.61 1.76 2.71] | still below 0.7 m: 0 px, from sources {}

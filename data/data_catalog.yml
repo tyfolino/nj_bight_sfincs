@@ -2507,6 +2507,22 @@ naccs_sandy_nj3r:
       shallow (< 8 m open coast) points dropped, MSL(1992)->NAVD88 from VDatum's grids (Sandy Hook anchor -0.004 m).
       246 support points. logs/nj3r_first_runs_2026-12-20/build_naccs_boundary_nj3r.py (2026-12-20).
 
+naccs_sandy_nj30:
+  data_type: GeoDataset
+  uri: gtsm/naccs_sandy_nj30.nc
+  driver:
+    name: geodataset_xarray
+    options: {}
+  metadata:
+    category: ocean
+    crs: 4326
+    unit: m+NAVD88
+    source: >-
+      NACCS/CHS ADCIRC storm 001 (Sandy) for nj30 (Model 3.0, frozen 2026-12-28): naccs_sandy_nj3r's rule rerun on the
+      line with its shore end 3 km down the beach (249 save points), then interpolated along the ocean line, one point
+      per 500 m with a 2.5 km running mean; the inlet, river and canal sections keep their save points. 561 support
+      points. logs/boundary_levels_2026-12-27/ (select_points.py, smooth_levels.py --catalog).
+
 # ── MODEL 2.0, 2026 BED (nj2_bed2026; logs/nj2_bed2026_2026-11-14/README.md, added 2026-11-17) ──────────────
 # Keys build_nj2_2026.slurm's recipe reads. The first four are WRITTEN BY that job (P1-P5) and do not exist
 # until it runs; the rest exist now. The 2012 bed reads none of these.
