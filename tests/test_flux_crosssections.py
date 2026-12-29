@@ -95,8 +95,8 @@ class TestStagingCopiesTheDomainFile(unittest.TestCase):
                 Path(d) / "sfincs.inp"
             ).read_text()
 
-    def test_v4_premier_domain_unchanged(self):
-        crs, inp = self._staged("v4_refreeze_swz_v11")
+    def test_a_domain_without_its_own_uses_the_shared_file(self):
+        crs, inp = self._staged("v1_monmouth")
         self.assertEqual(crs, SHARED.read_bytes())
         self.assertIn("crsfile", inp)
 

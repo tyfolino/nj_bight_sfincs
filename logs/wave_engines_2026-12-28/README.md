@@ -46,3 +46,22 @@ Limits: one storm window, resumed waves-on cuts (compare them with each other), 
 - **Trial** (`out/smoke.txt`; one hour from the waves-off Sandy's hour-30 restart file, 32 threads each): `ours_trim` and `newflux` both finish and read the restart file; 5813 levee links as predicted; peak memory 33 and 58 GB.
   Two wave calls: 107 s with the trimmed area on our engine, 288 s with the full area on the newer one (area and engine both differ, so not a speed comparison).
 - **Job 66011113**, submitted 12-28 12:02, limit 30 h. It has no mid-cut restart: a preemption repeats the cut it was in; finished cuts are kept.
+
+## Results (66011113, 12-28 14:25 - 12-29 03:15, hal0360, 12 h 50, no restart; `out/read_cuts.txt`, `check_choice.py` -> `out/check_choice.txt`)
+**CHOSEN: `newflux`** = `up-2c4301b6-seeds-swomp-flux-1-gf11`, full wave area. It is the only full-area engine that is clean in both of its runs, so the trimmed area (the fallback) is not needed.
+
+| cut | false waves (> 11 m) in the Delaware | gauge peak RMSE, m (n 47) | Delaware / NJ coast + bays / NY harbor | marks RMSE, m (n 163, cell level within 100 m) |
+|---|---|---|---|---|
+| waves off | - | 0.289 | 0.254 / 0.326 / 0.246 | 0.356 |
+| `ours` | 6,426 cells at hour 47, 262 at 48 | 0.231 | 0.221 / 0.245 / 0.210 | 0.323 |
+| `ours_null` | 234 at 48, 3,389 at 49 | 0.263 | 0.331 / 0.222 / 0.212 | 0.324 |
+| `ours_trim` | clean | 0.241 | 0.249 / 0.247 / 0.211 | 0.321 |
+| `new` | up to 95 m, 7 of the hours | 0.296 | 0.256 / 0.349 / 0.210 | 0.337 |
+| **`newflux`** | **clean** (never above 7 m there) | 0.245 | 0.256 / 0.248 / 0.213 | **0.260** |
+| `newflux_null` | clean | 0.245 | 0.256 / 0.248 / 0.213 | 0.260 |
+
+- **The null twin is a different run** (one hour: 16 % of levels identical, p99.9 4 mm), so the equal scores mean a stable engine, not a dead switch. Upstream without our flux fix (`new`) is the worst of all.
+- **Gauges do not separate `newflux` from `ours_trim`** (0.245 against 0.241; 8 gauges better by over 2 cm, 10 worse of 47). **Marks lean to `newflux`:** 0.260 against 0.321, paired -0.055 m, 95 % CI [-0.147, +0.013], so not proven; without 6121-6124 0.252 against 0.285. Mark 6122: 0.89 waves off, 1.26 trimmed, 2.96 `newflux`, observed 3.14; 6124 is now too high (4.12 against 3.20).
+- **It runs high on the ocean front and in some inlets:** Atlantic City +0.56 m (+0.42 with waves off), Point Pleasant Canal +0.46, Sea Bright storm-tide +0.34, Barnegat Light +0.27.
+- Not tested: the engine's own long-wave breaking default (`gammaig` 0.7 against our 0.2) may be part of the gain; another random draw.
+- The waves cost 23 % of the run time; the full area costs about the same on both engines.

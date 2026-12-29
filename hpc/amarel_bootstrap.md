@@ -149,7 +149,7 @@ $MM run -n sfincs pip install -e . --no-deps   # --no-deps: conda already has nu
 
 ### Notebooks are committed rendered
 There is no nbstripout filter (removed 2026-09-30, `.gitattributes`): notebooks are committed
-with their outputs so they read on GitHub (`hpc/push_rendered_notebook.sh`). Do not install
+with their outputs so they read on GitHub (the helper script was retired 2026-12-28). Do not install
 one — it would silently strip every rendered notebook on `git add`.
 
 Gotcha chain we hit (now baked into `environment.yml`, kept here for the record):

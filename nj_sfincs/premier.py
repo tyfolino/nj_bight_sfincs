@@ -84,8 +84,6 @@ PREMIER_NAME = "naccs-premier"
 MODEL_VERSION = "2.0.0"
 #: Domains whose premier is not PREMIER_NAME.
 PREMIER_ARMS = {
-    "v4_refreeze_swz": "p4-premier",
-    "v4_refreeze_swz_v11": "p4-premier+weir-elizabeth-rahway",
     # 2.0.1 (Sea Bright seawall weir adopted, user 2026-11-27), 2012 bed: job 64341533's shipping
     # run. The 2.0.0 runs (64003605 / 64003606) were retired 2026-11-29 (OneDrive copies).
     "nj2w_bed2012": "p4-premier+struct-cohansey-checkvalve+weir-dikes-levees+weir-seabright",
@@ -143,107 +141,8 @@ class DomainFingerprint:
 #: eHydro inlet carve.
 V1_MONMOUTH = DomainFingerprint(547408, 1635, "45f4f74ca9a2347d")
 
-#: v1_5_raritan at mask_zmin = -10 m. Frozen 2026-08-14 from
-#: ``data/frozen_mesh_v1_5_raritan_z10`` (mesh_key ``v1_5_raritan_z10``).
-#:
-#: ⚠️ ``v1_5_raritan_z15`` will SHARE this mesh_key and differ from this fingerprint ONLY
-#: IN THE SHA — identical face and boundary-edge counts, because it is staged from this
-#: same mesh by ``scripts/setup_boundary_depth.py``, which re-derives the mask on a copy.
-#: You cannot tell the two apart by counting anything.
-V1_5_RARITAN_Z10 = DomainFingerprint(696230, 1652, "2a23667dd16e449c")
 
-#: The fingerprint each registered domain MUST have. Keyed by ``domain.Domain.name``, so
-#: ``NJ_DOMAIN`` selects both the geography and the identity check in one move and the two
-#: cannot drift apart.
-#:
-#: A domain with no entry here audits "UNRECOGNISED" — an unimplemented feature that reads
-#: exactly like a real domain error, and therefore trains you to ignore the one alarm that
-#: matters. Register a domain's fingerprint BEFORE running anything on it.
-#: v2_barnegat — the archive's v1-plus-Barnegat-lobe domain, ported 2026-08-20 as a
-#: FROZEN score-only fixture (its five kept maps had no metrics.csv anywhere; see
-#: domain.py). Values verbatim from the archive's premier.py: the post-inlet-repair
-#: mask (2026-07-30). ⚠️ The archived ARM directories legitimately carry OTHER
-#: fingerprints — the pre-repair mask (below), bed-ehydro arms (a carve moves `z`),
-#: and the manahawkin-open bracket — so an audit of those dirs labels rather than
-#: matches. Nothing here may be staged or run; `frozen=True` refuses the build.
-V2_BARNEGAT = DomainFingerprint(1143357, 2164, "3b1356b9590c59ff")
-V2_BARNEGAT_PREMASK = DomainFingerprint(1143357, 2164, "9ccbab0bc7a9fc0d")
 
-#: v3 — the full Jersey shore, Raritan Bay -> Cape May + Delaware Bay wedge. RE-FROZEN
-#: 2026-08-31 (job 61095299, hal0121, adopted by `mv`): the 08-26 mesh was missing
-#: v1.5's bay-side refinement bands (`bay_fringe`, `shrewsbury_navesink`,
-#: `coastal_corridor` — dropped unrecorded from refinement_v3.geojson), so the bay
-#: margin ran at 50 m where v1.5 had 25 m and the two domains were NOT comparable
-#: there (STATUS 08-31). Bands restored VERBATIM (user). Runs on the 08-26 mesh
-#: (fingerprint 3312567/4010/ae28ac5ef3aeb599) are void by that decision.
-#: faces 3,412,470 · active 1,764,488 · mask==2 6,836 · outflow 1,961.
-#: 🔴 MASK REPAIR 2026-09-22 (same mesh, same counts, the sha is the only tell): 629
-#: edge faces outflow → wall — the Staten Island / Brooklyn–Rockaway shore, the Arthur
-#: Kill corner and the Raritan River cut (`Domain.mask_overrides`). Open, they drained
-#: ~40,000 m³/s at the peak (STATUS 09-21/22). outflow 1,961 → 1,332; active unchanged.
-#: Runs on the 08-31 mask are the `mask-drain-edge+…` dirs — the "before" record.
-V3_PRE_MASKWALL = DomainFingerprint(3412470, 4108, "5ad01a84978a87f8")
-V3 = DomainFingerprint(3412470, 4108, "1596ce1ecc71b374")
-#: v4 FROZEN 2026-09-28 (data/frozen_mesh_v4 → scratch; job 61979149, 4 h 39): v3 + Delaware
-#: Bay / river to Washington Crossing, the Raritan to Manville, Newark Bay; far banks
-#: computed; the drawn water-level line (7 arms); 16 px subgrid. faces 4,881,654 · active
-#: 3,974,165 · mask==2 4,482. Mask and z identical to the 09-27 trial build. Then 4 outflow
-#: faces at the Elizabeth River crossing walled (3 → 1, the 500 m inflow rule re-applied
-#: after that source was re-placed; user-approved, before any run) — the frozen sha
-#: 906aaba3ee450bb7 was never staged.
-#: 🔴 FLANK WALLS 2026-09-28 (user, after the +0/+2/+3 m gate read; same mesh, same counts,
-#: the sha is the only tell): 193 outflow faces → wall — every outflow face within 500 m of
-#: a forced line (`Domain.wall_outflow_near_forced_m`: Narrows ×2, Rockaway corner, KvK east,
-#: C&D, Henlopen end) and Cape Henlopen's Atlantic side (`wall_henlopen_atlantic`). Open,
-#: the flanks drained forced water at every level and the cape drained the +2 / +3 m bay.
-#: The gate runs on the earlier mask (experiments/v4/_pre_flankwall/) were deleted 2026-10-11;
-#: their rows stay in metrics.csv (reports/cleanup/deletion_manifest_2026-10-11.md).
-#: 🔴 DARBY CREEK WALLED 2026-09-29 (user, after the flank-walled gate read; same counts,
-#: the sha is the only tell): 5 outflow faces → wall in `wall_darby_creek`, one of them on
-#: the creek's CUDEM channel (z_zmin 0.53) — open, it drained the +2 / +3 m water.
-V4_PRE_FLANKWALL = DomainFingerprint(4881654, 4388, "231f92a24c972daf")
-V4_PRE_DARBY = DomainFingerprint(4881654, 4388, "c5d8c8d7837b8461")
-V4 = DomainFingerprint(4881654, 4388, "23ea65f8b81ee1bd")
-#: v4_hot / v4_hot_plus STAGED 2026-10-02 (jobs 62158162 / 62158163, setup_boundary_depth.py
-#: on data/frozen_mesh_v4 — no rebuild): v4 with its river arms trimmed at today's head of
-#: tide (A), or all but the Cohansey and Neshaminy (A+). Same mesh and counts as V4, the sha
-#: is the only tell. Active 3,974,165 → 3,963,414 (−10,751) / 3,965,133 (−9,032).
-V4_HOT = DomainFingerprint(4881654, 4388, "446d671cd97037ee")
-#: 🔴 v4_hot_plus RE-STAGED 2026-10-05 (job 62265873; user chose A+ the same day): the Maurice
-#: cut moved from the spliced line at lat 39.403 (~100 m INTO Union Lake, 61 faces of fake-pit
-#: bed) onto the dam crest, wall box `_V4_HOT_PLUS_RECUT`, the Maurice inflow 53 m below the
-#: spillway. Active 3,965,133 → 3,965,068. Runs on the old mask (`_pre_damcrest/`) deleted 2026-10-11;
-#: rows in metrics.csv.
-V4_HOT_PLUS_PRE_DAMCREST = DomainFingerprint(4881654, 4388, "207ae7f7f0b805ae")
-V4_HOT_PLUS = DomainFingerprint(4881654, 4388, "e5e9d8668fe29292")
-#: v4_hot_plus_walls STAGED 2026-10-05 (job 62280421, setup_boundary_depth.py; run B): A+ with
-#: the 10-05 edge audit's 11 leak walls (A1–A6, B1–B5; 47 outflow faces → active) and the
-#: Cape Henlopen gap B6 closed. Same mesh and counts; active 3,965,068 (as A+).
-V4_HOT_PLUS_WALLS = DomainFingerprint(4881654, 4388, "77b5eda1fcd51cf6")
-#: v4_refreeze — THE re-frozen v4 (user 2026-10-06): v4_hot_plus_walls + the Lewes ring edit
-#: (the edge ~250 m east onto the Lewes–Rehoboth Canal's east bank; wall_henlopen_atlantic
-#: x1 → 493,050). Same mesh and counts, the sha is the only tell. Predicted by the Lewes
-#: test staging 62283012 (active 3,965,068 → 3,965,303, +235); CONFIRMED by the template
-#: staging 62312113 (same sha, active 3,965,303, 61 sources; logs/refreeze_2026-10-06/v4_refreeze/).
-V4_REFREEZE = DomainFingerprint(4881654, 4388, "378014e154b4ff41")
-#: v4_refreeze_swz STAGED 2026-10-28 (scripts/setup_face_z.py, user; FINDINGS §63): v4_refreeze
-#: with the mesh's face z = the Phase 4 bed's subgrid mean ground on 3,936,632 active faces
-#: (28,671 on hydromt's −20 m volume floor kept), so SnapWave sees the bed the flow uses.
-#: Same mesh, mask and counts — the sha is the only tell.
-V4_REFREEZE_SWZ = DomainFingerprint(4881654, 4388, "90cc7468614a5814")
-#: v4_refreeze_swz_wk0 / _wk165 STAGED 2026-10-29 (setup_face_z.py, user): face z from each
-#: Wreck Pond breach bed, so SnapWave sees the breach. Against v4_refreeze_swz face z differs
-#: on 202 / 174 faces, all at Mantoloking (40.04–40.05 N) and Wreck Pond (40.14 N).
-V4_REFREEZE_SWZ_WK0 = DomainFingerprint(4881654, 4388, "9c525ca93e9ede73")
-V4_REFREEZE_SWZ_WK165 = DomainFingerprint(4881654, 4388, "68286d6ef7c3dd66")
-#: v4_refreeze_swz_bare STAGED 2026-10-30 (setup_face_z.py, user): face z from the same bed
-#: WITHOUT the building burn, so SnapWave crosses the blocks; the flow keeps them unless an arm
-#: drops them. Measures buildings in the waves (FINDINGS §55, §63 (h)).
-V4_REFREEZE_SWZ_BARE = DomainFingerprint(4881654, 4388, "aa543d5b17e5ed2c")
-#: v4_refreeze_swz_v11 STAGED 2026-11-06 (setup_face_z.py --from v4_refreeze_swz --bed _subgrid_v1_1c;
-#: logs/v1_1_premier_2026-11-06/setup_face_z.log): Model v1.1's domain, face z = the v1.1c flow bed's
-#: mean ground on 3,936,632 active faces; against v4_refreeze_swz face z differs on 15,746.
-V4_REFREEZE_SWZ_V11 = DomainFingerprint(4881654, 4388, "4bc97aae885f0aa4")
 #: nj2 FROZEN 2026-11-15 (J2 63919024 pass 1, hal0129, freeze 03:12 → 09:59;
 #: logs/nj2_freeze_2026-11-14/fingerprint_nj2.txt): MODEL 2.0's MESH — 1.1.0's domain + the
 #: Upper Bay, Kill van Kull, Hudson to 40.860 and the East River to Hell Gate COMPUTED, two
@@ -317,21 +216,16 @@ NJ30 = DomainFingerprint(7591091, 4416, "24fc07325316bd57")
 NJ30_BED2012 = DomainFingerprint(7591091, 4416, "2459049fb7d07f06")
 NJ30_BED2026 = DomainFingerprint(7591091, 4416, "bfaf7e64c26def02")
 
+#: Fingerprints of v1.5 to v4 (Models 1.x and earlier): docs/DOMAINS.md, and git show 5c86c59:nj_sfincs/premier.py.
+#: The fingerprint each registered domain MUST have. Keyed by ``domain.Domain.name``, so
+#: ``NJ_DOMAIN`` selects both the geography and the identity check in one move and the two
+#: cannot drift apart.
+#:
+#: A domain with no entry here audits "UNRECOGNISED" — an unimplemented feature that reads
+#: exactly like a real domain error, and therefore trains you to ignore the one alarm that
+#: matters. Register a domain's fingerprint BEFORE running anything on it.
 EXPECTED: dict[str, DomainFingerprint] = {
     "v1_monmouth": V1_MONMOUTH,
-    "v1_5_raritan": V1_5_RARITAN_Z10,
-    "v2_barnegat": V2_BARNEGAT,
-    "v3": V3,
-    "v4": V4,
-    "v4_hot": V4_HOT,
-    "v4_hot_plus": V4_HOT_PLUS,
-    "v4_hot_plus_walls": V4_HOT_PLUS_WALLS,
-    "v4_refreeze": V4_REFREEZE,
-    "v4_refreeze_swz": V4_REFREEZE_SWZ,
-    "v4_refreeze_swz_wk0": V4_REFREEZE_SWZ_WK0,
-    "v4_refreeze_swz_wk165": V4_REFREEZE_SWZ_WK165,
-    "v4_refreeze_swz_bare": V4_REFREEZE_SWZ_BARE,
-    "v4_refreeze_swz_v11": V4_REFREEZE_SWZ_V11,
     "nj2": NJ2,
     "nj2_bed2012": NJ2_BED2012,
     "nj2w": NJ2W,
@@ -352,51 +246,6 @@ EXPECTED: dict[str, DomainFingerprint] = {
 
 KNOWN = {
     V1_MONMOUTH: "v1_monmouth FROZEN (leak fixed, Shark inlet carved) — archive fixture",
-    V1_5_RARITAN_Z10: (
-        "v1_5_raritan z10 FROZEN 2026-08-14 — boundary out of Raritan Bay "
-        "(ocean + Narrows + Arthur Kill mouth), CoNED bed at Ward Point, Raritan discharge"
-    ),
-    V2_BARNEGAT: (
-        "v2_barnegat FROZEN (post inlet-mask repair 2026-07-30) — archive fixture, "
-        "score-only"
-    ),
-    V3: "v3 FROZEN 2026-08-26, NY edge + Raritan cut WALLED 2026-09-22 — full Jersey "
-    "shore, NACCS 224-point boundary (sha16 19f53cfd4cb804fb), 4 arms",
-    V4: "v4 FROZEN 2026-09-28, RETIRED 2026-10-15 (records in _retired/) — NJ coast + Delaware Bay/river + Raritan + Newark Bay, "
-    "drawn water-level line, NACCS 241-point boundary (sha16 4f020321d32076d7)",
-    V4_HOT: "v4_hot STAGED 2026-10-02, RETIRED 2026-10-15 (records in _retired/) — v4 with 8 river arms trimmed at today's head of "
-    "tide (A, the river-cut memo); same mesh as v4",
-    V4_HOT_PLUS_PRE_DAMCREST: (
-        "v4_hot_plus as STAGED 2026-10-02, BEFORE the 10-05 dam-crest cut (61 Union Lake "
-        "faces inside the ring) — superseded"
-    ),
-    V4_HOT_PLUS_WALLS: (
-        "v4_hot_plus_walls STAGED 2026-10-05 — A+ + the edge audit's leak walls (run B)"
-    ),
-    V4_REFREEZE: (
-        "v4_refreeze STAGED 2026-10-06 — THE re-frozen v4: v4_hot_plus_walls + the Lewes "
-        "ring edit; bed _subgrid_refreeze, Keansburg + Overpeck weirs, Overpeck pool start"
-    ),
-    V4_REFREEZE_SWZ: (
-        "v4_refreeze_swz STAGED 2026-10-28 — v4_refreeze with face z = the Phase 4 bed's "
-        "subgrid mean ground (SnapWave on the flow's bed, FINDINGS §63)"
-    ),
-    V4_REFREEZE_SWZ_WK0: (
-        "v4_refreeze_swz_wk0 STAGED 2026-10-29 — v4_refreeze_swz with face z from the "
-        "Wreck Pond breach bed at 0.0 m (SnapWave sees the breach)"
-    ),
-    V4_REFREEZE_SWZ_WK165: (
-        "v4_refreeze_swz_wk165 STAGED 2026-10-29 — v4_refreeze_swz with face z from the "
-        "Wreck Pond breach bed at 1.65 m (SnapWave sees the breach)"
-    ),
-    V4_REFREEZE_SWZ_BARE: (
-        "v4_refreeze_swz_bare STAGED 2026-10-30 — v4_refreeze_swz with face z from the bed "
-        "without the building burn (SnapWave on bare ground; flow bed per arm)"
-    ),
-    V4_REFREEZE_SWZ_V11: (
-        "v4_refreeze_swz_v11 STAGED 2026-11-06 — Model v1.1: v4_refreeze_swz with face z from "
-        "the v1.1c flow bed (_subgrid_v1_1c)"
-    ),
     NJ30: (
         "nj30 FROZEN 2026-12-28 — Model 3.0's mesh: the 12-24 rebuild + the forced line's shore end 3 km down the "
         "beach from Cape Henlopen; face z = the lower of the two rule beds at 25 m; no subgrid"
@@ -459,26 +308,6 @@ KNOWN = {
         "nj2w_oldcut_bed2012 (2026-11-22, DIAGNOSTIC) — nj2w_oldcut with face z from the 2012 "
         "bed (_subgrid_nj2_2012)"
     ),
-    V4_HOT_PLUS: "v4_hot_plus RE-STAGED 2026-10-05, RETIRED 2026-10-15 (records in _retired/)"
-    " (Maurice cut on the Union Lake dam crest)"
-    " — v4_hot but the Cohansey and Neshaminy "
-    "keep v4's +3 m reach (A+); same mesh as v4",
-    V4_PRE_DARBY: (
-        "v4 BEFORE the 2026-09-29 Darby Creek wall (the creek drained the +2 / +3 m "
-        "water out at pa_delco_04) — the flank-walled gate runs; superseded"
-    ),
-    V4_PRE_FLANKWALL: (
-        "v4 BEFORE the 2026-09-28 flank walls (forced-line ends + Henlopen Atlantic side "
-        "free outflow) — the first +0/+2/+3 m gate runs; superseded, not comparable"
-    ),
-    V3_PRE_MASKWALL: (
-        "v3 BEFORE the 2026-09-22 mask repair (NY edge + Raritan cut drained ~40,000 "
-        "m³/s) — the mask-drain-edge+… before-runs; superseded, not comparable"
-    ),
-    V2_BARNEGAT_PREMASK: (
-        "v2_barnegat PRE-repair mask — the 2026-07-26..29 campaign arms; not "
-        "comparable to post-repair runs"
-    ),
 }
 
 
@@ -518,51 +347,9 @@ class Bracket:
     forcing_only: bool = False
 
 
-BRACKETS: dict[str, Bracket] = {
-    # 2026-09-09 (STATUS 09-09, plan Track B): waves OFF + Stockdon SETUP added to the
-    # 224-point NACCS water level. FINDINGS §22 forbids parametric setup beside SnapWave and
-    # §23 says NACCS already carries the setup accumulated seaward of −10 m; raising the
-    # −10 m boundary by the surf-zone term lifts the whole shelf, so the Atlantic City pier
-    # (matched to 6 mm) reads high by construction. It bounds, from above, how much of the
-    # back-bay / HWM low bias a supplied mean level can buy.
-    "setup-stockdon": Bracket(
-        name="setup-stockdon",
-        base_domain="v3",
-        fingerprint=V3,
-        bound="upper",
-        inadmissible_why=(
-            "Stockdon surf-zone setup (beta_f 0.03, CORA H0/Tp) is ADDED to the NACCS water "
-            "level at the −10 m boundary with SnapWave off: the setup that belongs in the "
-            "surf zone is imposed on the whole shelf, on top of the setup NACCS already "
-            "carries at that depth (FINDINGS §22/§23)."
-        ),
-        bounds_what=(
-            "the most a supplied mean-level (setup) term can close of the southern back-bay "
-            "pre-storm deficit and the open-coast / back-bay HWM low bias"
-        ),
-        forcing_only=True,
-    ),
-    # 2026-11-09 (logs/capemay_tests_2026-11-09/): waves OFF + NACCS's own bay-minus-offshore lift (24.84 h mean,
-    # >= 0) imposed across the five Cape May County inlet mouths by the engine's wavemaker set-up input (wstfile),
-    # Model 1.1.0's domain. NACCS's lift carries the wave setup NACCS makes AND anything else that differs between
-    # the two models inside the inlets, and it is imposed whatever this model's own waves would do there.
-    "inlet-setup": Bracket(
-        name="inlet-setup",
-        base_domain="v4_refreeze_swz_v11",
-        fingerprint=V4_REFREEZE_SWZ_V11,
-        bound="upper",
-        inadmissible_why=(
-            "the bay-minus-offshore lift of ANOTHER model (NACCS ADCIRC+STWAVE, low-passed 24.84 h, clipped >= 0) "
-            "is IMPOSED across each Cape May County inlet mouth (Great Egg, Corson, Townsends, Hereford, Cape May "
-            "Inlet) as a wavemaker set-up step, with SnapWave off: a prescribed answer at the inlets, not physics"
-        ),
-        bounds_what=(
-            "how much of the Cape May back-bay low bias (marks, gauges, the county's MOTF miss) a NACCS-sized "
-            "mean lift at the inlet mouths can close"
-        ),
-        forcing_only=True,
-    ),
-}
+#: Empty since 2026-12-28: "setup-stockdon" (v3) and "inlet-setup" (1.1.0) went with their models
+#: (git show 5c86c59:nj_sfincs/premier.py).
+BRACKETS: dict[str, Bracket] = {}
 
 #: A run directory whose name starts with this is a bracket. Machine-checkable, and
 #: deliberately redundant with ``Experiment.bracket`` — belt and braces, because the whole
@@ -749,6 +536,10 @@ def assert_sealed_domain(model_dir: Path | str, context: str = "") -> None:
         brk = BRACKETS.get(bname) or next(
             (b for b in BRACKETS.values() if b.forcing_only), None
         )
+        if brk is None:  # not registered (any more): the name alone still refuses
+            raise WrongDomainError(
+                f"{where}{model_dir} is named {BRACKET_PREFIX}…: an INADMISSIBLE BRACKET, never a candidate run."
+            )
     if brk is not None:
         raise WrongDomainError(
             f"{where}{model_dir} is the INADMISSIBLE BRACKET '{brk.name}' "

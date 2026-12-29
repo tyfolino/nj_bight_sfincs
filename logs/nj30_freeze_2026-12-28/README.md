@@ -29,3 +29,15 @@ rain-on run does read: 174 of the newly switched-on beach cells had no soak-in v
 
 ## Before a waves-on run
 `nj30c`'s 498 new cells had wave flag 0. The declared wave area did not include them (99 of 599 got waves); redrawn 12-28, now 599 of 599 (`logs/wave_engines_2026-12-28/README.md`).
+
+## Results (66005496, 5 h 42 min with scoring, no restart; `scores.txt`, `paired_vs_run3.txt`, `paired_vs_2x.txt`)
+| waves off, rain on | nj30 | run 3 (nj3r) | 2.x twin |
+|---|---|---|---|
+| mark RMSE, m (median, 50 m, n 163) | 0.465 | 0.475 | 0.473 |
+| mark bias, m (same) | -0.216 | -0.197 | -0.187 |
+| MOTF CSI / POD / FAR | 0.749 / 0.833 / 0.119 | 0.753 / 0.835 / 0.116 | 0.779 / 0.827 / 0.070 |
+| gauge peak error, mean, m | -0.197 | -0.163 | -0.154 |
+
+- Paired mark RMSE: vs run 3 -0.009 m [-0.044, +0.010]; vs 2.x -0.007 m [-0.057, +0.038]. No separable difference. The NY bays' marks read about 5 cm lower than in run 3.
+- The extent is read officially on RAIN-OFF runs (user 12-21); this row compares only with other rain-on, waves-off rows.
+- Against `nj30c`: peak level within 3 mm at p99.9; 39 cells differ by more than 5 cm.

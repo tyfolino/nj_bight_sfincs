@@ -1,5 +1,7 @@
 # FINDINGS — what is believed true NOW
 
+> Scripts and result files cited below that are no longer in the tree were retired 2026-12-28: `git show 5c86c59:<path>`; list in `reports/cleanup/retired_scripts_2026-12-28.txt`.
+
 **Current state only. No history, no retractions.** If something here turns out to be
 wrong, *change it* — the previous project kept 26 reverse-chronological campaign logs with
 retractions stacked above the claims they retracted, and the reader's job became replaying

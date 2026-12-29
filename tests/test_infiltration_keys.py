@@ -76,14 +76,13 @@ class InfiltrationKeys(unittest.TestCase):
 
 
 class InfiltrationIsADomainFact(unittest.TestCase):
-    def test_only_v4_has_it_on(self) -> None:
+    def test_on_since_v4_off_on_the_fixture(self) -> None:
         saved = os.environ.get("NJ_DOMAIN")
         try:
             for name, on in (
                 ("v1_monmouth", False),
-                ("v1_5_raritan", False),
-                ("v3", False),
-                ("v4", True),
+                ("nj2w_bed2012", True),
+                ("nj30_bed2012", True),
             ):
                 os.environ["NJ_DOMAIN"] = name
                 self.assertEqual(domain.active().infiltration, on, name)

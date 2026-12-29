@@ -22,7 +22,7 @@ def _mod():
     )
     m = importlib.util.module_from_spec(spec)
     # the script reads the active domain on import, and there is no default
-    with mock.patch.dict(os.environ, {"NJ_DOMAIN": "v4"}):
+    with mock.patch.dict(os.environ, {"NJ_DOMAIN": "nj3r"}):
         spec.loader.exec_module(m)
     return m
 

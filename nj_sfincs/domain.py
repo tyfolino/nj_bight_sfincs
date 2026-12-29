@@ -1295,62 +1295,7 @@ V1_5_RARITAN = Domain(
 )
 
 
-# ═════════════════════════════════════════════════════════════════════════════
-# v2_barnegat — FROZEN ARCHIVE FIXTURE, registered 2026-08-20 for SCORING ONLY
-# ═════════════════════════════════════════════════════════════════════════════
-# The archive's v1-plus-Barnegat-lobe domain (nj_coast_sfincs/nj_sfincs/domain.py:550).
-# Its five kept runs (8.79 GB of sfincs_map.nc) had NO metrics.csv anywhere — their
-# scores existed only as prose in the archived campaign logs, so trimming the maps
-# would have made them unre-scorable forever. This entry exists so the bight scorer
-# can bank a CSV first (scripts/score_v2_barnegat.py, retired 2026-10-15, in git history); the maps are then trimmable.
-#
-# frozen=True: staged and scored, never built — the frozen mesh was deliberately not
-# ported (ARCHIVE.md). Only the fields the SCORER touches are populated; build-time
-# fields (mask overrides, always-active boxes, refinement) stay in the archive with
-# the mesh they describe. region is a data/ symlink into the read-only archive.
-# The archived sandy_hwms.geojson (95 marks) and sandy_motf_extent.tif were both
-# built on the V2 bbox (lat 39.69–40.53) — the defaults are exactly right here,
-# which is also WHY v1_monmouth could score against them all along.
-
-_BB_MANTOLOKING = ObsGauge(
-    "usgs_tidal_bb_mantoloking",
-    -74.0544444,
-    40.0405556,
-    "surge",
-    "gtsm/usgs_sandy_tidal_nj.nc",
-    None,
-    1408168,
-    survives_crest=True,
-    note="Barnegat Bay at Mantoloking. 721 pts, complete through the peak. Observed "
-    "peak 2.11 m NAVD88 at 2012-10-30 06:18 UTC — 0.52 m HIGHER and ~6 h LATER than "
-    "Barnegat Light at the inlet; the pair constrains bay conveyance.",
-)
-_BB_BARNEGAT_LIGHT = ObsGauge(
-    "usgs_tidal_bb_barnegat_light",
-    -74.1105556,
-    39.7608333,
-    "surge",
-    "gtsm/usgs_sandy_tidal_nj.nc",
-    None,
-    1409125,
-    survives_crest=True,
-    note="Barnegat Bay at Barnegat Light, just inside the inlet. Observed peak 1.59 m "
-    "NAVD88 at 2012-10-30 00:24 UTC. Inside the 6 km buffer to the artificial "
-    "Manahawkin south edge, so it is also the check on that boundary.",
-)
-_SSS_BARNEGAT_INLET = ObsGauge(
-    "usgs_stormtide_barnegat_inlet",
-    -74.104167,
-    39.763611,
-    "surge",
-    "gtsm/sandy_storm_tide_nj.nc",
-    "stormtide_m",
-    2260,
-    survives_crest=True,
-    note="USGS SSS-NJ-OCE-001WV, in Barnegat Inlet itself. Peak 1.65 m NAVD88 at "
-    "2012-10-30 00:00 — corroborates Barnegat Light (1.59 m at 00:24) from ~1 km.",
-)
-
+# ── Barnegat Bay's basin split, from the retired v2_barnegat domain; v3 and everything after it use it ──
 # Sloped divider fitted to the barrier's bay-side shore between Barnegat and
 # Manasquan Inlets (x = 576,000 + 0.160*(y - 4,402,000)) — ported verbatim from the
 # archive so the basin split reproduces its campaign's.
@@ -1379,29 +1324,6 @@ _V2_SOUTH_RULES = (
     ),
 )
 
-V2_BARNEGAT = Domain(
-    name="v2_barnegat",
-    region=DATA / "region_v2_barnegat.geojson",
-    epsg=32618,
-    latitude=40.11,  # domain mean, (39.70 + 40.52) / 2 — the archive's value
-    frozen=True,
-    obs_gauges=(
-        _SANDY_HOOK,
-        _SSS_SEA_BRIGHT,
-        _USGS_SEA_BRIGHT,
-        _USGS_SHARK,
-        _BB_MANTOLOKING,
-        _BB_BARNEGAT_LIGHT,
-        _SSS_BARNEGAT_INLET,
-    ),
-    open_coast_max_y=4_476_000,
-    hwm_rules=_V2_SOUTH_RULES + _V1_BASIN_RULES,
-    plot_window=(578_500, 592_000, 4_462_000, 4_482_000),
-    # Battery 20.0 km, AC 39.6 km, Cape May 99.1 km — 100 km would admit Cape May by
-    # 0.9 km. The archive chose 60 km with ~20 km margin either side; kept verbatim.
-    waterlevel_buffer=60_000,
-    n_waterlevel_support=2,
-)
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
@@ -3082,7 +3004,6 @@ def _v4_hot(name: str, keep_soft_reaches: bool, recut: dict | None = None) -> Do
     )
 
 
-V4_HOT = _v4_hot("v4_hot", keep_soft_reaches=False)
 V4_HOT_PLUS = _v4_hot("v4_hot_plus", keep_soft_reaches=True, recut=_V4_HOT_PLUS_RECUT)
 
 # ── v4_hot_plus_walls — 2026-10-05 (user: fold the day's fixes into a second run) ──────
@@ -3307,28 +3228,7 @@ V4_REFREEZE_SWZ = replace(
     face_z_from="_subgrid_refreeze_lakes_min_creeks_cohansey",
 )
 
-#: The Wreck Pond breach arms with SnapWave on THEIR bed (user 2026-10-29): face ``z`` from
-#: each breach bed's subgrid mean ground, so the waves see the breach too — on
-#: ``v4_refreeze_swz`` they would see the intact dune (§63 (e)). One domain per bed.
-V4_REFREEZE_SWZ_WK0 = replace(
-    V4_REFREEZE_SWZ,
-    name="v4_refreeze_swz_wk0",
-    face_z_from="_subgrid_breach_wreck0_creeks_cohansey",
-)
-V4_REFREEZE_SWZ_WK165 = replace(
-    V4_REFREEZE_SWZ,
-    name="v4_refreeze_swz_wk165",
-    face_z_from="_subgrid_breach_wreck165_creeks_cohansey",
-)
 
-#: SnapWave on BARE ground (user 2026-10-30, FINDINGS §55, §63 (h)): face ``z`` from the same
-#: bed without the building burn, so the waves cross the blocks while the flow keeps them
-#: (``p4-premier`` here keeps the premier's flow bed). Measures buildings in the WAVES.
-V4_REFREEZE_SWZ_BARE = replace(
-    V4_REFREEZE_SWZ,
-    name="v4_refreeze_swz_bare",
-    face_z_from="_subgrid_refreeze_lakes_min_nobuildings_creeks_cohansey",
-)
 
 #: Model v1.1 (2026-11-06): ``v4_refreeze_swz`` with face ``z`` from the v1.1c flow bed's subgrid
 #: mean ground (``_subgrid_v1_1c``: v4e river beds + ``deck_fix_v4b`` + developed / channel n +
@@ -3958,12 +3858,15 @@ NJ30_BED2012 = replace(
 )
 
 #: MODEL 3.0, December 2026 bed: the same mesh, face z from the 2026 rule tables, Long Slip (Hoboken) filled
-#: (logs/bed2026_finish_2026-12-28/). Its tables were built without the ground rasters.
+#: (logs/bed2026_finish_2026-12-28/). Its tables were built without the ground rasters. Curve number = NLCD 2025, as
+#: nj2w_bed2026: written into the template's ``scs`` 12-28 by scripts/set_template_cn.py (--check-from cn_v4 --cn
+#: cn_2025_v4). 🔴 RE-RUN it after any re-stage of the template: setup_face_z copies the 2012 values back.
 NJ30_BED2026 = replace(
     NJ30,
     name="nj30_bed2026",
     mesh_key="nj30",
     face_z_from="_subgrid_nj30_2026",
+    cn_dataset="cn_2025_v4",
 )
 
 # ── nj2w_oldcut: Model 1.1.0's FORCED LINES on Model 2.0's MESH (2026-11-22, user-approved Experiment 1) ──────
@@ -4027,23 +3930,12 @@ NJ2_BED2012 = replace(
 )
 
 
+#: Registered models. V1_5_RARITAN, V3, V4 and the V4_REFREEZE chain above are NOT here since 2026-12-28 (user: old models
+#: out of the code). They stay as building blocks: nj2, nj3r and nj30 inherit their gauges, walls, river cuts and basins.
 DOMAINS: dict[str, Domain] = {
     d.name: d
     for d in (
         V1_MONMOUTH,
-        V1_5_RARITAN,
-        V2_BARNEGAT,
-        V3,
-        V4,
-        V4_HOT,
-        V4_HOT_PLUS,
-        V4_HOT_PLUS_WALLS,
-        V4_REFREEZE,
-        V4_REFREEZE_SWZ,
-        V4_REFREEZE_SWZ_WK0,
-        V4_REFREEZE_SWZ_WK165,
-        V4_REFREEZE_SWZ_BARE,
-        V4_REFREEZE_SWZ_V11,
         NJ2,
         NJ2_BED2012,
         NJ2W,
@@ -4127,7 +4019,7 @@ for _d in DOMAINS.values():
 #: ``r--r--r--`` carried over; before that, symlinks into it). A puller must never target
 #: these: the freeze is what keeps their fingerprints reproducible, on disk it simply
 #: returns EPERM, and a chmod'ed write would land in the archive's copy too.
-ARCHIVED_TIER_DOMAINS = ("v1_monmouth", "v1_5_raritan", "v2_barnegat")
+ARCHIVED_TIER_DOMAINS = ("v1_monmouth",)
 
 
 def acquisition_dir(kind: str, dom: "Domain | None" = None) -> Path:

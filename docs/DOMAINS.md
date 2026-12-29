@@ -3,6 +3,9 @@
 Moved out of CLAUDE.md §2 and STATUS on 2026-12-22, rows unchanged. The code's truth is `nj_sfincs/domain.py` (geography) and
 `nj_sfincs/premier.py` (fingerprints); this is the history behind them. The two live rows are repeated in CLAUDE.md §2.
 
+🔴 **v1.5 to v4 (`v1_5_raritan`, `v2_barnegat`, `v3`, every `v4*`) left the code on 2026-12-28 (user).** `NJ_DOMAIN` refuses them;
+to re-score one, check out `5c86c59`. Their gauges, walls and river cuts stay in `domain.py` as building blocks of nj2 / nj3r / nj30.
+
 | `NJ_DOMAIN` | what | status |
 |---|---|---|
 | `v1_monmouth` | Sandy Hook → Sea Girt, 547,408 faces | **FROZEN** — port-verification fixture only |
@@ -18,8 +21,8 @@ Moved out of CLAUDE.md §2 and STATUS on 2026-12-22, rows unchanged. The code's 
 | `nj2w` / `nj2w_bed2012` | nj2 + the J3 leak walls (Astoria Park, Millville-east: 11 outflow faces closed); `nj2w_bed2012` = face z from the 2012 bed | STAGED 2026-11-17 — `sha=668a7f853d6801e1` / `0f87265091209585`, same counts as nj2; **the 2.0 premier `p4-premier+struct-cohansey-checkvalve+weir-dikes-levees` + its rain-off twin run here (engine weir u/v 3578 on the 2012 bed)**; `nj2w_bed2026` (2026 bed, `sha=f63e8ff0a984c598`) registered 11-18 — `logs/nj2_freeze_2026-11-14/README.md` |
 | `nj3r` | **MODEL 3.0, rule-built** (user 12-19, Goal 1): area / forced line / cell sizes / SnapWave area by rule (`data/nj3r_design/`, `logs/grid_rules_2026-12-20_rulebed/`), beds R1–R9 by ONE script (`scripts/build_bed_rules.py`, `nj_sfincs/bedrules.py`, both dates); supersedes the hand-recipe `nj3` | **FROZEN 2026-12-20** — `faces=7265990 boundary_edges=4416 sha=4f914000cb49a7e3` (re-frozen after the R5 fix) (mesh only, `freeze_mesh.py --mesh-only`; subgrid tables per bed date from `scripts/build_subgrid_compose.py`, S3 next; mesh build ~8 min with `nj_sfincs/quadtree_fast.py`) — `logs/nj3r_freeze_2026-12-20/README.md` |
 | `nj30` | **MODEL 3.0's MESH**: nj3r's rules re-run on the rebuilt beds (sloping rivers, creek cells, 100 m waterfront buffer) + the forced line's shore end 3 km down the beach from Cape Henlopen | **FROZEN 2026-12-28 (user)** — `faces=7591091 boundary_edges=4416 sha=24fc07325316bd57`; `logs/nj30_freeze_2026-12-28/README.md` |
-| `nj30_bed2012` | nj30 with face z from its 2012 bed — **use this one**; NACCS levels interpolated along the line (561 points), Fairmount Dam | `sha=2459049fb7d07f06`; Sandy waves off = `nj30c` (65983878) |
-| `nj30_bed2026` | nj30 with face z from its December 2026 bed, Long Slip filled (`logs/bed2026_finish_2026-12-28/README.md`); structures: Pond Creek berm missing | `sha=bfaf7e64c26def02`; no runs yet |
+| `nj30_bed2012` | nj30 with face z from its 2012 bed — **use this one**; NACCS levels interpolated along the line (561 points), Fairmount Dam | `sha=2459049fb7d07f06`; Sandy waves off = 66005496 (`nj30c` 65983878 was the same run before registration) |
+| `nj30_bed2026` | nj30 with face z from its December 2026 bed, Long Slip filled (`logs/bed2026_finish_2026-12-28/README.md`); structures with the Pond Creek berm; 2025 land-cover soil | `sha=bfaf7e64c26def02`; Sandy waves off = 66023593 |
 | `nj3` | **MODEL 3.0 mesh**: nj2w's ring / lines / walls + the A12 river band at LEVEL 4 (12.5 m) + a frame padded one level-0 cell (`frame_pad_cells`); bed domains `nj3_bed2012` / `nj3_bed2026` after the freeze | **BUILDING since 2026-12-17** — no mesh yet (probe 65440725: 5,322,004 faces); freeze waits for the ONE merge script — `logs/nj3_probe_2026-12-17/README.md` |
 
 ## Model 3.0 beds (nj3r mesh, 7,265,990 faces / 4,416 boundary edges)
@@ -34,3 +37,7 @@ Moved out of CLAUDE.md §2 and STATUS on 2026-12-22, rows unchanged. The code's 
 
 `v1_5_raritan`, `v3`: `naccs-premier` (v3 on engine `v2.3.3-winddir-fix-1-gf11`). `v2_barnegat`: archived, 5 rescored rows in
 `experiments/v2_barnegat/metrics.csv`. `v4_hot_plus`'s first sha was `207ae7f7f0b805ae` (runs deleted 10-11).
+
+Shas that were only in `premier.py`: `v2_barnegat` `3b1356b9590c59ff` (1,143,357 faces / 2,164 edges; before its mask repair `9ccbab0bc7a9fc0d`); `v3`
+before the 09-22 walls `5ad01a84978a87f8`; `v4` before the flank walls `231f92a24c972daf`, before Darby Creek `c5d8c8d7837b8461`;
+`v4_refreeze_swz_wk0` `9c525ca93e9ede73`, `_wk165` `68286d6ef7c3dd66`, `_bare` `aa543d5b17e5ed2c`.

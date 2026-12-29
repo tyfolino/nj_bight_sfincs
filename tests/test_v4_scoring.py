@@ -19,7 +19,7 @@ from nj_sfincs.config import DATA
 class _V4(unittest.TestCase):
     def setUp(self):
         self._saved = os.environ.get("NJ_DOMAIN")
-        os.environ["NJ_DOMAIN"] = "v4"
+        os.environ["NJ_DOMAIN"] = "nj30_bed2012"
 
     def tearDown(self):
         if self._saved is None:
@@ -119,21 +119,21 @@ class TestGaugeFacts20261023(unittest.TestCase):
 
     def test_which_domains_carry_them(self):
         for dn, pub in (
-            ("v3", self.PUB_V3),
-            ("v4", self.PUB_V4),
-            ("v4_refreeze", self.PUB_V4),
+            (domain.V3, self.PUB_V3),
+            (domain.V4, self.PUB_V4),
+            (domain.V4_REFREEZE, self.PUB_V4),
         ):
-            gs = {g.name: g for g in domain.DOMAINS[dn].obs_gauges}
-            self.assertEqual(gs["sss_great_kills"].obs_offset_m, -0.34, dn)
+            gs = {g.name: g for g in dn.obs_gauges}
+            self.assertEqual(gs["sss_great_kills"].obs_offset_m, -0.34, dn.name)
             got = {n for n, g in gs.items() if g.published_peak is not None}
-            self.assertEqual(got, set(pub), dn)
-        for dn in ("v1_monmouth", "v1_5_raritan"):  # frozen, pinned by the port gate
-            for g in domain.DOMAINS[dn].obs_gauges:
-                self.assertEqual(g.obs_offset_m, 0.0, (dn, g.name))
-                self.assertIsNone(g.published_peak, (dn, g.name))
+            self.assertEqual(got, set(pub), dn.name)
+        for dn in (domain.V1_MONMOUTH, domain.V1_5_RARITAN):  # pinned by the port gate
+            for g in dn.obs_gauges:
+                self.assertEqual(g.obs_offset_m, 0.0, (dn.name, g.name))
+                self.assertIsNone(g.published_peak, (dn.name, g.name))
 
     def test_published_crests_are_after_the_hole_opens(self):
-        for g in domain.DOMAINS["v4_refreeze"].obs_gauges:
+        for g in domain.V4_REFREEZE.obs_gauges:
             if g.published_peak is None:
                 continue
             m, t, src = g.published_peak

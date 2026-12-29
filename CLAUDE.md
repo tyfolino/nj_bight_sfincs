@@ -15,10 +15,10 @@ now on GitHub only (deleted from Amarel 2026-12-21) — see [ARCHIVE.md](ARCHIVE
 ## 1. What this repo is for, and where it stands
 
 A Sandy compound-flood hindcast of the New Jersey coast that holds up against the gauges,
-the marks and the MOTF extent. The work now is **Model 3.0** (`nj3r`): a grid and two beds (2012,
+the marks and the MOTF extent. The work now is **Model 3.0** (`nj30`, frozen 2026-12-28): a grid and two beds (2012,
 December 2026) built entirely by stated rules on public data (user 2026-12-19). The released
 numbers are Model 2.0.1's (poster, site) and 2.1.0's; 1.x is retired. `docs/MODEL.md`, `CHANGELOG.md`.
-A Sandy run is not on the final 3.0 mesh yet: docs/STATUS.md says what is being tested.
+Sandy with waves off is scored on it; the waves-on run is next (docs/STATUS.md).
 
 **The lineage's founding argument, still the rule for how to argue a boundary:** the
 predecessors ran the water-level boundary *through the middle of Raritan Bay*, forced by a
@@ -40,13 +40,15 @@ to run until it is set; tests that need *a* domain declare the `v1_monmouth` fix
 
 | `NJ_DOMAIN` | what | status |
 |---|---|---|
-| `nj3r` | **MODEL 3.0, rule-built** (area, forced line, cell sizes, wave area and beds R1–R9 by rule; `data/nj3r_design/`, `scripts/build_bed_rules.py`, `nj_sfincs/bedrules.py`) | **FROZEN 2026-12-20**, mesh only — `faces=7265990 boundary_edges=4416 sha=4f914000cb49a7e3`; a re-freeze is decided after the mesh-buffer test |
-| `nj3r_bed2012c` | its 2012 bed with the fixed chart rule — **use this one** | STAGED 2026-12-22, `sha=65ebb17060d3cf19` |
-| `nj3r_bed2012b` / `nj3r_bed2012` | the earlier 2012 beds: runs 1–2, the first waves-on pair, the tide-only run | run output deleted 2026-12-28, small files in `logs/scratch_cleanup_2026-12-28/records/`; no new runs |
+| `nj30` | **MODEL 3.0's MESH, rule-built** (area, forced line, cell sizes, wave area and beds R1–R9 by rule; `data/nj30_design/`, `scripts/build_bed_rules.py`, `nj_sfincs/bedrules.py`) | **FROZEN 2026-12-28**, mesh only — `faces=7591091 boundary_edges=4416 sha=24fc07325316bd57`; no more mesh changes (user 12-26) |
+| `nj30_bed2012` | its 2012 bed — **use this one** | `sha=2459049fb7d07f06` |
+| `nj30_bed2026` | its December 2026 bed (gates shut, 2025 soil) | `sha=bfaf7e64c26def02` |
+| `nj3r` and its beds | the first rule-built grid, 12-20 … 12-24; `nj3r_bed2012c` = run 3, the comparison run | superseded by nj30 |
 | `nj2w_bed2012_final` / `nj2w_bed2026_final` | Model 2.x final beds, the comparison twin | done — `sha=71c9af048f8e2e02` / `9f29b7aa86148b43` |
 | `v1_monmouth` | Sandy Hook → Sea Girt, 547,408 faces | **FROZEN** — port-verification fixture only |
 
-Every other domain (v1.5, v2, v3, the v4 family, nj2, nj3) and its fingerprint: [docs/DOMAINS.md](docs/DOMAINS.md).
+Every other domain and its fingerprint: [docs/DOMAINS.md](docs/DOMAINS.md). v1.5, v2, v3 and the v4 family left the code on
+2026-12-28 (user): `NJ_DOMAIN` refuses them, `git show 5c86c59:<path>` has them. Notes below that name them are history.
 
 **The same experiment name exists on every domain and means a different model each time.**
 That is why runs live at `experiments/<domain>/<arm>`, why `EXPERIMENTS` is keyed by domain
@@ -60,7 +62,7 @@ the experiment was about was 30% down in tidal range. Read `premier.py`'s module
 before touching staging.
 
 ```bash
-NJ_DOMAIN=v3 python -m nj_sfincs.premier       # audit every run dir on that domain
+NJ_DOMAIN=nj30_bed2012 python -m nj_sfincs.premier   # audit every run dir on that domain
 NJ_DOMAIN=v1_monmouth python -m nj_sfincs.premier
 ```
 
@@ -83,7 +85,8 @@ nj_sfincs/          the package
   validate/         core.py (floodmap + caches + series) · metrics.py (the scores)
   plots.py animate.py provenance.py run.py report.py gdaltools.py
 run_experiments.py  the sweep driver (stage → run → validate → aggregate)
-scripts/            flat, indexed in scripts/README.md (a hygiene test keeps them in step)
+scripts/            flat, indexed in scripts/README.md (a hygiene test keeps them in step); a script a README names but
+                    you cannot find was retired: reports/cleanup/retired_scripts_2026-12-28.txt (git show 5c86c59:<path>)
 experiments/<domain>/<arm>/     run dirs (gitignored; SYMLINK → /scratch/tpj8 — NOT backed up,
                                  files unread for 90 days are purged; STATUS "Disk")
 data/               bulk: the archive's share as real dirs of HARD LINKS (2026-11-07; same
@@ -93,6 +96,7 @@ docs/FINDINGS.md    ⭐ what is believed true NOW. No history, no retractions.
 docs/STATUS.md      ⭐ the live campaign state (≤ ~150 lines; the old log is git history).
 docs/DOMAINS.md     every domain and its fingerprint, retired ones included.
 logs/               gitignored; dated campaign dirs + logs/slurm/<yyyy-mm>/ for job stdout
+                    a cited folder that is missing is in an archive: logs/packed/README.md
 ARCHIVE.md          the frozen predecessor + an index of its 26 campaign logs
 ```
 
@@ -168,7 +172,7 @@ exactly one of `sif` (container) or `binary` (a native build from
 2026-11-02; bit-identical to 1.0.0's engine on the full storm, FINDINGS §20). Still a choice you
 state, not a default** —
 `run.py` and `hpc/sfincs_run.slurm` both REFUSE a run with none or both; the old fallback to `sfincs-cpu.sif` (Galibier v2.4.0, NOT the premier's Faber
-v2.3.3) is gone. The sweep driver and `stage_and_submit_v3.slurm` REFUSE to solve unless
+v2.3.3) is gone. The sweep driver REFUSES to solve unless
 exactly one of `SFINCS_BIN=<path>` / `SFINCS_SIF=<path>` is set (2026-10-15; their silent
 default to the unpatched Faber container is gone). Every finished run gets `engine.txt`
 (label `sif:<stem>@<sha8>` / `bin:<variant>@<sha8>`, Build-Revision, host, job) and

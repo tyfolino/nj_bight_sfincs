@@ -1,7 +1,7 @@
 """``Experiment.drn_from`` (2026-11-12): an arm's drainage structures (culverts) staged as ``sfincs.drn``.
 
 First use: the Gloucester culverts (logs/culverts_drn_2026-11-12/), seven open highway culverts the bed reads as
-solid embankments, on ``v4_refreeze_swz_v11`` paired with ``p4-nowaves``.
+solid embankments (a 1.x arm, out of the registry since 2026-12-28).
 """
 
 from __future__ import annotations
@@ -123,31 +123,12 @@ class TestDrnFrom(unittest.TestCase):
             provenance.drainage_label(self.run_dir).endswith(" log:2 SKIPPED")
         )
 
-    def test_gloucester_arm(self):
-        arms = EXPERIMENTS_BY_DOMAIN["v4_refreeze_swz_v11"]
-        exp = arms["p4-nowaves+struct-culverts-gloucester"]
-        ref = arms["p4-nowaves"]
-        self.assertFalse(exp.waves.use_waves)
-        self.assertEqual(exp.subgrid_from, ref.subgrid_from)
-        self.assertEqual(exp.weir_from, ref.weir_from)
-        self.assertIsNone(ref.drn_from)
-        rows = model.read_drn_from(exp.drn_from)
-        self.assertEqual(len(rows), 7)
-        self.assertEqual({r[4] for r in rows}, {2})
-        diff = [
-            f.name
-            for f in dataclasses.fields(Experiment)
-            if f.name not in ("name", "description")
-            and getattr(exp, f.name) != getattr(ref, f.name)
-        ]
-        self.assertEqual(diff, ["drn_from"])  # the pair differs in the culverts only
-
     def test_dikes_levees_cohansey_arm(self):
-        """2026-11-13: the weirs pair. Differs from its pair in the weir file (1.1.0's, byte for byte, + appended
+        """2026-11-14: the weirs pair. Differs from its pair in the weir file (the pair's, byte for byte, + appended
         polylines) and one type-3 check valve; the name is an alphabetical union."""
-        arms = EXPERIMENTS_BY_DOMAIN["v4_refreeze_swz_v11"]
-        name = "p4-nowaves+struct-cohansey-checkvalve+weir-dikes-levees+weir-elizabeth-rahway"
-        exp, ref = arms[name], arms["p4-nowaves+weir-elizabeth-rahway"]
+        arms = EXPERIMENTS_BY_DOMAIN["nj2_bed2012"]
+        name = "p4-nowaves+rain-off+slr-0m+struct-cohansey-checkvalve+weir-dikes-levees"
+        exp, ref = arms[name], arms["p4-nowaves+rain-off+slr-0m"]
         self.assertEqual(name.split("+"), sorted(name.split("+")))
         self.assertFalse(exp.waves.use_waves)
         self.assertIsNone(ref.drn_from)

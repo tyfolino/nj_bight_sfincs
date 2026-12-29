@@ -447,6 +447,18 @@ class TestExperimentsAreDomainScoped(_DomainEnv):
                     experiments(name), {}, f"frozen domain {name!r} declares arms"
                 )
 
+    def test_union_names_are_alphabetical(self):
+        for dom, arms in EXPERIMENTS_BY_DOMAIN.items():
+            for name in arms:
+                parts = name.split("+")
+                self.assertEqual(parts, sorted(parts), f"{dom}/{name}")
+
+    def test_old_models_are_out(self):
+        """v1.5 to v4 left the code 2026-12-28 (user); what nj2 / nj3r / nj30 inherit stays unregistered."""
+        for reg in (domain.DOMAINS, EXPERIMENTS_BY_DOMAIN, premier.EXPECTED):
+            old = [n for n in reg if n.startswith("v") and n != "v1_monmouth"]
+            self.assertEqual(old, [])
+
     def test_sweepable_excludes_brackets(self):
         for dname in EXPERIMENTS_BY_DOMAIN:
             arms = experiments(dname)
@@ -498,38 +510,6 @@ class TestWaterlevelSupportOverride(_DomainEnv):
         """
         PINNED = {
             "v1_monmouth": 2,
-            # The BASE (noaa_sandy_nj) selection, measured during the 2026-08-14
-            # template build. ⚠️ NOT the NACCS count: the premier forces from 71 points,
-            # declared on the ARM. Putting 71 here would disable the guard for every
-            # other arm on the domain — see nj_sfincs/domain.py.
-            "v1_5_raritan": 2,
-            # Frozen archive fixture (score-only): the archive's own 60 km buffer
-            # keeps Battery + Atlantic City and excludes Cape May by ~39 km.
-            "v2_barnegat": 2,
-            # The BASE selection on v3, 2026-08-26: noaa_sandy_nj = Battery + Atlantic
-            # City + Cape May, all inside the 100 km buffer of a 178 km line. The three
-            # arms force from the NACCS 224, declared on each Experiment.
-            "v3": 3,
-            # The BASE selection on v4, measured on the frozen mesh 2026-09-28: the
-            # same three (100 km buffer). The v4 arms force from the NACCS 241.
-            "v4": 3,
-            # The head-of-tide variants of v4 (2026-10-02): same mesh, same water-level
-            # line, so the same BASE selection; arms force from the NACCS 241.
-            "v4_hot": 3,
-            "v4_hot_plus": 3,
-            # A+ with the 10-05 leak walls (run B): same mesh and line.
-            "v4_hot_plus_walls": 3,
-            # THE re-frozen v4 (10-06): run B's domain + the Lewes edge; same line.
-            "v4_refreeze": 3,
-            # v4_refreeze with SnapWave on the flow's bed (10-28): only face z differs.
-            "v4_refreeze_swz": 3,
-            # …and its two breach-bed siblings (10-29): face z only, again.
-            "v4_refreeze_swz_wk0": 3,
-            "v4_refreeze_swz_wk165": 3,
-            # …and SnapWave on bare ground (10-30): face z only, again.
-            "v4_refreeze_swz_bare": 3,
-            # Model v1.1 (11-06): face z from the v1.1c bed, again.
-            "v4_refreeze_swz_v11": 3,
             # Model 2.0's mesh (11-15, J2 step 4b on the frozen mask): the same three
             # (100 km buffer of the 5 forced lines). Its arms force from the NACCS 244.
             "nj2": 3,
@@ -810,22 +790,6 @@ class TestRainOffIsWrittenNotMerelyNotWritten(_DomainEnv):
 
 
 class TestPremierArm(unittest.TestCase):
-    def test_version_one_is_the_swz_premier(self):
-        from nj_sfincs import premier
-
-        self.assertEqual(premier.premier_arm("v4_refreeze_swz"), "p4-premier")
-        self.assertEqual(premier.premier_arm("v3"), "naccs-premier")
-        self.assertIn("p4-premier", experiments("v4_refreeze_swz"))
-        self.assertEqual(premier.V4_REFREEZE_SWZ.sha_z_mask, "90cc7468614a5814")
-
-    def test_version_one_one_is_the_levee_arm(self):
-        from nj_sfincs import premier
-
-        arm = premier.premier_arm("v4_refreeze_swz_v11")
-        self.assertEqual(arm, "p4-premier+weir-elizabeth-rahway")
-        self.assertIn(arm, experiments("v4_refreeze_swz_v11"))
-        self.assertEqual(premier.MODEL_VERSION, "2.0.0")
-
     def test_version_two_is_the_dike_set_premier(self):
         from nj_sfincs import premier
 
@@ -854,7 +818,7 @@ class TestNoInfiltrationIsWrittenNotMerelyNotWritten(_DomainEnv):
     def test_noinfil_arms_differ_from_their_twin_only_in_infiltration(self):
         import dataclasses
 
-        seen = 0
+        # no rain-noinfil arm is registered since 12-28; the rule holds for the next one
         for dname, arms in EXPERIMENTS_BY_DOMAIN.items():
             for name, exp in arms.items():
                 if exp.calm is not None:  # no rain to infiltrate (nj_sfincs/calm.py)
@@ -862,7 +826,6 @@ class TestNoInfiltrationIsWrittenNotMerelyNotWritten(_DomainEnv):
                 if "rain-noinfil" not in name:
                     self.assertTrue(exp.infiltration, f"{dname}/{name}")
                     continue
-                seen += 1
                 self.assertFalse(exp.infiltration, f"{dname}/{name}")
                 self.assertTrue(exp.rain, f"{dname}/{name}: noinfil needs rain ON")
                 twin = arms[name.replace("+rain-noinfil", "")]
@@ -872,7 +835,6 @@ class TestNoInfiltrationIsWrittenNotMerelyNotWritten(_DomainEnv):
                     if getattr(exp, f.name) != getattr(twin, f.name)
                 }
                 self.assertEqual(diff, {"name", "description", "infiltration"}, name)
-        self.assertGreaterEqual(seen, 1)
 
     def test_finalize_passes_the_flag_to_the_key_patcher(self):
         import inspect
@@ -1277,9 +1239,9 @@ class TestDryLandBoxes(unittest.TestCase):
         the tier does not cover, which is a trap rather than a check."""
         from nj_sfincs import domain as _domain
 
-        dom = _domain.DOMAINS["v1_5_raritan"]
+        dom = _domain.V1_5_RARITAN
         if not dom.dry_land_boxes_ll:
-            self.skipTest("no dry-land boxes registered on v1_5_raritan")
+            self.skipTest("no dry-land boxes on V1_5_RARITAN")
         tier = (-74.3120, 40.4640, -74.2320, 40.5340)  # build_coned_sw_raritan.BOX
         for name, (lo0, la0, lo1, la1), _min_z, _why in dom.dry_land_boxes_ll:
             self.assertTrue(
@@ -1303,13 +1265,6 @@ class TestAcquisitionOnly(_DomainEnv):
     def _acq(self):
         return {n: d for n, d in domain.DOMAINS.items() if d.acquisition_only}
 
-    def test_v3_has_left_this_state(self):
-        """v3 was the acquisition domain 2026-08-24 a.m.; its polygon landed p.m.; it
-        was FROZEN 2026-08-26 (fingerprint in premier.EXPECTED)."""
-        self.assertNotIn("v3", self._acq())
-        self.assertFalse(domain.DOMAINS["v3"].building)
-        self.assertIn("v3", premier.EXPECTED)
-
     def test_inert_fields(self):
         """Re-asserts domain._check_acquisition_only from outside the module.
 
@@ -1328,7 +1283,7 @@ class TestAcquisitionOnly(_DomainEnv):
         import dataclasses
 
         bad = dataclasses.replace(
-            domain.DOMAINS["v3"],
+            domain.DOMAINS["nj30"],
             acquisition_only=True,
             building=False,
             region=domain.DATA
@@ -1357,7 +1312,7 @@ class TestAcquisitionOnly(_DomainEnv):
 
     def test_assert_buildable_passes_a_real_domain(self):
         """The guard has to let the normal case through, or it is just a wall."""
-        dom = domain.DOMAINS["v1_5_raritan"]
+        dom = domain.DOMAINS["nj30"]
         self.assertIs(domain.assert_buildable(dom), dom)
 
     def test_region_is_the_provisional_rectangle(self):
@@ -1406,7 +1361,7 @@ class TestBuilding(_DomainEnv):
             self.assertIsNone(dom.n_waterlevel_support, name)
         # the guard itself, exercised on a synthetic building domain
         synthetic = dataclasses.replace(
-            domain.DOMAINS["v3"], building=True, n_waterlevel_support=None
+            domain.DOMAINS["nj30"], building=True, n_waterlevel_support=None
         )
         domain._check_building(synthetic)
         bad = dataclasses.replace(synthetic, mesh_key="borrowed")
@@ -1470,7 +1425,7 @@ class TestV4Crossings(unittest.TestCase):
             )
             for f in gj["features"]
         }
-        cls.v4 = domain.DOMAINS["v4"]
+        cls.v4 = domain.V4  # not registered; nj2, nj3r and nj30 inherit its crossings
 
     @staticmethod
     def _inside(pts, box):
@@ -1662,15 +1617,15 @@ class TestInflowWallsStayPut(unittest.TestCase):
         from nj_sfincs.model import wall_sources_key
 
         base = SimpleNamespace(discharge_geodataset="arm_points")
-        self.assertEqual(wall_sources_key(domain.DOMAINS["v4"], base), "arm_points")
+        self.assertEqual(wall_sources_key(domain.V4, base), "arm_points")
 
     def test_v4_refreeze_walls_on_the_old_points(self):
         from types import SimpleNamespace
 
         from nj_sfincs.model import wall_sources_key
 
-        rf = domain.DOMAINS["v4_refreeze"]
-        old = domain.DOMAINS["v4_hot_plus_walls"].discharge_geodataset
+        rf = domain.V4_REFREEZE
+        old = domain.V4_HOT_PLUS_WALLS.discharge_geodataset
         self.assertNotEqual(rf.discharge_geodataset, old)
         base = SimpleNamespace(discharge_geodataset=rf.discharge_geodataset)
         self.assertEqual(wall_sources_key(rf, base), old)
@@ -1759,8 +1714,8 @@ class TestV4Refreeze(unittest.TestCase):
     own bed, and two domain-level obs fixes. Pins that the new domain differs from run B's
     in EXACTLY those fields, and that run B's domain (and v3/v4) did not move."""
 
-    RF = domain.DOMAINS["v4_refreeze"]
-    WALLS = domain.DOMAINS["v4_hot_plus_walls"]
+    RF = domain.V4_REFREEZE
+    WALLS = domain.V4_HOT_PLUS_WALLS
     HOLE = {
         "usgs_tidal_inside_thorofare": "2012-10-29 03:54",
         "usgs_tidal_tuckerton": "2012-10-29 03:54",
@@ -1816,8 +1771,8 @@ class TestV4Refreeze(unittest.TestCase):
 
     def test_run_b_and_its_siblings_are_unchanged(self):
         """The edit is v4_refreeze's ONLY (run B's comparison jobs read its domain)."""
-        for name in ("v4", "v4_hot", "v4_hot_plus", "v4_hot_plus_walls"):
-            d = domain.DOMAINS[name]
+        for d in (domain.V4, domain.V4_HOT_PLUS, domain.V4_HOT_PLUS_WALLS):
+            name = d.name
             self.assertEqual(len(d.waterlevel_line_sea_closure_ll), 4, name)
             box = {o.name: o.box for o in d.mask_overrides}["wall_henlopen_atlantic"]
             self.assertEqual(box[2], 492_700, name)
@@ -1871,124 +1826,3 @@ class TestV4Refreeze(unittest.TestCase):
         self.assertGreater(d, 1.0)
         self.assertLess(d, 130.0, "a nudge, not a different station (v4's ~130 m rule)")
         self.assertEqual(rf.obs_station, wl.obs_station)
-
-    def test_arms(self):
-        import dataclasses
-
-        arms = EXPERIMENTS_BY_DOMAIN["v4_refreeze"]
-        walls = EXPERIMENTS_BY_DOMAIN["v4_hot_plus_walls"]
-        v4 = EXPERIMENTS_BY_DOMAIN["v4"]
-        # The core arms must exist; a later one-flag test arm (e.g. -noinfil, 10-08) may
-        # join without editing this list — it is covered by the loop below and its own
-        # twin test. An exact-set pin here blocked the noinfil staging job (62360884).
-        self.assertLessEqual(
-            {
-                "naccs-premier",
-                "naccs-nowaves",
-                "naccs-nowaves+rain-off+slr-0m",
-                "naccs-nowaves+rain-off+slr-2m",
-                "naccs-nowaves+rain-off+slr-3m",
-            },
-            set(arms),
-        )
-        # RE-BASELINED 2026-10-11 (user): the premier pair carries the NACCS-blend wind +
-        # pressure; the SLR gate arms keep the template's ERA5-bilinear meteo.
-        blend = domain.DATA / "wind_v4" / "naccs_blend"
-        for name, exp in arms.items():
-            if "p4-" in name:  # the Phase 4 candidates: test_phase4_arms
-                continue
-            self.assertEqual(exp.subgrid_from, "_subgrid_refreeze", name)
-            self.assertEqual(exp.meteo_from, None if "slr-" in name else blend, name)
-            self.assertEqual(exp.wind_scale, 1.0, name)
-        self.assertFalse(
-            any(n.startswith("wind-") for n in arms), "pre-rebaseline names"
-        )
-        self.assertEqual(arms["naccs-premier"].waves, walls["naccs-premier"].waves)
-        self.assertEqual(arms["naccs-premier"].waves.dtwave, 3600.0)
-        self.assertFalse(arms["naccs-nowaves"].waves.use_waves)
-        for m in (0, 2, 3):
-            n = f"naccs-nowaves+rain-off+slr-{m}m"
-            self.assertEqual(dataclasses.replace(arms[n], subgrid_from=None), v4[n])
-        # ... and is otherwise run B's arm: only the bed and the meteo differ.
-        for name in ("naccs-premier", "naccs-nowaves"):
-            a, w = arms[name], walls[name]
-            self.assertEqual(
-                dataclasses.replace(
-                    a, description="", subgrid_from=None, meteo_from=None
-                ),
-                dataclasses.replace(w, description="", subgrid_from=None),
-                name,
-            )
-
-    def test_phase4_arms(self):
-        """The p4- family (2026-10-19): p4-premier = naccs-premier + exactly the declared
-        changes; every other p4 arm = p4-premier + its one named change."""
-        import dataclasses
-
-        arms = EXPERIMENTS_BY_DOMAIN["v4_refreeze"]
-        p4, old = arms["p4-premier"], arms["naccs-premier"]
-        self.assertEqual(p4.subgrid_from, "_subgrid_refreeze_lakes_min_creeks_cohansey")
-        self.assertEqual(p4.meteo_from, domain.DATA / "wind_v4" / "naccs_blend_p_era5")
-        self.assertEqual(p4.cnb_effective, 1.5)
-        self.assertTrue(p4.waves.wavemaker)
-        self.assertEqual(
-            p4.waves.wavemaker_line.name, "v4_wavemaker_5m_mhw_snapbeach.geojson"
-        )
-        self.assertEqual(p4.waves.snapwave_niter, 200)
-        self.assertIsNone(p4.rhoa)
-        self.assertEqual(
-            dataclasses.replace(
-                p4.waves, wavemaker=False, wavemaker_line=old.waves.wavemaker_line
-            ),
-            old.waves,
-        )
-        strip = dict(
-            name="",
-            description="",
-            waves=None,
-            subgrid_from=None,
-            meteo_from=None,
-            cnb_effective=None,
-        )
-        self.assertEqual(
-            dataclasses.replace(p4, **strip), dataclasses.replace(old, **strip)
-        )
-        # one named change each
-        change = {
-            "p4-premier-repeat": {},
-            "p4-premier+wave-nowavemaker": {"waves"},
-            "p4-nowaves": {"waves"},
-            "p4-premier+rain-cnb1.0": {"cnb_effective"},
-            "p4-premier+rain-cnb2.38": {"cnb_effective"},
-            "p4-premier+rain-off": {"rain"},
-            "bed-nobuildings+p4-premier": {"subgrid_from"},
-            "bed-breach-wreck0+p4-premier": {"subgrid_from"},
-            "bed-breach-wreck165+p4-premier": {"subgrid_from"},
-            "p4-premier+src-deal-overtop": {"extra_discharge"},
-            "null-rhoa1.2501+p4-premier": {"rhoa"},
-            "null-rhoa1.2499+p4-premier": {"rhoa"},
-        }
-        self.assertEqual(set(change) | {"p4-premier"}, {n for n in arms if "p4-" in n})
-        for name, fields in change.items():
-            a = arms[name]
-            diff = {
-                f.name
-                for f in dataclasses.fields(a)
-                if f.name not in ("name", "description")
-                and getattr(a, f.name) != getattr(p4, f.name)
-            }
-            self.assertEqual(diff, set(fields), name)
-        self.assertFalse(arms["p4-premier+wave-nowavemaker"].waves.wavemaker)
-        self.assertFalse(arms["p4-premier+rain-off"].rain)
-        self.assertFalse(arms["p4-nowaves"].waves.use_waves)
-        self.assertEqual(
-            sorted(arms[n].rhoa for n in arms if n.startswith("null-")),
-            [1.2499, 1.2501],
-        )
-
-    def test_fingerprint_shares_counts_with_run_b(self):
-        rf, wl = premier.EXPECTED["v4_refreeze"], premier.EXPECTED["v4_hot_plus_walls"]
-        self.assertEqual(
-            (rf.n_faces, rf.n_boundary_edges), (wl.n_faces, wl.n_boundary_edges)
-        )
-        self.assertNotEqual(rf.sha_z_mask, wl.sha_z_mask)

@@ -109,7 +109,7 @@ class TestRasters(unittest.TestCase):
 
     def test_no_dir_refuses(self):
         with self.assertRaises(ValueError):
-            ns.mhhw_path("v3")
+            ns.mhhw_path("v1_monmouth")
 
     def test_usual_water_surface(self):
         x = np.array([1030.0, 1060.0, 1090.0, 990.0, 1030.0])
@@ -158,7 +158,7 @@ class TestShippedRasters(unittest.TestCase):
     Hook to the CO-OPS datum (MHHW − NAVD88 = 0.735 m) within a few cm."""
 
     def test_sandy_hook(self):
-        p = ns.mhhw_path("v4_refreeze")
+        p = ns.mhhw_path("nj30_bed2012")
         if not p.exists():
             self.skipTest("v4 usual-surface rasters not built")
         import rasterio

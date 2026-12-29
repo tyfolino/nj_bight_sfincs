@@ -300,9 +300,8 @@ class TestNJ2W(unittest.TestCase):
         arms = EXPERIMENTS_BY_DOMAIN["nj2w_bed2012"]
         twin = arms["p4-premier"]
         prem = arms["p4-premier+struct-cohansey-checkvalve+weir-dikes-levees"]
-        b = EXPERIMENTS_BY_DOMAIN["v4_refreeze_swz_v11"][
-            "p4-premier+weir-elizabeth-rahway"
-        ]
+        from nj_sfincs.experiments import _V11_PREMIER as b
+
         self.assertEqual(
             _changed(twin, b, ("name", "description")),
             {"subgrid_from", "waterlevel_geodataset", "n_waterlevel_support", "waves"},
@@ -330,10 +329,6 @@ class TestNJ2W(unittest.TestCase):
         ]
         self.assertEqual(_changed(rainoff, prem, ("name", "description")), {"rain"})
         self.assertFalse(rainoff.rain)
-        b_off = EXPERIMENTS_BY_DOMAIN["v4_refreeze_swz_v11"][
-            "p4-premier+rain-off+weir-elizabeth-rahway"
-        ]
-        self.assertEqual(_changed(b_off, b, ("name", "description")), {"rain"})
 
     def test_followup_arms(self):
         """11-18: the Hell Gate test = the premier + a −0.25 m offset on the hell_gate arm; the 2026-bed premier =
@@ -553,7 +548,17 @@ class TestNJ2W(unittest.TestCase):
         from nj_sfincs.experiments import EXPERIMENTS_BY_DOMAIN
 
         arms = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"]
-        v11 = EXPERIMENTS_BY_DOMAIN["v4_refreeze_swz_v11"]
+        # 1.1.0's normal-weather set (out of the registry since 12-28): offset, m, and the tide file's tag
+        v11 = {
+            "still-2ft+weir-normalweather": (0.61, None),
+            "still-4ft+weir-normalweather": (1.22, None),
+            "tide-0ft+weir-normalweather": (0.0, "p000"),
+            "tide-0ft-msl2026+weir-normalweather": (None, "p000_msl2026"),
+            "tide-2ft+weir-normalweather": (0.61, "p061"),
+            "tide-4ft+weir-normalweather": (1.22, "p122"),
+            "tide-stap2050+weir-normalweather": (0.459, "p046_stap2050"),
+            "tide-stap2100ssp245+weir-normalweather": (0.939, "p094_stap2100"),
+        }
         prem = arms["p4-premier+struct-cohansey-checkvalve+weir-dikes-levees"]
         # the 11-23 NOAA-cuts A/B pair (short window) is tested in test_noaacuts_ab_arms
         # ... and the 11-24 per-gauge SLR variants in test_boundary_point_offsets
@@ -563,13 +568,7 @@ class TestNJ2W(unittest.TestCase):
             if e.calm is not None and "-spring6d" not in k and e.boundary_point_offsets is None
             and not k.startswith("bed-final")  # the 11-28 validation arm: test_final_validation_arm
         }
-        # the same set as 1.1.0's normal-weather arms, `bed-modernb+` dropped (this domain IS the 2026 bed)
-        want = {
-            k.removeprefix("bed-modernb+")
-            for k in v11
-            if k.startswith("bed-modernb+") and k.endswith("+weir-normalweather")
-        }
-        self.assertEqual(set(calm), want)
+        self.assertEqual(set(calm), set(v11))
         self.assertEqual(len(calm), 8)
         for k, e in calm.items():
             self.assertEqual(e.name, k)
@@ -588,23 +587,18 @@ class TestNJ2W(unittest.TestCase):
             self.assertTrue(e.weir_from.is_file())
             self.assertEqual((e.drn_from, e.subgrid_from), (prem.drn_from, "_subgrid_nj2_2026"))
             self.assertEqual((e.waterlevel_geodataset, e.n_waterlevel_support), ("naccs_sandy_nj2", 244))
-            # the same CalmForcing as the 1.1.0 twin, except where the nj2 boundary must differ
-            c11 = v11["bed-modernb+" + k].calm
-            if e.calm.boundary == "mhhw":
-                self.assertEqual(e.calm, c11)
+            offset, tag = v11[k]
+            if tag is None:
+                self.assertEqual((e.calm.boundary, e.calm.offset_m), ("mhhw", offset))
             else:
-                self.assertEqual(
-                    dataclasses.replace(e.calm, boundary=c11.boundary, level_m=c11.level_m, offset_m=c11.offset_m),
-                    c11,
-                )
                 self.assertIn("/nj2/sfincs_netbndbzsbzifile_tide_ec2015_nj2_", e.calm.boundary)
                 self.assertEqual(
-                    Path(e.calm.boundary).name.removeprefix("sfincs_netbndbzsbzifile_tide_ec2015_nj2_"),
-                    Path(c11.boundary).name.removeprefix("sfincs_netbndbzsbzifile_tide_ec2015_"),
+                    Path(e.calm.boundary).name.removeprefix("sfincs_netbndbzsbzifile_tide_ec2015_nj2_"), f"{tag}.nc"
                 )
+                self.assertEqual((e.calm.dtmapout, e.calm.dtmaxout), (21600.0, 10800.0))
                 self.assertAlmostEqual(e.calm.level_m, round(e.calm.offset_m - 0.077, 3))
-                if "msl2026" not in k:  # uniform offsets: the 1.1.0 values; msl2026's mean moves with the points
-                    self.assertEqual(e.calm.offset_m, c11.offset_m)
+                if offset is not None:  # msl2026's mean moves with the points
+                    self.assertEqual(e.calm.offset_m, offset)
         z = calm["tide-0ft+weir-normalweather"]
         for k, e in calm.items():
             if e.calm.boundary == "mhhw" or e is z:
@@ -877,7 +871,8 @@ class TestNJ2WOldcut(unittest.TestCase):
             {"waterlevel_geodataset", "n_waterlevel_support"},
         )
         # 1.1.0's NACCS file and count (its own arms declare the same pair)
-        v11 = EXPERIMENTS_BY_DOMAIN["v4_refreeze_swz_v11"]["p4-nowaves+weir-elizabeth-rahway"]
+        from nj_sfincs.experiments import _V11_PREMIER as v11
+
         self.assertEqual(
             (x.waterlevel_geodataset, x.n_waterlevel_support),
             (v11.waterlevel_geodataset, v11.n_waterlevel_support),

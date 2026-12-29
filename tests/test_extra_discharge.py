@@ -14,7 +14,6 @@ import math
 import os
 import tempfile
 import unittest
-from dataclasses import fields
 from pathlib import Path
 
 import numpy as np
@@ -166,18 +165,6 @@ class TestEurotopFormulas(unittest.TestCase):
 
     def test_gamma_beta(self):
         np.testing.assert_allclose(self.m.gamma_beta([0, -30, 120]), [1.0, 1 - 0.189, 1 - 0.504])
-
-
-class TestDealOvertoppingArm(unittest.TestCase):
-    def test_arm_is_the_premier_plus_one_source(self):
-        from nj_sfincs.experiments import EXPERIMENTS_BY_DOMAIN
-
-        arms = EXPERIMENTS_BY_DOMAIN["v4_refreeze"]
-        a, p = arms["naccs-premier+src-deal-overtop"], arms["naccs-premier"]
-        self.assertIsNone(p.extra_discharge)
-        self.assertEqual(a.extra_discharge.name, "deal_lake_overtopping_v4_refreeze.nc")
-        diff = {f.name for f in fields(a) if getattr(a, f.name) != getattr(p, f.name)}
-        self.assertEqual(diff, {"name", "description", "extra_discharge"})
 
 
 if __name__ == "__main__":

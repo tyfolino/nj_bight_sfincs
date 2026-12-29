@@ -187,12 +187,12 @@ class TestManifest(unittest.TestCase):
         self.assertIsNone(h["hwm_bias_scored_m"])
 
 
-@mock.patch.dict(os.environ, {"NJ_DOMAIN": "v4_refreeze"})
+@mock.patch.dict(os.environ, {"NJ_DOMAIN": "nj30_bed2012"})
 class TestWindows(unittest.TestCase):
     def test_domain_first_then_the_fixed_zooms(self):
         from nj_sfincs import domain
 
-        for name in ("v3", "v4_refreeze"):
+        for name in ("nj2w_bed2012", "nj30_bed2012"):
             dom = domain.DOMAINS[name]
             w = G.gallery_windows(dom)
             self.assertEqual(w[0][0], "domain")

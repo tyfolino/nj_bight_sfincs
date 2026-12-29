@@ -108,21 +108,6 @@ class TestBedArms(unittest.TestCase):
         self.assertEqual(rx.hwm_count_mismatches(df.drop(index="naccs-premier")), [])
         self.assertEqual(rx.hwm_count_mismatches(pd.DataFrame(index=["a"])), [])
 
-    def test_v3_premier_carries_the_buildings_subgrid(self):
-        """Since the 2026-09-11 engine epoch the PREMIER runs on the buildings subgrid and
-        `bed-nobuildings` is the one-field attribution arm (the old `bed-buildings` arm is
-        retired)."""
-        v3 = EXPERIMENTS_BY_DOMAIN["v3"]
-        self.assertEqual(v3["naccs-premier"].subgrid_from, "_subgrid_buildings")
-        self.assertIsNone(v3["bed-nobuildings"].subgrid_from)
-        self.assertEqual(v3["bed-nobuildings"].waves, v3["naccs-premier"].waves)
-        self.assertTrue(v3["naccs-premier"].rain)
-        self.assertEqual(
-            v3["naccs-nowaves"].subgrid_from,
-            "_subgrid_buildings",
-            "waves-on/off must stay ONE flag",
-        )
-
 
 if __name__ == "__main__":
     unittest.main()

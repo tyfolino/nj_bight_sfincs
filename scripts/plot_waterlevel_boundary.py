@@ -152,5 +152,5 @@ def main(probe: str = "data/probe_mesh_v1_5") -> int:
 
 
 if __name__ == "__main__":
-    os.environ.setdefault("NJ_DOMAIN", "v1_5_raritan")
+    os.environ.setdefault("NJ_DOMAIN", "nj30_bed2012")
     raise SystemExit(main(*[a for a in sys.argv[1:] if not a.startswith("--")]))

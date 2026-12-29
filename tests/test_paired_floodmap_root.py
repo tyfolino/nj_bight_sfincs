@@ -114,14 +114,14 @@ class TestFloodmapRoot(unittest.TestCase):
         # ``../v4_refreeze_swz/p4-premier`` must be looked up (and, if absent, written)
         # under v4_refreeze_swz/, not v4_refreeze_swz_v11/ (another arm's tree)
         exp = self.run.parent.parent
-        other = exp / "v1_monmouth" / ".." / "v1_5_raritan" / "arm-x"
-        (exp / "v1_5_raritan" / "arm-x" / "subgrid").mkdir(parents=True)
+        other = exp / "v1_monmouth" / ".." / "nj2w_bed2012" / "arm-x"
+        (exp / "nj2w_bed2012" / "arm-x" / "subgrid").mkdir(parents=True)
         _tif(
-            exp / "v1_5_raritan/arm-x/subgrid/dep_subgrid_merged.tif", (40, 60), 1, True
+            exp / "nj2w_bed2012/arm-x/subgrid/dep_subgrid_merged.tif", (40, 60), 1, True
         )
-        self.assertEqual(self.pb.run_domain(other), "v1_5_raritan")
+        self.assertEqual(self.pb.run_domain(other), "nj2w_bed2012")
         self.assertEqual(self.pb.run_domain(self.run), "v1_monmouth")
-        want = self.root / "v1_5_raritan" / "arm-x" / "floodmap_hmax_native.tif"
+        want = self.root / "nj2w_bed2012" / "arm-x" / "floodmap_hmax_native.tif"
         fm, why = self.pb.pick_floodmap(other, self.root)
         self.assertEqual(fm, want)  # absent: the downscale target, under ITS domain
         self.assertIn("not the run dir", why)

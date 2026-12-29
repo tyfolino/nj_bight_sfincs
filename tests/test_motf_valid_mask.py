@@ -53,7 +53,7 @@ class TestMotfValidMask(unittest.TestCase):
 
     def _dom(self, valid_tif, boxes=()):
         d = dataclasses.replace(
-            domain.DOMAINS["v4"],
+            domain.DOMAINS["nj30_bed2012"],
             motf_valid_tif=valid_tif,
             motf_exclude_boxes_ll=boxes,
         )
@@ -112,7 +112,7 @@ class TestMotfGapMask(unittest.TestCase):
     def test_no_boxes_is_empty(self):
         self.assertFalse(metrics.motf_gap_mask((6, 8), T, ()).any())
 
-    def test_v4_family_declares_the_salem_gap(self):
-        for name in ("v4", "v4_refreeze"):
+    def test_current_domains_declare_the_salem_gap(self):
+        for name in ("nj2w_bed2012", "nj30_bed2012"):
             names = [b[0] for b in domain.DOMAINS[name].motf_gap_boxes_xy]
             self.assertIn("salem_marshes", names, name)

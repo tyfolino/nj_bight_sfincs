@@ -62,15 +62,14 @@ class TestHwmRegionClip(unittest.TestCase):
         # 63 of the 95 are inside the v1 ring (STATUS, port verification section).
         self.assertEqual(len(kept), 63)
 
-    def test_v1_5_drops_the_out_of_domain_marks(self):
-        hwm, kept = _clip("v1_5_raritan")
-        self.assertEqual(len(hwm), 107, "the v1.5 mark file changed size")
-        self.assertEqual(len(kept), 69, "69 marks are inside the drawn ring")
-        self.assertEqual(len(hwm) - len(kept), 38)
+    def test_nj30_drops_the_out_of_domain_marks(self):
+        hwm, kept = _clip("nj30_bed2012")
+        self.assertEqual(len(hwm), 276, "the 2.x / 3.0 mark file changed size")
+        self.assertEqual(len(kept), 251, "marks inside the drawn ring")
 
     def test_clip_is_idempotent(self):
         """Clipping twice must not lose a mark on the boundary itself."""
-        _, kept = _clip("v1_5_raritan")
+        _, kept = _clip("nj30_bed2012")
         from nj_sfincs.validate.metrics import _clip_to_region
 
         self.assertEqual(len(_clip_to_region(kept)), len(kept))

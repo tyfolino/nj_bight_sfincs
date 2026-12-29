@@ -340,10 +340,10 @@ class TestOutflowProxy(unittest.TestCase):
         self.assertLess(h2[0], 0.0)  # not 14.5
 
 
-class TestV4Ladder(unittest.TestCase):
+class TestNj2Ladder(unittest.TestCase):
     def setUp(self):
         self._saved = os.environ.get("NJ_DOMAIN")
-        os.environ["NJ_DOMAIN"] = "v4"
+        os.environ["NJ_DOMAIN"] = "nj2_bed2012"
 
     def tearDown(self):
         if self._saved is None:
@@ -354,8 +354,8 @@ class TestV4Ladder(unittest.TestCase):
     def test_ladder_differs_only_in_the_offset(self):
         from nj_sfincs import experiments
 
-        arms = experiments.experiments("v4")
-        ladder = {k: v for k, v in arms.items() if "+slr-" in k}
+        arms = experiments.experiments("nj2_bed2012")
+        ladder = {k: v for k, v in arms.items() if "+slr-" in k and "struct-" not in k}
         self.assertEqual(
             sorted(v.sea_level_offset_m for v in ladder.values()), [0.0, 2.0, 3.0]
         )

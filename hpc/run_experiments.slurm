@@ -3,8 +3,8 @@
 # aggregate the named arms of the active domain (NJ_DOMAIN). Self-contained — submit it
 # and let your interactive node expire; this job stands on its own.
 #
-#   NJ_DOMAIN=v3 sbatch hpc/run_experiments.slurm --experiments naccs-nowaves --check
-#   NJ_DOMAIN=v3 sbatch hpc/run_experiments.slurm --experiments naccs-premier --validate-only
+#   NJ_DOMAIN=nj30_bed2012 sbatch hpc/run_experiments.slurm --experiments naccs-nowaves --check
+#   NJ_DOMAIN=nj30_bed2012 sbatch hpc/run_experiments.slurm --experiments naccs-premier --validate-only
 #
 # `--experiments` has no default (`all` needs `--yes`); only `--check` is read-only
 # (CLAUDE.md §4). Staged dirs are better submitted with hpc/stage_and_submit_v3.slurm.

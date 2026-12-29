@@ -278,7 +278,8 @@ class TestNoDanglingScriptPaths(unittest.TestCase):
     Two cleanups (2026-08, 09-20) deleted scripts on a "zero references" claim that was
     wrong for eight of them, and the docs went on citing deleted tools for weeks. A path
     to a retired file is fine when its line SAYS so ("retired", "git history",
-    "git show"); anything else is a dangling reference.
+    "git show") or when ``reports/cleanup/retired_scripts_*.txt`` lists it; anything
+    else is a dangling reference.
 
     Not scanned: ``ARCHIVE.md`` (it describes the other repo) and ``reports/cleanup/``
     (a deletion manifest names deleted files by design).
@@ -306,12 +307,27 @@ class TestNoDanglingScriptPaths(unittest.TestCase):
                 if p.is_file() and p.suffix in (".py", ".sh", ".slurm", ".md"):
                     yield p
 
+    def _listed(self):
+        return {
+            line.strip()
+            for p in (ROOT / "reports" / "cleanup").glob("retired_scripts_*.txt")
+            for line in p.read_text().splitlines()
+            if line.strip() and not line.startswith("#")
+        }
+
+    def test_retired_list_names_only_missing_files(self):
+        back = sorted(r for r in self._listed() if (ROOT / r).exists())
+        self.assertEqual(back, [], "restored files: take them off the retired list")
+
     def test_named_paths_exist(self):
         dangling = []
+        listed = self._listed()
         for p in self._files():
             for i, line in enumerate(p.read_text(errors="ignore").splitlines(), 1):
                 for rel in self._PATH.findall(line):
-                    if (ROOT / rel).exists() or self._RETIRED.search(line):
+                    if (ROOT / rel).exists() or rel in listed:
+                        continue
+                    if self._RETIRED.search(line):
                         continue
                     dangling.append(f"{p.relative_to(ROOT)}:{i}: {rel}")
         self.assertEqual(
@@ -366,10 +382,9 @@ class TestEngineIsExplicit(unittest.TestCase):
         self.assertRegex(self.src, r"record_engine\.py.*--sif")
 
     def test_drivers_pass_the_engine_explicitly(self):
-        for rel in ("run_experiments.py", "hpc/stage_and_submit_v3.slurm"):
-            src = (ROOT / rel).read_text()
-            self.assertIn("SFINCS_BIN", src, rel)
-            self.assertIn("binary=binary", src, rel)
+        src = (ROOT / "run_experiments.py").read_text()
+        self.assertIn("SFINCS_BIN", src)
+        self.assertIn("binary=binary", src)
 
 
 class TestExpectMd5SurvivesARequeue(unittest.TestCase):

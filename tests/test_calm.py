@@ -102,8 +102,8 @@ class TestWeirs(unittest.TestCase):
 
 
 class TestArms(unittest.TestCase):
-    ARMS = EXPERIMENTS_BY_DOMAIN["v4_refreeze_swz"]
-    NAMES = [f"bed-modern+{k}-{ft}ft" for k in ("still", "tide") for ft in ("2", "4")]
+    ARMS = EXPERIMENTS_BY_DOMAIN["nj2w_bed2026"]
+    NAMES = [f"{k}-{ft}ft+weir-normalweather" for k in ("still", "tide") for ft in ("2", "4")]
 
     def test_registered_and_calm(self):
         for n in self.NAMES:
@@ -112,7 +112,7 @@ class TestArms(unittest.TestCase):
             self.assertFalse(e.rain)
             self.assertFalse(e.infiltration)
             self.assertIsNone(e.meteo_from)
-            self.assertEqual(e.subgrid_from, "_subgrid_modern2026")
+            self.assertEqual(e.subgrid_from, "_subgrid_nj2_2026")
             self.assertEqual(e.name, n)
 
     def test_restart_divides(self):

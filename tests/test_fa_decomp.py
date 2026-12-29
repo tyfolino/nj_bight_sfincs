@@ -1,5 +1,7 @@
 """The MOTF false-alarm decomposition — and what it measured on v1.5.
 
+Run on the v1_monmouth fixture since 2026-12-28 (v1.5 left the registry; its runs were deleted in October).
+
 WHY THIS EXISTS (2026-08-20)
 ----------------------------
 MOTF is a surge-only bathtub and structurally cannot contain rain ponding, while our
@@ -36,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class TestFaDecomposition(unittest.TestCase):
     def setUp(self):
         self._orig = os.environ.get("NJ_DOMAIN")
-        os.environ["NJ_DOMAIN"] = "v1_5_raritan"
+        os.environ["NJ_DOMAIN"] = "v1_monmouth"
         from nj_sfincs import domain as _domain
 
         if hasattr(_domain.active, "cache_clear"):
@@ -52,20 +54,30 @@ class TestFaDecomposition(unittest.TestCase):
         from nj_sfincs.config import exp_root
         from nj_sfincs.validate import fa_decomposition, load_floodmap
 
-        rd = exp_root() / "naccs-premier"
+        rd = exp_root() / "faber-waves-premier"
         if not (rd / "sfincs_map.nc").exists():
             self.skipTest(f"{rd} has no output on this machine")
         _, hmax, dep = load_floodmap(rd, need_model=False)
         return fa_decomposition(hmax, dep, rd)
 
-    def test_disconnected_dominates_on_v1_5(self):
-        """70% of the false alarm area has no wet path to the sea — the rain signal."""
+    def test_parts_add_up_to_the_headline(self):
+        """Connected + disconnected = every false alarm the headline score counts."""
+        from nj_sfincs.config import exp_root
+        from nj_sfincs.validate import load_floodmap, motf_metrics
+
         f = self._decomp()
-        self.assertAlmostEqual(f["motf_km2_fa_connected"], 2.580525, places=6)
-        self.assertAlmostEqual(f["motf_km2_fa_disconnected"], 7.959825, places=6)
-        self.assertGreater(f["motf_km2_fa_disconnected"], f["motf_km2_fa_connected"])
-        self.assertAlmostEqual(f["motf_far_connected"], 0.04716298349357261, places=9)
-        self.assertAlmostEqual(f["motf_csi_connected"], 0.7893125038322921, places=9)
+        rd = exp_root() / "faber-waves-premier"
+        _, hmax, dep = load_floodmap(rd, need_model=False)
+        m = motf_metrics(hmax, dep, rd)
+        con, dis = f["motf_km2_fa_connected"], f["motf_km2_fa_disconnected"]
+        self.assertGreater(con, 0.0)
+        self.assertGreater(dis, 0.0)
+        far = m["motf_far"]
+        self.assertAlmostEqual(
+            f["motf_far_connected"], con / (con + (con + dis) * (1 - far) / far), places=6
+        )
+        self.assertLess(f["motf_far_connected"], far)
+        self.assertGreater(f["motf_csi_connected"], m["motf_csi"])
 
     def test_rainonly_key_is_retired(self):
         """``motf_km2_fa_rainonly`` was 0 by construction and is gone (2026-10-20)."""
@@ -76,12 +88,12 @@ class TestFaDecomposition(unittest.TestCase):
         from nj_sfincs.config import exp_root
         from nj_sfincs.validate import load_floodmap, motf_metrics
 
-        rd = exp_root() / "naccs-premier"
+        rd = exp_root() / "faber-waves-premier"
         if not (rd / "sfincs_map.nc").exists():
             self.skipTest("no output on this machine")
         _, hmax, dep = load_floodmap(rd, need_model=False)
         m = motf_metrics(hmax, dep, rd)
-        self.assertAlmostEqual(m["motf_csi"], 0.7044218462614195, places=9)
+        self.assertAlmostEqual(m["motf_csi"], 0.6802981492414714, places=9)
         self.assertNotIn("motf_far_connected", m)
 
 
